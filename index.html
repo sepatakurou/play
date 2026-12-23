@@ -5,8 +5,9 @@
 <title>せぱたくろう</title>
 <meta name="description" content="3対3のセパタクローを3Dで遊べるゲーム。スマホでもPCでも、ブラウザだけで遊べます。">
 <meta property="og:title" content="せぱたくろう">
-<meta property="og:description" content="足と頭でつなぐ、3人対3人のネット競技。スマホでもPCでも遊べます。">
+<meta property="og:description" content="吉祥寺駅で帰宅する男にだけはなるな! 3対3のセパタクローを、スマホでもPCでも遊べます。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sepatakurou.github.io/play/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e0a031'/%3E%3Cpath d='M4 12c8 4 16 4 24 0M4 20c8-4 16-4 24 0M16 2v28' stroke='%2380501a' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&display=swap">
@@ -183,7 +184,7 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
 <section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><div class="in">
-  <div><h2 id="mh">せぱたくろう</h2><p id="ms">足と頭でつなぐ、3人対3人のネット競技</p></div>
+  <div><h2 id="mh">せぱたくろう</h2><p id="ms">吉祥寺駅で帰宅する男にだけはなるな!</p></div>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
   <p id="note" hidden></p>
@@ -203,11 +204,11 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
 function cannotStart(t) { var e = document.getElementById('load'), g = document.getElementById('go'); if (!e || e.className === 'ng') return; e.className = 'ng'; e.setAttribute('role', 'alert'); e.textContent = t; g.textContent = '開始できません'; document.getElementById('prac').hidden = true; }
 addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message || '')) cannotStart('うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。'); });
 </script>
-<script src="three.min.js"></script>
-<script src="sim.js"></script><script src="crowd-data.js"></script><script src="sound.js"></script>
-<script src="figure.js"></script>
-<script src="look.js"></script><script src="life.js"></script><script src="human-data.js"></script>
-<script src="human.js"></script><script src="flow.js"></script>
-<script src="main.js"></script>
+<script src="three.min.js?v=2"></script>
+<script src="sim.js?v=2"></script><script src="crowd-data.js?v=2"></script><script src="sound.js?v=2"></script>
+<script src="figure.js?v=2"></script>
+<script src="look.js?v=2"></script><script src="life.js?v=2"></script><script src="human-data.js?v=2"></script>
+<script src="human.js?v=2"></script><script src="flow.js?v=2"></script>
+<script src="main.js?v=2"></script>
 </body>
 </html>
