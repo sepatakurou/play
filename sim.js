@@ -151,6 +151,8 @@ const FWD = V(0, 0, 1), GF = {
   K: [...S.K.filter(e => e[0] < -0.33), [-0.29, [-0.24, -0.74, -0.4]], [-0.24, [0.2, -0.7, -0.47]], [-0.19, [0.55, -0.45, -0.48]], [-0.148, [0.71, -0.1, -0.4]], [-0.11, [0.7, 0.24, -0.28]], [-0.072, [0.52, 0.54, -0.13]], [-0.034, [0.32, 0.75, 0.01]], [0, [0.17, 0.86, 0.1]], [0.06, [0.17, 0.87, 0.19]], [0.14, [0.19, 0.8, 0.33]], [0.24, [0.2, 0.62, 0.52]], [0.34, [0.19, 0.35, 0.67]], [0.44, [0.16, 0, 0.71]], [0.53, [0.12, -0.36, 0.64]], [0.6, [0.08, -0.65, 0.53]], [0.65, [0.06, -0.77, 0.46]], [0.88, [0.06, -0.77, 0.4]]] }; }
 
 // ================= 選手 =================
+const dg = 180 / Math.PI, LEG = { out0: 16 / 57.3, out1: 8 / 57.3 /* 立っているとき・走っているときに、つま先を外へ開く角度 */, mid: 6, in: -18, out: 24, free: 55, bent: 20, hipO: 75, hipI: -35, point: 55, flex: 32, inv: 28, eve: 20 }; // 描く脚のひねりの範囲（度）
+const easeTo = (e, lo, hi) => { const a = Math.abs(e), L = e < 0 ? -lo : hi, z = 0.6 * L; return Math.sign(e) * (a <= z ? a : z + (L - z) * (1 - Math.exp((z - a) / (L - z)))); }; // lo〜hi にやわらかく収める
 class Player {
   constructor(m, side, role) {
     this.m = m; this.side = side; this.role = role; this.job = role ? (side < 0) === (role === 2) ? 'A' : 'T' : 'S'; /* ネットに向かって右がアタッカー（A）、真ん中がサーバー（S）、左がトサー（T） */ this.dom = 1; this.p = V(side * [4.25, 2, 2][role], 0, [0, -1.7, 1.7][role]); this.v = V(); this.vd = V(); this.yaw = side < 0 ? 0 : Math.PI; this.yawR = 0; this.yawT = this.yaw;
@@ -217,7 +219,7 @@ class Player {
     A.ori = [...FORM[A.type].O.map(([t, u, f]) => { const a = norm(W(u)); return [t <= 0 ? t : t < 1 ? t * tu : tu + (t - 1) * td, quatOf(a, perp(W(f), a))]; }), ...(A.type === 'fall' ? FALLE.map(([t, u, f]) => { const a = norm(W(u)); return [tu + td + t, quatOf(a, perp(W(f), a))]; }) : [end(K.thL, tu + td), end(K.thL + K.wL * 0.05, tu + td + 0.05)])];
     for (let i = 1; i < A.ori.length; i++) if (qdot(A.ori[i][1], A.ori[i - 1][1]) < 0) A.ori[i][1] = A.ori[i][1].map(e => -e);
   }
-  slideFrame(k) { const A = this.act, q = keyAt(A.ori, (k - A.kj) * DT), s = smooth((k - A.kg) / (A.kj - A.kg)); return s >= 1 ? frameOf(q) : turnMix(A, this.yaw, q, s); }
+  slideFrame(k) { const A = this.act, q = keyAt(A.ori, (k - A.kj) * DT), s = smooth((k - A.kg) / (A.quick ? Math.max(26, Math.abs(A.tw + A.dYaw) * 18, A.kj - A.kg) /* 大きく向きを変えるときほど、時間をかけて回る */ : A.kj - A.kg)); return s >= 1 ? frameOf(q) : turnMix(A, this.yaw, q, s); }
   offSide(sg) { return mul(rightOf(V(this.side, 0, 0)), -sg); } // ネットに背を向けたとき、蹴り足と反対側になる向き
   jump(A, up, y0, yc, yl = 0.86) { // 踏み切りから着地まで：体の重心は放物線でしか動かない
     const t = up * DT; A.kj = A.kc - up; A.y0 = y0; A.vy = (yc - y0) / t + G * t / 2; A.kl = A.kj + Math.round((A.vy + Math.sqrt(A.vy * A.vy + 2 * G * (y0 - yl))) / G * HZ);
@@ -250,15 +252,19 @@ class Player {
     const K = SPK[type]; A.ax = norm(cross(UP, add(mul(V(-this.side, 0, 0), K.dn), this.offSide(sg), K.dl))); A.thC = K.thC; const M = FORM[type], wf = M ? this.wayFrame(sg) : null, pr = wf ? norm(cross(inWay(wf, M.C[2]), inWay(wf, M.C[1]))) : spin(r, A.ax, A.thC), hip = add(S.ank, S.leg, -(K.ext || 0.81) + (A.feint ? 0.02 : 0)), pel = add(hip, pr, -sg * HIPW);
     return { root: flat(pel), py: pel.y, plant: V() };
   }
-  startBlock(dz, kind = 'back', vin = null) { // back = 背中ブロック（背を向けてまっすぐ跳ぶ） / foot = 足ブロック（横向きで、ネット側の脚をネットに沿って上げ、体全体で壁を作る）
-    const net = V(-this.side, 0, 0), back = kind === 'back', S = t => Math.round(t * HZ), kc = this.k + S(0.455);
+  startBlock(dz, kind = 'back', vin = null, quick = 0) { // quick = おそく押したぶん（秒）。踏み切りの準備を短くして、すばやく跳ぶ
+    // back = 背中ブロック（背を向けてまっすぐ跳ぶ） / foot = 足ブロック（横向きで、ネット側の脚をネットに沿って上げ、体全体で壁を作る）
+    const net = V(-this.side, 0, 0), back = kind === 'back', S = t => Math.round(t * HZ), kc = this.k + S(0.455 - quick);
     const to = norm(V(-this.side * 4.2, 0, -this.p.z)), n0 = vin && Math.abs(vin.x) > 3 ? norm(add(to, norm(flat(vin)), -1)) : norm(add(net, to)), aim = dirOf(yawOf(net) + clamp(wrap(yawOf(n0) - yawOf(net)), -0.45, 0.45)); // 背中は、跳ね返りが相手コートの中へ向くよう少し内側へ向ける
     const s = Math.sign(dz) || 1, f = back ? mul(aim, -1) : V(0, 0, s), r = rightOf(f), foot = back || dot(r, net) > 0 ? 1 : 0, sg = foot ? 1 : -1;
-    const turn = wrap(yawOf(f) - this.yaw), dYaw = back ? clamp(turn, -1.1, 1.1) : clamp(turn, -1.5, 1.5), K = this.m.blk, run = !back && K && K.run && K.p === this ? clamp(s * this.v.z, 0, 4.5) : 0, go = 0.195 + 0.1845 * run, vh = back ? V() : V(0, 0, s * (0.6 + 0.26 * run)); // 走りこんだときは、その勢いで横へ長く跳ぶ
-    const root = V(this.side * (back ? 0.4 : 0.54), 0, clamp(this.p.z + (back ? dz : run ? s * clamp(s * dz - 0.34, go * 0.85, go * 1.2) : clamp(dz - s * 0.34, -0.4, 0.4)), -2.7 + (s < 0 ? 0.3 * (0.26 * run) : 0), 2.7 - (s > 0 ? 0.3 * (0.26 * run) : 0)));
-    const A = this.act = { type: 'block', kind, foot, sg, k0: this.k - 1, kc, yaw0: this.yaw, yr0: this.yawR, dYaw, tw: turn - dYaw, f, r, out: mul(r, sg), p0: { ...this.p }, v0: { ...this.v }, vh, rootC: root, done: true, ax: r, thC: back ? 0.08 : 0.5, keys: back ? [BACKL, BACKK] : foot ? [FBLK.L, FBLK.K] : [FBLK.K, FBLK.L] };
+    const turn = wrap(yawOf(f) - this.yaw), mxT = 1 - 0.75 * quick / BLATE, dYaw = back ? clamp(turn, -1.1 * mxT, 1.1 * mxT) : clamp(turn, -1.5 * mxT, 1.5 * mxT), K = this.m.blk, run = !back && K && K.run && K.p === this ? clamp(s * this.v.z, 0, 4.5) : 0, go = 0.195 + 0.1845 * run, vh0 = back ? V() : V(0, 0, s * (0.6 + 0.26 * run)); let vh = vh0; // 走りこんだときは、その勢いで横へ長く跳ぶ
+    let root = V(this.side * (back ? 0.4 : 0.54), 0, clamp(this.p.z + (back ? dz : run ? s * clamp(s * dz - 0.34, go * 0.85, go * 1.2) : clamp(dz - s * 0.34, -0.4, 0.4)), -2.7 + (s < 0 ? 0.3 * (0.26 * run) : 0), 2.7 - (s > 0 ? 0.3 * (0.26 * run) : 0)));
+    if (quick > 0) { // おそく押したとき：立っている所から、ふだんと同じ速さで寄りながら踏み切り、残りは跳びながら寄る（横を先に合わせる）
+      const w = quick / BLATE, up = 0.325 - 0.4 * quick, T = (kc - this.k) * DT, D = flat(sub(root, this.p)), st = 4.4 * (T - up), z = clamp(D.z, -st, st), x = clamp(D.x, -Math.sqrt(Math.max(0, st * st - z * z)), Math.sqrt(Math.max(0, st * st - z * z))); let v = V((D.x - x) / 0.6, 0, (D.z - z) / up); const l = hlen(v); if (l > 2.8) v = mul(v, 2.8 / l);
+      vh = mix(vh0, v, w); root = mix(root, add(V(this.p.x + x, 0, this.p.z + z), v, up), w); }
+    const A = this.act = { type: 'block', kind, quick, foot, sg, k0: this.k - 1, kc, yaw0: this.yaw, yr0: this.yawR, dYaw, tw: turn - dYaw, f, r, out: mul(r, sg), p0: { ...this.p }, v0: { ...this.v }, vh, rootC: root, done: true, ax: r, thC: back ? 0.08 : 0.5, keys: back ? [BACKL, BACKK] : foot ? [FBLK.L, FBLK.K] : [FBLK.K, FBLK.L] };
     if (!back) { A.wf = [f, UP, net]; A.hi = true; A.jf = [0, -0.02]; A.arms = foot ? [FBLK.A, FBLK.B] : [FBLK.B, FBLK.A]; }
-    A.outJ = mul(rightOf(dirOf(this.yaw + dYaw)), sg); this.jump(A, S(0.325), 0.98, 1.5);
+    A.outJ = mul(rightOf(dirOf(this.yaw + dYaw)), sg); this.jump(A, S(0.325 - 0.4 * quick), 0.98, 1.5);
     if (!back) { const tu = (A.kc - A.kj) * DT, td = (A.kl - A.kc) * DT; A.ori = FBLK.O.map(([t, u, g]) => { const a = norm(inWay(A.wf, u)); return [t <= 0 ? t : t < 1 ? t * tu : tu + (t - 1) * td, quatOf(a, perp(inWay(A.wf, g), a))]; }); for (let i = 1; i < A.ori.length; i++) if (qdot(A.ori[i][1], A.ori[i - 1][1]) < 0) A.ori[i][1] = A.ori[i][1].map(e => -e); }
   }
   // --- 体の移動 ---
@@ -321,7 +327,29 @@ class Player {
   hipOut(F, h, kn, up, cf, cr) { // 描く脚：太ももが胴にめり込むほど深く曲がるときは、股関節で少し前へ開く（球に当たるころと、足が床にあるときはそのまま）
     const A = this.act, d = sub(kn, h), sd = dot(d, cr) / THIGH, away = smooth((F.pos.y - 0.16) / 0.3) * (A && A.foot === F.i ? smooth((this.k - A.kc - 14) / 50) + smooth((A.kc - this.k - 14) / 40) : 1); let th = Math.atan2(dot(d, cf), dot(d, up)); if (th < -1.2) th += 2 * Math.PI;
     const min = 0.8 * (1 - smooth((Math.abs(sd) - 0.45) / 0.35)), q = Math.max(0.3 - Math.abs(th - min), 0) / 0.3, want = away > 0 ? (Math.max(th, min) + q * q * 0.075 - th) * away : 0; F.ho = (F.ho || 0) + clamp(want - (F.ho || 0), -9 * DT, 9 * DT); return Math.abs(F.ho) > 1e-4 ? -F.ho : 0; }
-  shinDir(F) { const i = IDX[F.i ? 'kneR' : 'kneL'], c = this.cur, d = V(c[i] - F.pos.x, c[i + 1] - F.pos.y, c[i + 2] - F.pos.z); return len(d) > 0.05 ? norm(d) : UP; }
+  // 描く脚：股関節・ひざ下・足首のひねりを、人の関節が動く範囲に収める。形だけの直しで、球との当たり、着地、試合の計算には使わない
+  // どれだけ回すか（legGoal）は 4 歩に 1 回だけ測り、毎歩そこへなめらかに近づける
+  legIn(F, h, k, a, A, U, f, r) {
+    const X = F.fx ||= { x: 0, v: 0, q: V(), t: LEG.out0, tn: LEG.out0, gx: 0, gv: 0, gq: null }, sg = F.sg, go = (s, g, R) => s + clamp((g - s) * 0.14, -R * DT, R * DT), down = smooth((U.y - 0.9) / 0.08) * (1 - smooth((a.y - ANK - 0.01) / 0.05)), W = this.act;
+    if (down < 1) X.t += clamp((W ? W.K ? LEG.out1 : X.t : lerp(LEG.out0, LEG.out1, smooth((hlen(this.v) - 0.8) / 2.2))) - X.t, -4 * DT, 4 * DT) * (1 - down); // つま先の開きは、足が浮いているあいだに変える
+    if ((this.k + this.role + F.i * 2 & 3) === 0) this.legGoal(F, X, h, k, a, A, U, f, r, down);
+    X.tn = go(X.tn, X.t * (1 - (X.near || 0)), 12); A = spin(A, U, -sg * X.tn);
+    X.x = go(X.x, X.gx, 9); if (Math.abs(X.x) > 1e-3) { const d = sub(a, h); k = add(h, spin(sub(k, h), mul(d, 1 / len(d)), sg * X.x)); }
+    X.v = go(X.v, X.gv, 16); if (Math.abs(X.v) > 1e-3) { const ys = norm(sub(k, a)), Y = down > 0.01 ? norm(mix(ys, U, down)) : ys; A = spin(A, Y, sg * X.v); U = spin(U, Y, sg * X.v); }
+    if (X.gq || len(X.q) > 1e-3) { const d = sub(X.gq || V(), X.q), D = len(d); if (D > 1e-6) X.q = add(X.q, d, Math.min(0.14, 14 * DT / D)); const Q = len(X.q); if (Q > 1e-3) { const o = mul(X.q, 1 / Q); A = spin(A, o, Q); U = spin(U, o, Q); } }
+    return [k, A, U]; }
+  legGoal(F, X, h, k, a, A, U, f, r, down) {
+    const W = this.act, ball = this.m.ball, t = W && W.foot === F.i ? (this.k - W.kc) * DT : 9, sg = F.sg, near = X.near = Math.max(t < 0 ? smooth(1 + t / 0.1) : 1 - smooth((t - 0.03) / 0.12), ball ? 1 - smooth((len(sub(ball.p, add(a, A, 0.05))) - 0.2) / 0.3) : 0); /* 球に触れるころは、足の向きを変えない */
+    const td = norm(sub(k, h)), bend = Math.acos(clamp(dot(td, norm(sub(a, k))), -1, 1)) * dg, on = smooth((bend - 2) / 8); if (bend < 0.5) return; A = spin(A, U, -sg * X.t * (1 - near));
+    const tw = K => { const p = norm(sub(K, h)), d = norm(sub(a, K)), z = perp(p, d), ys = mul(d, -1), xs = cross(ys, z), xf = cross(U, A); return -sg * Math.atan2(dot(A, xs) - dot(xf, z), dot(xf, xs) + dot(A, z)) * dg - LEG.mid; }, over = e => e - easeTo(e, LEG.in, LEG.out); // tw＝すねに対する足のねじれ（＋が外）
+    let v = over(tw(k)), gx = 0; if (Math.abs(v) > 0.01) { const dn = mul(norm(cross(r, f)), -1), kf = perp(sub(k, a), td), c = dot(dn, td), r0 = cross(dn, td), r1 = cross(r0, f), rf = perp(add(add(f, r1), cross(r0, r1), 1 / (1 + c + 1e-3)), td), H = -sg * Math.atan2(dot(cross(rf, kf), mul(td, -1)), dot(rf, kf)) * dg; // H＝股関節のひねり（＋が外）
+      const M = lerp(LEG.free, LEG.bent, smooth((bend - 20) / 60)), w = smooth((c + 0.85) / 0.35), x = clamp(v, -M, M) * (1 - smooth((Math.abs(v) - 90) / 60)) * on, room = x > 0 ? Math.max(0, LEG.hipO - H) : Math.max(0, H - LEG.hipI); // まず、腰と足首を結ぶ線のまわりにひざを回して（股関節で）分け合う。深く曲がったひざは少しだけ
+      gx = Math.sign(x) * lerp(Math.abs(x), Math.min(Math.abs(x), room), w) / dg; }
+    X.gx = gx; if (Math.abs(X.x) > 1e-3) { const d = sub(a, h); k = add(h, spin(sub(k, h), mul(d, 1 / len(d)), sg * X.x)); v = over(tw(k)); }
+    const ys = norm(sub(k, a)), w = (1 - near) * (1 - 0.5 * down) * on; v += 360 * Math.round((X.v * dg / Math.max(w, 0.3) - v) / 360); if (Math.abs(v) > 210) v -= 360 * Math.sign(v); X.gv = v * w / dg; // 残りは、足をすねのまわりに回して戻す
+    X.gq = null; if (near < 1 && down < 1) { if (X.v) { A = spin(A, ys, sg * X.v); U = spin(U, ys, sg * X.v); } // 宙にある足：足首の曲げのばしと、足うらの傾きも収める
+      const c0 = cross(ys, U), cl = len(c0); if (cl > 0.05) { const th = Math.acos(clamp(dot(U, ys), -1, 1)), p = perp(ys, U), ca = dot(p, A), si = dot(p, cross(U, A)) * sg, R = Math.hypot(ca / (ca < 0 ? LEG.point : LEG.flex), si / (si > 0 ? LEG.inv : LEG.eve)) * th * dg; if (R > 0.75) X.gq = mul(c0, -(1 - (1 - 0.25 * Math.exp((0.75 - R) / 0.25)) / R) * th * (1 - near) * (1 - down) * smooth((3 - th) / 0.6) / cl); } } }
+  shinDir(F) { const c = F.kn || F.pos, d = V(c.x - F.pos.x, c.y - F.pos.y, c.z - F.pos.z); return len(d) > 0.05 ? norm(d) : UP; }
   legs() {
     const f = dirOf(this.yaw), r = rightOf(f), sp = hlen(this.v), vdir = sp > 0.3 ? mul(this.v, 1 / sp) : f, A = this.act, k = this.k, wide = 0.115 + 0.05 * this.ready;
     const Z = this.tz, zw = Z ? smooth(Z.w) : 0; const moving = !A && (sp > 0.35 || hlen(this.vd) > 0.5) || (A && k < A.kw && sp > 0.35), push = clamp(hlen(sub(this.vd, this.v)) / 4, 0, 1), C = cyc(Math.max(sp, push * 4)) * (1 - 0.3 * push), du = dutyOf(sp);
@@ -365,6 +393,7 @@ class Player {
     let jf = add(add(A.rootJ, A.outJ || A.out, F.i === A.foot ? 0.1 : -0.12), UP, ANK); if (A.wf) { const o = A.jf || A.K.foot; jf = add(add(add(A.rootJ, A.wf[0], o[0]), A.wf[2], o[1]), UP, ANK); } const both = !A.K && !A.hi;
     if (k <= A.kj) {
       if (A.hi ? !kick : kick || both) { // 踏み切り足
+        if (A.quick) { const n = A.kj - A.kg - 14 * (1 - A.quick / BLATE), g = V(Q.p.x + (jf.x - Q.p.x) * (1 - A.quick / BLATE), ANK, Q.p.z + (jf.z - Q.p.z) * (1 - A.quick / BLATE)); jf = g; const s = clamp((k - A.kg) / Math.max(6, n), 0, 1), e = smooth(s); if (!F.hold) { F.pos = mix(Q.p, jf, e); if (s >= 1) { F.a.y = 0; F.a = norm(F.a); F.u = { ...UP }; F.pos = { ...jf }; this.land(F); F.st = 'kick'; F.hold = true; } } if (k === A.kj) { for (const X of this.feet) X.jp = null; } return; } // すばやく跳ぶとき：足を置き直さず、立っている所から踏み切る
         const kp = Math.min(A.kj - 14, A.kg + Math.round((A.K && A.K.plant || 0.1) * HZ)), s = clamp((k - A.kg) / Math.max(1, kp - A.kg), 0, 1), e = smooth(s);
         if (!F.hold) { F.pos = mix(Q.p, jf, e); F.pos.y = ANK + (Q.p.y - ANK) * (1 - e) + 0.09 * Math.sin(Math.PI * s); F.a = norm(mix(Q.a, dirOf(A.yaw0 + A.dYaw), e)); F.u = perp(mix(Q.u, UP, e), F.a); if (s >= 1) { F.a.y = 0; F.a = norm(F.a); F.u = { ...UP }; F.pos = { ...jf }; this.land(F); F.st = 'kick'; F.hold = true; } }
       } else if (A.wf) { F.pos = mix(add(Q.p, Q.v, Math.min(0.05, (k - A.kg) * DT) * 0.6), this.keyPos(F, k), smooth((k - A.kg) / 26)); F.pos.y = Math.max(ANK, F.pos.y); const s = this.shinDir(F), a = norm(add(mul(this.fr.f, 0.7), s, -0.45)); F.a = norm(mix(F.a, a, 0.16)); F.u = perp(mix(F.u, perp(s, F.a), 0.2), F.a); this.airPole(F, 0.2); // 走りこみ・足ブロック：逆の脚を体の下から前へ振り上げる
@@ -474,7 +503,7 @@ class Player {
     }
     const put = (n, v) => { const i = IDX[n]; this.cur[i] = v.x; this.cur[i + 1] = v.y; this.cur[i + 2] = v.z; };
     put('pel', pel); put('che', che); put('nec', nec); put('hea', hea); put('pelF', B.f); put('cheF', cf); put('heaF', hf); put('heaU', hu); { const e = arms[1], d = norm(sub(e[2], e[1])); put('palR', zw > 0 ? mix(cf, cross(d, palm(d, this.yaw)), smooth(zw * 2)) : cf); }
-    ['L', 'R'].forEach((c, i) => { const F = this.feet[i], o = this.footOut(F), h = hips[i], ap = this.hipOut(F, h, knees[i], up, cf, cr), T = v => ap ? spin(v, cr, ap) : v, at = v => ap ? add(h, spin(sub(v, h), cr, ap)) : v; put('hip' + c, h); put('kne' + c, at(knees[i])); put('ank' + c, at(F.pos)); put('a' + c, T(o.a)); put('u' + c, T(o.u)); put('sho' + c, arms[i][0]); put('elb' + c, arms[i][1]); put('han' + c, arms[i][2]); });
+    ['L', 'R'].forEach((c, i) => { const F = this.feet[i], o = this.footOut(F), h = hips[i], ap = this.hipOut(F, h, knees[i], up, cf, cr), T = v => ap ? spin(v, cr, ap) : v, at = v => ap ? add(h, spin(sub(v, h), cr, ap)) : v; put('hip' + c, h); put('kne' + c, at(knees[i])); { const q = IDX['kne' + c], a = at(F.pos), g = this.legIn(F, h, at(knees[i]), a, T(o.a), T(o.u), B.f, B.r); F.kn = V(this.cur[q], this.cur[q + 1], this.cur[q + 2]); put('kne' + c, g[0]); put('ank' + c, a); put('a' + c, g[1]); put('u' + c, g[2]); } put('sho' + c, arms[i][0]); put('elb' + c, arms[i][1]); put('han' + c, arms[i][2]); });
     for (const F of this.feet) { F.vel = mul(sub(F.pos, F.prev), HZ); const l = len(F.vel); F.top = l; if (l > 20) F.vel = mul(F.vel, 20 / l); F.prev = { ...F.pos }; F.pd = F.prev; } this.knees = knees; this.hips = hips; this.nec = nec; this.pel = pel; this.shos = [arms[0][0], arms[1][0]];
   }
   solids() { const o = [['背中', this.pel, this.nec, 0.125, 0.45, mul(sub(this.shos[1], this.shos[0]), 0.4)], ['頭', this.heaP, this.heaP, HR, 0.5]]; for (const F of this.feet) { const c = add(F.pos, F.u, -AX), i = F.i; o.push(['足', add(c, F.a, HEEL), add(c, F.a, TOE), FR, 0.55], ['脚', this.knees[i], F.pos, 0.055, 0.5], ['脚', this.hips[i], this.knees[i], 0.08, 0.5]); } return o; } // ボールが当たる体の形
@@ -538,6 +567,7 @@ const FILL = 0.8, SZONE = { lo: 0.28, hi: 0.8 }, DZONE = { lo: 0.44, hi: 0.64 };
 function aimStep(o, s, dt) { // 矢印を押しているあいだ、ねらいが動く。端の手前からはゆっくりになり、押し続けるとラインの外へ出る
   const z = o.az || 0, outward = s.z * z > 0 && Math.abs(z) > 0.9; o.ax = clamp((o.ax || 0) + s.x * dt * 3, -1, 1); o.az = clamp(z + s.z * dt * (outward ? 0.65 : 3), -1.35, 1.35);
 }
+const BLATE = 0.1; // あなたのブロックを、おそい側へ何秒ぶん広く受け付けるか
 const LOWT = { thigh: 1, head: 1 }, LUCK = 0.1, snug = c => !!c && c.slack > 0.04; // もも・頭のトスは低くしか上がらず、次は返球になる。LUCK = それでも打てる高さに上がる割合
 const JOB = [{ A: 0, S: 0, T: 0 }, { A: 0.5, S: 0.2, T: -0.55 }, { A: -0.3, S: 0.5, T: 0.1 }]; // 何本目をだれが触りやすいか：2本目は基本トサー、3本目は基本アタッカー。間に合わなければ、ほかの人が触る
 const RAD = Math.PI / 180, FACE0 = [0], FACE = [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]; // トスのときに試す体の向き（ネット正面からの角度）
@@ -763,16 +793,18 @@ class Match {
   }
   judgeTiming(q) { const Q = this.qt; Q.at = q; Q.res = q < Q.lo ? 'early' : q <= Q.hi ? 'good' : q <= Q.hi + 0.14 ? 'late' : 'none'; this.events.push({ t: 'timing', res: Q.res }); return Q.res; }
   press(key) { // J 味方へレシーブ・トス / K 攻撃・ブロック / L 1・2本目は自分へ、3本目はフェイント
-    if (this.phase !== 'rally') return; const d = this.touch.side === 0; if (this.qt && d && this.touch.n === 0 && !this.qt.go && !this.leave) { if (key === 'K' || this.qt.res || this.judgeTiming(this.timing()) === 'early') return; }
+    if (this.phase !== 'rally') return;
+    if (key === 'K' && !this.blk && this.lateB && this.k - this.lateB.k <= 0.035 * HZ && !this.lateB.b.p.act && (!this.next || this.next.p !== this.lateB.b.p)) { const L = this.lateB, q = L.b.p, z = this.courseZ(L.A, q, 0.8); this.hop = this.k; this.lateB = null; this.blk = L.b; this.block(q, z, clamp(z - q.p.z, -0.3, 0.3), L.A.vout, BLATE); this.blk = null; return; } // 打たれた直後（ほぼ同時）に押したときも、まだ間に合う
+    const d = this.touch.side === 0; if (this.qt && d && this.touch.n === 0 && !this.qt.go && !this.leave) { if (key === 'K' || this.qt.res || this.judgeTiming(this.timing()) === 'early') return; }
     if (d) this.tried = key; if (this.next && d && this.next.side === 0) { if (!this.arm) this.arm = { key, k: this.k, pow: 0, h: 0, held: true, ax: this.stick.x * 0.4, az: this.stick.z * 0.4 }; else if (key === 'L' && this.arm.key === 'K' && this.touch.n >= 1) { if (this.next.p.act) this.toFeint(this.next.p, this.next); else if (this.touch.n === 1) this.arm.f = true; else this.arm.key = 'L'; } else if (key !== 'K' && this.arm.key !== 'K' && this.touch.n < 2) this.arm.key = key; }
-    else if (key === 'K' && this.blk && this.blk.p.side < 0 && !this.blk.p.act && Math.abs(this.blk.p.p.x) < 2.2) { this.hop = this.k; const q = this.blk.p, P = this.next && this.next.p, z = P && P.act && P.act.B ? this.courseZ(P.act, q) : P ? P.p.z : q.p.z; this.block(q, z, Math.abs(this.stick.z) > 0.2 ? this.stick.z * 0.35 : clamp(z - q.p.z, -0.3, 0.3), P && P.act && (P.act.vfake || P.act.vread || P.act.vout)); }
+    else if (key === 'K' && this.blk && this.blk.p.side < 0 && !this.blk.p.act && Math.abs(this.blk.p.p.x) < 2.2) { this.hop = this.k; const q = this.blk.p, P = this.next && this.next.p, late = P && P.act && P.act.K ? clamp(BLATE + 0.02 - (P.act.kc - this.k) * DT, 0, BLATE) : 0, z = P && P.act && P.act.B ? this.courseZ(P.act, q, 0.8 * late / BLATE) : P ? P.p.z : q.p.z; this.block(q, z, Math.abs(this.stick.z) > 0.2 ? this.stick.z * 0.35 : clamp(z - q.p.z, -0.3, 0.3), P && P.act && (P.act.vfake || P.act.vread || P.act.vout), late); }
   }
   guess(N, L, b) { // あなたのアタックへの相手の読み：外れると逆や前後の違う所へ動くか、迷って動かない。早くから同じ方向をねらっているほど読まれやすい
     const A = N.p.act, a = this.arm || {}, tell = clamp((a.rt || 0) / 0.6, 0, 1) * clamp(Math.abs(a.az || 0) / 0.5, 0, 1), sure = L.sure * lerp(0.75, 1.2, tell), v = A.vfake || A.vread || A.vout, w = this.rnd(), r = this.rnd(), z = b.p.z, sz = Math.abs(z) < 0.5 ? (r < 0.5 ? -1 : 1) : -Math.sign(z);
     if (this.blk) { const c = this.courseZ(A, this.blk.p) - A.B.z, ok = this.rnd() < sure; N.gz = A.B.z + (ok ? c : Math.abs(c) < 0.12 ? sz * 0.45 : -c); N.gv = ok ? v : V(v.x, v.y, Math.abs(c) < 0.12 ? v.x * 0.4 * sz : -v.z); }
     N.read = this.rnd() < sure; if (N.read) return true; if (w < 0.25) return false; if (w < 0.7) b.p.z = sz * lerp(0.7, 2.3, r); else { b.p.x = Math.sign(b.p.x) * (Math.abs(b.p.x) > 3.8 ? lerp(1.8, 2.8, r) : lerp(4.6, 5.6, r)); b.p.z *= 0.4; } return true;
   }
-  courseZ(A, q) { const v = A.vfake || A.vread || A.vout; return A.B.z + (v && Math.abs(v.x) > 3 ? 0.8 * clamp(v.z / v.x * (q.side * 0.3 - A.B.x), -0.6, 0.6) : 0); } // 打つ人の体の向きから読んだ、ネット際でのコース
+  courseZ(A, q, see = 0) { const v = A.vfake || A.vread || A.vout; const z = A.B.z + (v && Math.abs(v.x) > 3 ? 0.8 * clamp(v.z / v.x * (q.side * 0.3 - A.B.x), -0.6, 0.6) : 0); if (!see) return z; const w = A.vout, x = q.p.x - q.side * 0.25; return lerp(z, clamp(A.B.z + (w && Math.abs(w.x) > 3 ? clamp(w.z / w.x * (x - A.B.x), -1.3, 1.3) : 0), -2.5, 2.5), see); } // 打つ人の体の向きから読んだ、ネット際でのコース see = 打たれる瞬間まで待ったぶん、本当の通り道が見えている（0〜1）
   runIn() { // 遠い側のトスへのブロック：その場で打つ人を見て待ち、打点の時刻に合わせて走りこむ
     const K = this.blk, q = K.p, N = this.next; if (q.act || !N) return; const A = N.p.act, hum = q.side < 0 && this.human; if (!K.go && !hum) return;
     const c = A && A.K ? A : N.c; if (!c || !c.B) return; const mine = this.human && N.p.side < 0, z = clamp((A && A.K ? mine ? N.gz ?? A.B.z : this.courseZ(A, q) : c.B.z) + K.err * (hum ? 0 : 1), -2.4, 2.4), left = ((A && A.K ? A.kc : c.k) - this.k) * DT - (hum ? 0.42 : 0.36); K.at = z;
@@ -780,7 +812,7 @@ class Match {
     const D = K.s * (z - q.p.z) - 0.535 - 0.1845 * K.V; if (!K.run) { q.faceT = yawOf(flat(sub(N.p.p, q.p))); if (left > Math.max(0, D) / K.V + K.V / 28 + 0.06) return; K.run = true; }
     if (left > 0) q.goal = { ...V(q.side * 0.95, 0, q.p.z), vel: V(0, 0, K.s * clamp(D / Math.max(left, 0.08), K.V * 0.45, 4.6)), cap: 4.6 }; else q.goal = { ...V(q.side * 0.95, 0, z), top: 4.4 }; q.faceT = yawOf(V(-q.side * 0.35, 0, K.s));
   }
-  block(q, z, dz, v) { const o = z - q.p.z, w = this.blk && this.blk.run, vz = q.v.z; if (w && Math.abs(vz) > 1.2) { const c = Math.sign(vz); q.startBlock(c * clamp(c * o, 0.34 + 0.12 * Math.abs(vz), 1.5), 'foot'); } /* 走りこんで、そのまま足で */ else if (Math.abs(o) < 0.3) q.startBlock(dz, 'back', v); else q.startBlock(clamp(o, -1, 1), 'foot'); } // 正面に入れていれば背中、ずれていれば横向きで足を伸ばす
+  block(q, z, dz, v, quick) { const o = z - q.p.z, w = this.blk && this.blk.run, vz = q.v.z; if (w && Math.abs(vz) > 1.2) { const c = Math.sign(vz); q.startBlock(c * clamp(c * o, 0.34 + 0.12 * Math.abs(vz), 1.5), 'foot', null, quick); } /* 走りこんで、そのまま足で */ else if (Math.abs(o) < 0.3) q.startBlock(dz, 'back', v, quick); else q.startBlock(clamp(o, -1, 1), 'foot', null, quick); } // 正面に入れていれば背中、ずれていれば横向きで足を伸ばす
   release() { if (this.arm) this.arm.held = false; }
   bump(p, k = 1, vb = V()) { // 体にめり込んだボールを押し戻し、当たった面で跳ね返す。k = 跳ね返りの強さ、vb = 体が動いている速さ
     let part = null, at = null, dvMax = 0; const b = this.ball;
@@ -801,6 +833,7 @@ class Match {
     for (const p of this.all) { const A = p.act; if (!A || A.done || this.k !== A.kc) continue; A.done = true; const g = p.gap(A);
       if (g > MAX_GAP || this.ball.floor) { this.stats.miss++; this.events.push({ t: 'miss', gap: g, type: A.type, side: p.side }); if (this.next?.p === p) this.next = null; continue; }
       const N0 = this.next, own = !!N0 && N0.p === p && N0.self && this.phase === 'rally'; if ((own || (p === this.setter && A.meta.kind === 'pass')) && A.G) A.ke = Math.min(A.ke, A.kc + Math.round(0.36 * HZ)); // 自分で続けて触るときは、すぐ次へ動き出す
+      this.lateB = this.human && p.side > 0 && A.K && !A.feint && this.phase === 'rally' && this.blk && this.blk.p.side < 0 && !this.blk.p.act && Math.abs(this.blk.p.p.x) < 2.2 ? { b: this.blk, A, k: this.k } : null; // 打たれた瞬間に、まだ跳んでいないブロッカー
       const v0 = this.ball.v; this.ball.v = { ...A.vout }; const dv = sub(A.vout, v0); this.ball.w = add(mul(cross(A.spec.n, norm(dv)), 8), rightOf(norm(flat(A.vout))), A.feint ? -5 : A.K ? -30 : A.type === 'serve' ? -14 : 9); this.path = null; this.offBlk = false; this.hitBy = p; this.hitK = this.k; this.lastSide = p.side > 0 ? 1 : 0; this.over0 = A.vout.x * p.side < 0 && A.meta.kind !== 'pass' && A.meta.kind !== 'toss'; this.cord = 0;
       if (this.phase === 'throw') { this.phase = 'rally'; this.t = 0; this.touch = { side: this.server, n: 3, last: p }; } else { if (this.touch.side !== this.lastSide) { this.touch.side = this.lastSide; this.touch.n = 0; } this.touch.n++; this.touch.last = p; }
       this.solo = own && this.touch.n < 3 ? p : null; this.lob = A.meta.kind === 'toss' && LOWT[A.type] ? N0 && N0.p === p && N0.mis[0] < LUCK ? 'scis' : 'low' : null; this.stats.hits++; this.stats.rally++; this.lastHit = A.type === 'serve' && A.feint ? 'dink' : A.type; this.dink = A.feint ? { side: this.lastSide, wall: this.wall(p.side), serve: A.type === 'serve' } : null; if (p.side < 0 && this.qt) this.qt.done = true; this.stats.gap = Math.max(this.stats.gap, g);
