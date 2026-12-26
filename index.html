@@ -215,17 +215,17 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
     <dl class="kb"><dt>矢印</dt><dd>移動。サーブとスパイクでは、ねらう場所</dd><dt>K</dt><dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd><dt>J</dt><dd>レシーブと、味方へのトス（長く押すほど高い）</dd><dt>L</dt><dd>自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd><dt>相手のフェイントサーブ</dt><dd>ゲージが緑に入ったら J</dd><dt>Esc</dt><dd>一時停止</dd></dl>
   </details>
 </div></section>
-<script src="lang.js?v=4"></script>
+<script src="lang.js?v=5"></script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) { var e = document.getElementById('load'), g = document.getElementById('go'); if (!e || e.className === 'ng') return; e.className = 'ng'; e.setAttribute('role', 'alert'); e.textContent = self.T ? T(t) : t; g.textContent = self.T ? T('開始できません') : '開始できません'; document.getElementById('prac').hidden = true; }
 addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message || '')) cannotStart('うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。'); });
 </script>
-<script src="three.min.js?v=4"></script>
-<script src="sim.js?v=4"></script><script src="crowd-data.js?v=4"></script><script src="sound.js?v=4"></script>
-<script src="figure.js?v=4"></script>
-<script src="look.js?v=4"></script><script src="life.js?v=4"></script><script src="human-data.js?v=4"></script>
-<script src="human.js?v=4"></script><script src="flow.js?v=4"></script>
-<script src="main.js?v=4"></script>
+<script src="three.min.js?v=5"></script>
+<script src="sim.js?v=5"></script><script src="crowd-data.js?v=5"></script><script src="sound.js?v=5"></script>
+<script src="figure.js?v=5"></script>
+<script src="look.js?v=5"></script><script src="life.js?v=5"></script><script src="human-data.js?v=5"></script>
+<script src="human.js?v=5"></script><script src="flow.js?v=5"></script>
+<script src="main.js?v=5"></script>
 </body>
 </html>
