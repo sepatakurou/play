@@ -129,7 +129,7 @@ class Figure {
   constructor(scene, kit, num, k, lite) {
     this.g = new T3.Group(); scene.add(this.g); this.rig = new Rig(); this.rig.rest = D.axes; this.rig.eyeC = eyeC(k % 6); this.hr = manes[k % 6]; this.inv = INV.map((m, i) => i >= B.hr1 ? new T3.Matrix4().makeTranslation(...HEA0.clone().add(this.hr[i - B.hr1]?.h || V()).negate().toArray()) : i === B.eyeL || i === B.eyeR ? new T3.Matrix4().makeTranslation(...D.eyes[k % 6][i - B.eyeL].map(v => -v)) : m); this.m = new T3.Matrix4(); this.one = V(1, 1, 1);
     const sk = this.sk = new T3.Skeleton(BONES.map(() => new T3.Bone()), INV); sk.computeBoneTexture(); sk.update = () => {};
-    const team = kit.shirt === 0x24489a ? 1 : 0, c = document.createElement('canvas'); c.width = c.height = 1024; const map = new T3.CanvasTexture(c); map.colorSpace = T3.SRGBColorSpace; map.anisotropy = 8; this.paint = () => { this.draw(c, KITS[team], kit, num); map.needsUpdate = true; };
+    const team = kit.shirt === 0x24489a ? 1 : 0, c = document.createElement('canvas'); c.width = c.height = 1024; const map = new T3.CanvasTexture(c); map.colorSpace = T3.SRGBColorSpace; map.anisotropy = 8; this.paint = (im = KITS[team], ink = kit.num) => { this.draw(c, im, ink, num); map.needsUpdate = true; };
     this.lag = REGN.map(() => V()); this.wave = { value: new T3.Vector4() }; this.muL = { value: new T3.Vector4() }; this.muR = { value: new T3.Vector4() };
     const skin = new T3.MeshStandardMaterial({ map: TX.skin, color: new T3.Color(...TONE[k % 6]), roughness: .56 }), [ex, ey, ew] = D.eye;
     if (!lite) { skin.bumpMap = TX.skin; skin.bumpScale = 1.1; } skin.onBeforeCompile = s => { Look.skin(s, lite); s.uniforms.uML = this.muL; s.uniforms.uMR = this.muR; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 mu; attribute float hl; varying float vHl; uniform vec4 uML, uMR;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize( objectNormal ) * dot( mu, position.x > 0. ? uML : uMR ); vHl = hl;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHl;').replace('#include <map_fragment>', `#ifdef USE_MAP\n vec4 tx = texture2D( map, vMapUv ); bool eye = vMapUv.x > ${ex.toFixed(5)} && vMapUv.x < ${(ex + ew).toFixed(5)} && vMapUv.y > ${ey.toFixed(5)} && vMapUv.y < ${(ey + ew).toFixed(5)}; eyeK = eye ? 1. : 0.; diffuseColor = eye ? vec4( tx.rgb * .8, 1. ) : diffuseColor * tx; if ( ! eye ) diffuseColor.rgb *= mix( vec3( 1. ), vec3( .24, .22, .22 ), vHl * ( .55 + .4 * vHl ) ); /* 生え際 */\n#endif`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = eye ? .12 : roughness;'); };
@@ -139,9 +139,9 @@ class Figure {
     const add = (g, m) => { const o = new T3.SkinnedMesh(g, m); o.bind(sk, new T3.Matrix4()); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; this.g.add(o); return o; };
     this.skin = add(skinGeo(k % 6), skin); this.kit = add(KITG, cloth); this.hair = add(geo(shared('hair' + k % 6), posOf(`hair${k % 6}.p`), arr(`hair${k % 6}.n`)), hair); this.hair.castShadow = !lite;
   }
-  draw(c, im, kit, num) {
+  draw(c, im, ink, num) {
     const x = c.getContext('2d'), put = ([u, v, mx, my, sg], h) => { x.save(); x.translate(u, v); x.scale(sg * mx / 100, my / 100); x.font = `800 ${h * 100 / .73}px "M PLUS 1",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(num, 0, h * 50); x.restore(); };
-    x.drawImage(im, 0, 0); x.fillStyle = kit.num; put([...D.num.back.slice(0, 4), 1], .235); put([...D.num.chest.slice(0, 4), 1], .10);
+    x.drawImage(im, 0, 0); x.fillStyle = ink; put([...D.num.back.slice(0, 4), 1], .235); put([...D.num.chest.slice(0, 4), 1], .10);
   }
   // soft：服と手（life.js）。b：息の深さ
   feel(F, soft, b) {
@@ -151,5 +151,5 @@ class Figure {
   pose(F) { const { p, q } = this.rig.solve(F), so = this.soft; if (so) this.rig.mane(this.hr, so); const a = this.sk.boneMatrices, m = this.m; for (let i = 0; i < BONES.length; i++) m.compose(p[i], q[i], this.one).multiply(this.inv[i]).toArray(a, i * 16); this.sk.boneTexture.needsUpdate = true; }
 }
 const ready = Promise.all(wait);
-self.Human = { REF, Rig, BONES, B, Figure, ready, INV };
+self.Human = { REF, Rig, BONES, B, Figure, ready, INV, KITS };
 })();

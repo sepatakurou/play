@@ -86,6 +86,20 @@ kbd{font:700 13px/1 inherit;font-family:inherit;background:var(--paper);color:va
 #drills b{font-size:16px;line-height:1.3;word-break:keep-all}#drills span{font-size:13px;font-weight:500;line-height:1.35}
 #drills button:first-child{background:var(--hit);box-shadow:none}
 #menu .seg button{min-height:44px;font-size:15px}
+.co{display:inline-block;width:1.05em;height:1.05em;margin-right:.32em;vertical-align:-.16em;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffe07a 0 34%,#d08f12 36% 44%,#f6c12f 46%);box-shadow:inset 0 0 0 1px #a86c06}
+#purse{margin:0;font-weight:800;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}
+#wear{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#wear button{display:grid;justify-items:center;align-content:start;gap:1px;min-height:92px;padding:6px 4px 7px;background:#ffffff1f;color:#fff;border-radius:12px;box-shadow:inset 0 0 0 1.5px #ffffff40;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
+#wear canvas{width:min(66px,100%);aspect-ratio:3/2}
+#wear b{font-size:13px;line-height:1.3;white-space:nowrap}#wear span{font-weight:700}#wear .own span{font-weight:500;color:#ffffffc7}
+#wear [aria-pressed=true]{background:#ffffff38;box-shadow:inset 0 0 0 3px var(--sun)}
+#menu[data-mode=shop] .in>div:first-of-type,#menu[data-mode=shop] .in>div:has(#purse){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#menu[data-mode=shop] h2{font-size:clamp(28px,3.4vw,40px)}
+#menu[data-mode=title] #go{flex-basis:100%}#menu[data-mode=title] .act .sub{flex:1 1 auto}
+#dress.can{box-shadow:inset 0 0 0 2.5px var(--sun)}#dress span{margin-right:.7em}
+#gain{margin:0;display:flex;align-items:baseline;gap:4px 14px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+#gain b{font-size:26px;font-weight:800;line-height:1.2;color:var(--sun);animation:gain .5s .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gain{from{transform:scale(.4);opacity:0}}
 .act{display:flex;flex-wrap:wrap;gap:10px}
 .act button{min-height:54px;border-radius:27px;padding:0 26px;font-size:16px}
 #go{background:var(--hit);color:#fff;font-size:19px;font-weight:800;flex:1 1 180px}
@@ -103,7 +117,7 @@ kbd{font:700 13px/1 inherit;font-family:inherit;background:var(--paper);color:va
 #tally thead th,#tally thead td{border:0;font-size:13px}
 #tally tbody th{font-weight:500}
 #tally tbody td{width:30%;font-size:17px}
-#note{margin:-8px 0 0;font-size:14px}
+#note{margin:-8px 0 0;font-size:14px;white-space:pre-line}
 #help summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;width:max-content;text-decoration:underline;text-underline-offset:4px}
 #help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 4px}
 #help dt{color:#fff;font-size:14px;font-weight:700;line-height:1.5}
@@ -112,15 +126,15 @@ kbd{font:700 13px/1 inherit;font-family:inherit;background:var(--paper);color:va
 body.menu :is(#tip,#score,#panel,#pad,#keys,#cam,#speed,#pause,#fps,#cue,#gauge,#msg,#ban){display:none!important}
 body.menu footer{z-index:5}
 body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
-@media(max-width:700px) and (orientation:portrait){#lang{left:16px;right:auto;top:16px}#menu[data-mode=title]{padding-top:78px!important}#menu{align-items:end;padding:16px 16px 22px;background:linear-gradient(180deg,#0c1d1a00 14%,#0c1d1ac7 46%,#0c1d1af2 72%)}#menu .in{width:100%;gap:16px}#load{right:auto;left:16px;top:16px;bottom:auto}}
-@media(max-height:500px) and (orientation:landscape){#menu{padding:10px 16px;background:linear-gradient(90deg,#0c1d1af0,#0c1d1ad1 48%,#0c1d1a00 84%)}#menu .in{width:min(470px,66%);gap:9px}#menu h2{font-size:34px}#ms{margin:2px 0 0;font-size:14px;line-height:1.35}#opt{gap:7px}#menu h3{margin-bottom:3px}.act button{min-height:46px}#tally{font-size:13px}#tally td,#tally th{padding:1px 4px}#tally tbody td{font-size:14px}#sets b{font-size:26px}#note{margin:0;font-size:13px}#ban{top:26%}#drills{gap:6px}#drills button{min-height:46px;padding:4px 12px;gap:0}#drills b{font-size:15px}#menu[data-mode=drill] .in{gap:7px}#menu[data-mode=drill] h2{font-size:26px}}
+@media(max-width:700px) and (orientation:portrait){#lang{left:16px;right:auto;top:16px}#menu[data-mode=title]{padding-top:78px!important}#menu{align-items:end;padding:16px 16px 22px;background:linear-gradient(180deg,#0c1d1a00 14%,#0c1d1ac7 46%,#0c1d1af2 72%)}#menu[data-mode=shop]{background:linear-gradient(180deg,#0c1d1a00 30%,#0c1d1ad9 49%,#0c1d1af2 62%)}#menu .in{width:100%;gap:16px}#load{right:auto;left:16px;top:16px;bottom:auto}}
+@media(max-height:500px) and (orientation:landscape){#menu{padding:10px 16px;background:linear-gradient(90deg,#0c1d1af0,#0c1d1ad1 48%,#0c1d1a00 84%)}#menu .in{width:min(470px,66%);gap:9px}#menu h2{font-size:34px}#ms{margin:2px 0 0;font-size:14px;line-height:1.35}#opt{gap:7px}#menu h3{margin-bottom:3px}.act button{min-height:46px}#tally{font-size:13px}#tally td,#tally th{padding:1px 4px}#tally tbody td{font-size:14px}#sets b{font-size:26px}#note{margin:0;font-size:13px}#ban{top:26%}#drills{gap:6px}#drills button{min-height:46px;padding:4px 12px;gap:0}#drills b{font-size:15px}#menu[data-mode=drill] .in{gap:7px}#menu:is([data-mode=drill],[data-mode=shop]) h2{font-size:26px}#menu[data-mode=title] #go{flex-basis:112px;padding:0 12px}#menu[data-mode=title] .act .sub{flex:none;padding:0 16px}#menu[data-mode=shop] .in{gap:6px}#purse{font-size:18px}#wear{gap:6px}#wear button{min-height:44px;grid-template-columns:auto auto;justify-content:center;column-gap:4px;align-content:center;align-items:center;padding:5px 3px;text-align:left;justify-items:start}#wear canvas{width:36px;grid-row:1/3}#wear b{letter-spacing:-.02em}#wear button{line-height:1.2}#wear b{line-height:1.2}#gain b{font-size:20px}}
 @media(max-width:860px){#ban{right:262px}}
 @media(pointer:coarse),(max-width:600px){#ban{right:0}}
 @media(max-width:600px) and (orientation:portrait){#ban{top:120px;padding:9px 16px 10px}}
 @media(min-width:701px){#menu:is([data-mode=result],[data-mode=break]){background:linear-gradient(90deg,#0c1d1af2,#0c1d1ae0 min(500px,50%),#0c1d1a00 84%)}}
 @media(max-height:680px) and (min-width:701px) and (min-height:501px){#menu .in{gap:13px}#menu h2{font-size:44px}#ms{margin-top:4px}#tally td,#tally th{padding:3px 4px}.act button{min-height:48px}}
 @media(pointer:coarse){#help .tp{display:grid}#help .kb{display:none}}
-@media(prefers-reduced-motion:reduce){#ban{transition:none;transform:none}}
+@media(prefers-reduced-motion:reduce){#ban{transition:none;transform:none}#gain b{animation:none}}
 @media(max-width:860px){aside{width:250px;right:12px;top:12px}#pip{height:180px}footer{max-width:calc(100% - 290px);left:14px}#score{left:14px;top:12px}dd{font-size:17px}dl div:first-child dd{font-size:24px}dl{gap:4px 6px}#msg{left:calc(50% - 130px)}}
 @media(pointer:coarse),(max-width:600px){
  /* 操作する所とコートの絵を分ける：ボタンは下の帯（横向きは左右の柱）に置き、コートには重ねない */
@@ -200,32 +214,35 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
 <div id="msg" role="status"></div>
 <section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><div class="in">
   <div id="lang" class="seg" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
-  <div><h2 id="mh">せぱたくろう</h2><p id="ms">吉祥寺駅で帰宅する男にだけはなるな!</p></div>
+  <div><h2 id="mh">せぱたくろう</h2><p id="ms">吉祥寺駅で帰宅する男にだけはなるな!</p><p id="purse" hidden></p></div>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
+  <p id="gain" hidden></p>
   <p id="note" hidden></p>
   <div id="drills" hidden></div>
+  <div id="slot" class="seg" hidden><button data-s="uni">ユニフォーム</button><button data-s="trail">ボールの軌跡</button></div>
+  <div id="wear" hidden></div>
   <div id="opt">
     <div><h3>相手の強さ</h3><div class="seg" id="lv"><button>やさしい</button><button>ふつう</button><button>つよい</button></div></div>
     <div id="len"><h3>試合の長さ<span id="lnote"></span></h3><div class="seg" id="ln"><button>5点</button><button>1セット</button><button>3セット</button></div></div>
   </div>
-  <div class="act"><button id="go" disabled>準備中…</button><button id="prac" class="sub">練習する</button><button id="again" class="sub" hidden>最初からやり直す</button><button id="alt" class="sub" hidden>タイトルへ</button></div>
+  <div class="act"><button id="go" disabled>準備中…</button><button id="prac" class="sub">練習する</button><button id="dress" class="sub"></button><button id="again" class="sub" hidden>最初からやり直す</button><button id="alt" class="sub" hidden>タイトルへ</button></div>
   <details id="help"><summary>操作方法</summary>
     <dl class="tp"><dt>丸いスティック</dt><dd>移動。サーブとスパイクでは、ねらう場所</dd><dt>赤いボタン</dt><dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd><dt>左のボタン</dt><dd>レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）</dd><dt>右のボタン</dt><dd>自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd><dt>相手のフェイントサーブ</dt><dd>ゲージが緑に入ったら左のボタン</dd></dl>
     <dl class="kb"><dt>矢印</dt><dd>移動。サーブとスパイクでは、ねらう場所</dd><dt>K</dt><dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd><dt>J</dt><dd>レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）</dd><dt>L</dt><dd>自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd><dt>相手のフェイントサーブ</dt><dd>ゲージが緑に入ったら J</dd><dt>Esc</dt><dd>一時停止</dd></dl>
   </details>
 </div></section>
-<script src="lang.js?v=7"></script>
+<script src="lang.js?v=8"></script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) { var e = document.getElementById('load'), g = document.getElementById('go'); if (!e || e.className === 'ng') return; e.className = 'ng'; e.setAttribute('role', 'alert'); e.textContent = self.T ? T(t) : t; g.textContent = self.T ? T('開始できません') : '開始できません'; document.getElementById('prac').hidden = true; }
 addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message || '')) cannotStart('うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。'); });
 </script>
-<script src="three.min.js?v=7"></script>
-<script src="sim.js?v=7"></script><script src="crowd-data.js?v=7"></script><script src="sound.js?v=7"></script>
-<script src="figure.js?v=7"></script>
-<script src="look.js?v=7"></script><script src="life.js?v=7"></script><script src="human-data.js?v=7"></script>
-<script src="human.js?v=7"></script><script src="flow.js?v=7"></script>
-<script src="main.js?v=7"></script>
+<script src="three.min.js?v=8"></script>
+<script src="sim.js?v=8"></script><script src="crowd-data.js?v=8"></script><script src="sound.js?v=8"></script>
+<script src="figure.js?v=8"></script>
+<script src="look.js?v=8"></script><script src="life.js?v=8"></script><script src="human-data.js?v=8"></script>
+<script src="human.js?v=8"></script><script src="wear.js?v=8"></script><script src="flow.js?v=8"></script>
+<script src="main.js?v=8"></script>
 </body>
 </html>
