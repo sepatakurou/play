@@ -1,4 +1,4 @@
-// コインと着せ替え：見た目だけを変える。強さ・当たり判定・動きには関係しない
+// コインで手に入れるもの：選手（得意・苦手がちがう）と、着せ替え（見た目だけ。強さには関係しない）
 // Web版は、コインも持ち物もこの端末の中だけに保存する。アプリ版の限定品（uniform_starter、trail_gold）はここには出さない
 'use strict';
 (() => {
@@ -40,9 +40,26 @@ const TRAIL = [
   { id: 'trail_petal', name: '花びら', price: 100, c: [0xffe3ee, 0xff7db0, 0xd9367f], k: .95 },
   { id: 'trail_rainbow', name: 'にじ', price: 250, c: [0xff4d4d, 0xffb02e, 0xf5ee3a, 0x3ddc6a, 0x35b6ff, 0xa45cff], k: .95 },
 ];
-const LIST = { uni: UNI, trail: TRAIL }, at = (slot, id) => LIST[slot].find(o => o.id === id) || LIST[slot][0];
-let D = { c: 0, own: [], uni: UNI[0].id, trail: TRAIL[0].id }, seen = {};
-const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') D = { c: Math.max(0, Math.floor(+o.c) || 0), own: Array.isArray(o.own) ? o.own.filter(v => typeof v === 'string') : [], uni: o.uni, trail: o.trail }; } catch (x) {} for (const s in LIST) { const t = at(s, D[s]); D[s] = owns(t) ? t.id : LIST[s][0].id; } };
+// 選手：ab = [アタック, サーブ, レシーブ, スピード, ブロック]（1〜10、5 がはじめからいる選手）
+// mix = 6つの顔をどう混ぜるか、hair = 髪の形（buzz = 坊主、shine = 髪の明るさ）、fit = 体つき [胸, うで, もも, ふくらはぎ]（m）、wrap = サポーター [場所, 左右, どこから, どこまで]
+// 打ち方のちがい（アタックやサーブのフォーム）は、選手の id を見て sim.js で分ける
+const both = (q, a, b) => ['L', 'R'].map(c => [q, c, a, b]);
+const MEN = [
+  { id: 'man_basic', name: 'いつもの選手', type: 'くせのない、バランス型', price: 0, ab: [5, 5, 5, 5, 5] },
+  { id: 'man_hawk', name: 'タカ', type: 'サーブで点をとる', price: 800, ab: [5, 9, 5, 5, 4], look: { mix: [0, 0, -.35, .1, 1.25, 0], hair: 4, tone: [.86, .72, .61], hairc: 0xe0a848, shine: 1.5, fit: [.002, 0, .002, .002], wrap: [['fa', 'R', -.12, .93]] } },
+  { id: 'man_cat', name: 'ネコ', type: 'どんな球もやわらかく受ける', price: 800, ab: [4, 4, 9, 7, 4], look: { mix: [-.2, .1, 1.1, 0, 0, 0], hair: 2, tone: [.93, .80, .71], hairc: 0xa8603a, shine: 1.3, fit: [-.004, -.003, -.002, -.002], wrap: both('fa', .72, .92) } },
+  { id: 'man_swallow', name: 'ツバメ', type: 'コートのどこへでも走る', price: 1000, ab: [6, 4, 6, 9, 4], look: { mix: [1.35, 0, 0, 0, -.35, 0], hair: 3, tone: [.58, .455, .38], hairc: 0x2c2826, fit: [-.003, -.002, .004, .008], wrap: both('sh', .12, .8) } },
+  { id: 'man_elephant', name: 'ゾウ', type: 'ネットの前の大きな壁', price: 1000, ab: [6, 5, 4, 4, 9], look: { mix: [.2, 1.5, -.4, 0, -.3, 0], hair: 3, buzz: true, tone: [.47, .36, .30], hairc: 0x3a2f2a, shine: 1.25, fit: [.028, .012, .018, .012], wrap: [...both('th', .8, 1.05), ...both('sh', -.05, .2)] } },
+  { id: 'man_bear', name: 'クマ', type: 'いちばん速いアタック', price: 1500, ab: [9, 7, 4, 3, 7], look: { mix: [.9, -.6, 0, .7, 0, 0], hair: 1, tone: [.74, .60, .50], hairc: 0x6b3a22, fit: [.03, .014, .016, .012], wrap: both('fa', -.12, .93) } },
+  { id: 'man_tiger', name: 'トラ', type: '真上まで足をふり上げるシザース', price: 2000, ab: [8, 5, 6, 8, 3], form: 'sunback', look: { mix: [-.3, .55, .5, 0, .35, -.1], hair: 4, tone: [.70, .555, .455], hairc: 0xc8641e, shine: 1.6, fit: [-.002, .001, .006, .007], wrap: [...both('fa', .55, .93), ['sh', 'L', -.05, .2]] } },
+  { id: 'man_dragon', name: 'リュウ', type: 'なんでもできるエース', price: 3000, ab: [8, 8, 7, 8, 8], look: { mix: [0, 0, .85, 0, -.45, .6], hair: 5, tone: [.80, .655, .55], hairc: 0xeceef2, shine: 2.8, fit: [.01, .007, .008, .006], wrap: [['fa', 'R', -.12, .93], ['th', 'R', .8, 1.05], ['sh', 'R', -.05, .2]] } },
+];
+for (const o of MEN) if (o.look) o.look.id = o.id;
+const LIST = { man: MEN, uni: UNI, trail: TRAIL }, at = (slot, id) => LIST[slot].find(o => o.id === id) || LIST[slot][0], B0 = MEN[0].id;
+// team = ポジションごとの選手 [サーバー, トサー, アタッカー]、pos = いま選んでいるポジション
+let D = { c: 0, own: [], uni: UNI[0].id, trail: TRAIL[0].id, team: [B0, B0, B0] }, seen = {}, pos = 0;
+const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') D = { c: Math.max(0, Math.floor(+o.c) || 0), own: Array.isArray(o.own) ? o.own.filter(v => typeof v === 'string') : [], uni: o.uni, trail: o.trail, team: Array.isArray(o.team) ? o.team : [] }; } catch (x) {} const ok = (s, id) => { const t = at(s, id); return owns(t) ? t.id : LIST[s][0].id; }; D.uni = ok('uni', D.uni); D.trail = ok('trail', D.trail); D.team = [0, 1, 2].map(i => ok('man', D.team[i])).map((id, i, l) => l.indexOf(id) < i ? B0 : id); };
+const using = slot => slot === 'man' ? D.team[pos] : D[slot], use = (slot, id) => { if (slot !== 'man') { D[slot] = id; return; } const j = id === B0 ? -1 : D.team.indexOf(id); if (j >= 0) D.team[j] = D.team[pos]; D.team[pos] = id; }; // ほかのポジションにいる選手を選んだら、入れかわる
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (x) {} };
 const owns = o => !o.price || D.own.includes(o.id);
 load();
@@ -63,7 +80,7 @@ function paint(im, o) {
 }
 // 選ぶ画面の小さな絵
 function thumb(slot, o) {
-  const c = $c(144, 96), x = c.getContext('2d'); x.lineJoin = 'round';
+  if (slot === 'man') { const i = new Image(144, 144); i.alt = ''; i.src = self.TakrawFaces?.[o.id === B0 ? B0 + pos : o.id] || 'data:,'; return i; } const c = $c(144, 96), x = c.getContext('2d'); x.lineJoin = 'round';
   if (slot === 'uni') { const sh = [[50, 8], [61, 15], [83, 15], [94, 8], [122, 24], [112, 45], [100, 40], [100, 90], [44, 90], [44, 40], [32, 45], [22, 24]], path = () => { x.beginPath(); sh.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); }; x.save(); path(); x.clip(); x.fillStyle = css(o.base); x.fillRect(0, 0, 144, 96); if (o.art) { x.save(); x.translate(72 - 185 * .17, 5); x.scale(.17, .205); const a = css(o.a), b = css(o.b ?? o.a); x.beginPath(); x.rect(0, 0, 370, 440); x.clip(); ART[o.art](x, a, b); x.restore(); if (o.art === 'sleeve') { x.fillStyle = css(o.a); poly(x, [[50, 0], [44, 44], [0, 60], [0, 0]]); poly(x, [[94, 0], [100, 44], [144, 60], [144, 0]]); } } x.restore();
     x.strokeStyle = css(o.trim); x.lineWidth = 5; x.beginPath(); x.moveTo(52, 9); x.quadraticCurveTo(72, 27, 92, 9); x.stroke(); x.fillStyle = css(o.num); x.font = '800 26px "M PLUS 1",sans-serif'; x.textAlign = 'center'; x.fillText('7', 72, 56); }
   else { const n = 46; for (let i = n; i >= 0; i--) { const t = i / n, [r, g, b] = shade(o, t); x.fillStyle = `rgba(${r},${g},${b},${Math.min(1, o.k * 1.25) * (1 - t) ** 1.1})`; x.beginPath(); x.arc(112 - t * 100, 34 + Math.sin(t * 2.2) * 30 + t * 8, 15 * (1 - t * .85), 0, 7); x.fill(); } x.fillStyle = '#f0b52a'; x.beginPath(); x.arc(112, 34, 15, 0, 7); x.fill(); x.strokeStyle = '#8a5a10'; x.lineWidth = 2.5; for (const a of [-.5, .55, 1.6]) { x.beginPath(); x.ellipse(112, 34, 15, 5.5, a, 0, 7); x.stroke(); } }
@@ -73,12 +90,16 @@ const shade = (o, t) => { const n = o.c.length - 1, f = cl(t * 1.25) * n, i = Ma
 
 self.TakrawWear = {
   PAY, LIST, thumb, shade, get coins() { return D.c; }, owns, get: at,
-  now: slot => at(slot, seen[slot] ?? D[slot]), // いま見えているもの（試着をふくむ）
-  worn: slot => D[slot],
+  now: slot => at(slot, seen[slot] ?? using(slot)), // いま見えているもの（試着をふくむ）
+  worn: using, get pos() { return pos; }, set pos(i) { pos = i; delete seen.man; },
+  where: id => D.team.indexOf(id), // その選手がいるポジション（いなければ -1）
+  man: i => at('man', i === pos && seen.man ? seen.man : D.team[i]),
+  // 試合の計算にわたす能力
+  power: i => { const o = at('man', D.team[i]), [a, s, r, v, b] = o.ab.map(q => (q - 5) / 5); return { id: o.id, form: o.form, atk: 1 + .2 * a, srv: 1 + .2 * s, rec: r, spd: 1 + .25 * v, blk: b }; },
   try(slot, id) { seen[slot] = at(slot, id).id; if (owns(at(slot, id))) this.wear(slot, id); },
-  wear(slot, id) { load(); const o = at(slot, id); if (!owns(o)) return; D[slot] = o.id; save(); },
-  reset() { const ch = Object.keys(seen).some(s => seen[s] !== D[s]); seen = {}; return ch; },
-  buy(slot, id) { load(); const o = at(slot, id); if (owns(o) || D.c < o.price) return false; D.c -= o.price; D.own.push(o.id); D[slot] = o.id; save(); return true; },
+  wear(slot, id) { load(); const o = at(slot, id); if (!owns(o)) return; use(slot, o.id); save(); },
+  reset() { const ch = Object.keys(seen).some(s => seen[s] !== using(s)); seen = {}; return ch; },
+  buy(slot, id) { load(); const o = at(slot, id); if (owns(o) || D.c < o.price) return false; D.c -= o.price; D.own.push(o.id); use(slot, o.id); save(); return true; },
   earn(len, win) { load(); const n = PAY[len][win ? 0 : 1]; D.c += n; save(); return n; },
   can: () => Object.values(LIST).some(l => l.some(o => !owns(o) && o.price <= D.c)),
   sheet: im => paint(im, self.TakrawWear.now('uni')), num: () => css(self.TakrawWear.now('uni').num),

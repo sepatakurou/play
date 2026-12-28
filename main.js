@@ -20,15 +20,15 @@ const contact = Look.makeContact(scene, LITE); contact.userData.flat = true; con
 const cam = new T3.PerspectiveCamera(38, 1, .1, 80), pcam = new T3.PerspectiveCamera(30, 1, .05, 80);
 
 const st = { cam: 'back', speed: 1, level: 0, demo: true }; let m, acc = 0, replay = null, pend = null, rt = 0, hand = 0, shown = 0, charge = null, W = 1, H = 1, msgT = 0, cheer = 0;
-function fresh(human, goal = 15, drill = null) { m = new S.Match({ seed: (Date.now() & 0xffff) + 3, level: human ? st.level : 1, human, drill }); acc = 0; charge = pend = null; m.goalPts = human ? goal : 1e9; paint(); }
+function fresh(human, goal = 15, drill = null) { m = new S.Match({ seed: (Date.now() & 0xffff) + 3, level: human ? st.level : 1, human, drill }); acc = 0; charge = pend = null; m.goalPts = human ? goal : 1e9; if (human) m.team[0].forEach((p, i) => p.ab = Wear.power(i)); paint(); }
 function paint() { const bd = flow.board(); [0, 1].forEach(i => { $(`#s${i} b`).textContent = bd ? bd[i][1] : m.score[i]; $(`#s${i} span`).textContent = bd ? bd[i][0] : T(i ? '相手' : '自分'); $('#s' + i).classList.toggle('sv', !bd && m.server === i); }); const [t, hot] = flow.label(m), w = flow.won(), h = $('#title'); h.textContent = st.perf ? T('毎秒{0}コマ・画質{1}/{2}', fps, QUAL.length - qn, QUAL.length) : t; h.classList.toggle('hot', hot && !st.perf); [0, 1].forEach(i => { const e = $(`#s${i} em`); e.hidden = !w; if (w) e.textContent = w[i]; }); }
 function say(t, d = 1.4) { const e = $('#msg'); e.textContent = t; e.style.opacity = 1; msgT = d; }
 
 // ---- 着せ替え（wear.js）----
-const tint = () => { const o = Wear.now('trail'); trail.tint(o.price ? t => Wear.shade(o, t) : null, o.k); }; let shopT = 0, shopA = 0;
+const tint = () => { const o = Wear.now('trail'); trail.tint(o.price ? t => Wear.shade(o, t) : null, o.k); }; let shopT = 0, shopA = 0; const cast = () => [0, 1, 2].forEach(i => men[i].become(Wear.man(i).look)), SPOTZ = [0, -.92, .92], shopC = new T3.Vector3(-5.2, .98, 0);
 const orbit = t => { const a = t * 3.6; return [-4 + .25 * Math.sin(a * .5), 1.2 + .5 * Math.sin(a * 2 + .4), Math.sin(a)]; }; // 軌跡を見せるため、球を3人の前で8の字に動かす
 function lineup() { // 自分のチームの3人を、こちら向きに並ばせて止める
-  st.demo = true; fresh(false); shopT = shopA = 0; const T = m.all.slice(0, 3); T.forEach(p => p.tz = null); for (let i = 0; i < 3 * HZ; i++) { m.k++; T.forEach((p, j) => { p.goal = { x: [-4.75, -5.25, -5.25][j], y: 0, z: [0, -.92, .92][j], top: 3.2 }; p.faceT = 0; p.step(); }); } m.ball.p = { x: -.6, y: 1.62, z: 0 };
+  st.demo = true; fresh(false); shopT = shopA = 0; const T = m.all.slice(0, 3); T.forEach(p => p.tz = null); for (let i = 0; i < 3 * HZ; i++) { m.k++; T.forEach((p, j) => { p.goal = { x: [-4.75, -5.25, -5.25][j], y: 0, z: SPOTZ[j], top: 3.2 }; p.faceT = 0; p.step(); }); } m.ball.p = { x: -.6, y: 1.62, z: 0 };
 }
 
 // ---- 試合の流れ（flow.js）----
@@ -36,7 +36,7 @@ const store = { get() { try { return JSON.parse(localStorage.getItem('takraw-set
 { const o = store.get(); if ([0, 1, 2].includes(o.level)) st.level = o.level; }
 const flow = self.TakrawFlow({ level: i => { if (i !== undefined) { st.level = i; if (m && !st.demo) m.level = i; store.set(); } return st.level; }, keep: () => store.set(),
   begin: g => { st.demo = false; if (!snd.on && !pref.off) sound(true); fresh(true, g); glide = 2.2; }, next: s => { m.nextSet(s); paint(); glide = 1.6; }, demo: () => { st.demo = true; fresh(false); }, back: () => st.cam === 'back' ? '↓' : '←', drill: k => { st.demo = false; if (!snd.on && !pref.off) sound(true); fresh(true, 1e9, k); glide = 1.6; },
-  shop: lineup, dress: s => { if (s !== 'trail') dress(); if (s !== 'uni') tint(); }, got: () => snd.play('clap', .5), quiet: k => { drop(); $('#msg').style.opacity = 0; snd.volume({ title: .4, pause: 0 }[k] ?? 1); } });
+  shop: lineup, dress: s => { if (!s || s === 'man') cast(); if (!s || s === 'uni') dress(); if (!s || s === 'trail') tint(); }, got: () => snd.play('clap', .5), quiet: k => { drop(); $('#msg').style.opacity = 0; snd.volume({ title: .4, pause: 0 }[k] ?? 1); } });
 { const o = store.get(); if ([0, 1, 2].includes(o.len)) flow.len = o.len; } document.addEventListener('visibilitychange', () => { if (document.hidden) flow.pause(); });
 
 // ---- 音（sound.js）：遊び始めると鳴る。ボタンで消せて、次に開いたときも覚えている ----
@@ -123,7 +123,7 @@ function camera(dt) {
   // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
   const Z = flow.shop(), M = !Z && flow.open && flow.mode === 'title', U = flow.huddle(), wd = W > 700 && W > H; if (M || U) { const a = still.matches ? .5 : clock * (M ? .05 : .09) + .5, c = U ? -2.6 : 0; A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, Math.sin(a) * (M ? 5.7 : 4.4)); B.set(c, M ? 1.25 : 1.05, 0); cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (W / H))); }
   // 着せ替え：正面と背中を、順番にゆっくり見せる
-  const edge = Z && wd ? $('#slot').getBoundingClientRect().right : 0; if (Z) { const s = shopT / 7, e = Math.max(0, Math.min(1, (s % 1 - .64) / .36)), turn = Z === 'trail' ? 2 * Math.round(shopA / 2 / Math.PI) : Math.floor(s) + e * e * (3 - 2 * e); shopA += (Math.PI * turn - shopA) * (1 - Math.exp(-dt * 5)); const a = still.matches ? .2 : shopA + .24 * Math.sin(shopT * .8), h = Math.max(2.5, 2.8 * H / (W - edge)); A.set(-5.2 + Math.cos(a) * 4.5, 1.35, Math.sin(a) * 4.5); B.set(-5.2, .98, 0); cam.fov = Math.atan(h / 9) * 360 / Math.PI; }
+  const edge = Z && wd ? $('#slot').getBoundingClientRect().right : 0; if (Z) { const s = shopT / 7, e = Math.max(0, Math.min(1, (s % 1 - .64) / .36)), turn = Z === 'trail' ? 2 * Math.round(shopA / 2 / Math.PI) : Math.floor(s) + e * e * (3 - 2 * e); shopA += (Math.PI * turn - shopA) * (1 - Math.exp(-dt * 5)); const a = still.matches ? .2 : shopA + .24 * Math.sin(shopT * .8), one = Z === 'man' /* 選手をえらぶときは、その1人に寄る */, h = one ? Math.max(2.1, (wd ? 1.7 : 1.25) * H / (W - edge)) : Math.max(2.5, 2.8 * H / (W - edge)); shopC.lerp(D.set(one && Wear.pos ? -5.25 : one ? -4.75 : -5.2, one ? 1.02 : .98, one ? SPOTZ[Wear.pos] : 0), camInit ? 1 - Math.exp(-dt * 5) : 1); A.set(shopC.x + Math.cos(a) * 4.5, 1.35, shopC.z + Math.sin(a) * 4.5); B.copy(shopC); cam.fov = Math.atan(h / 9) * 360 / Math.PI; }
   // 得点のあとは、決めた選手へ少し寄る
   const g = !still.matches && !M && !U && !Z && m.phase === 'dead' && scorer(); zoom += ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5))); if (g) { D.set(g.p.x, 1.05, g.p.z); hero.lerp(D, zoom < .05 ? 1 : 1 - Math.exp(-dt * 5)); } if (zoom > .002) { A.lerp(hero, .3 * zoom); B.lerp(hero, .62 * zoom); }
   glide = Math.max(0, glide - dt); const k = camInit ? 1 - Math.exp(-dt * (Z ? 4 : M || U ? 1.6 : glide > 0 ? 1.7 + (2.2 - glide) * .6 : 4)) : 1; cPos.lerp(A, k); cLook.lerp(B, k); camInit = true; kick *= Math.exp(-dt * 7); cam.fov -= kick * .9; const w = clock * 47; cam.position.copy(cPos); cam.position.y += Math.sin(w) * .02 * kick; cam.position.z += Math.sin(w * .77 + 1) * .013 * kick; cam.lookAt(cLook); cam.aspect = W / H; cam.setViewOffset(W, H, Z ? -edge / 2 : M || U ? wd ? -W * .17 : 0 : wide ? (W - r.left) / 2 : 0, Z ? wd ? 0 : H * .25 : M || U ? wd ? 0 : H * .2 : cnr || wide || !r.width ? 0 : -(r.bottom - 150) / 2, W, H);
@@ -192,7 +192,7 @@ function draw(dt) {
 fresh(false); for (let i = 0; i < 24 * HZ && !(replay && S.SPK[replay.ev.type]); i++) { m.step(); for (const e of m.events.splice(0)) if (e.t === 'hit' && S.SPK[e.type] && !pend) pend = e; if (pend && m.k >= pend.k + postOf(pend)) { capture(pend); pend = null; } } for (let i = 0; i < 16 * HZ && !(m.phase === 'rally' && m.touch.n === 1 && m.t > .2); i++) { m.step(); m.events.length = 0; } paint();
 self.claude?.hot?.snapshot?.(() => ({ cam: st.cam })); const keep = self.claude?.hot?.data; if (keep?.cam) setCam(keep.cam);
 self.__proto = { flow, camstep: camera, snd, sound, pace, look: { get lv() { return lv; }, get fx() { return fx; }, set fx(v) { fx = v; }, sun, fill, scene, gl, hall }, lives, softs, adapt, setQ, get q() { return qn; }, qa, st, capture, men, onHit: null, get m() { return m; }, fresh, setCam, advance, draw, cam, scrubTo: f => { hand = 1e9; rt = replay.pre + f; scrub.value = rt / (replay.N - 1) * 1000; }, setRt: v => { hand = 1e9; rt = v; }, PRE };
-const dress = () => { const k = self.Human.KITS[0], im = Wear.sheet(k), ink = Wear.num(); men.forEach((f, i) => i < 3 ? f.paint(im, ink) : f.paint()); }; tint(); document.fonts?.ready.then(() => self.Human.ready).then(dress).catch(() => {});
+const dress = () => { const k = self.Human.KITS[0], im = Wear.sheet(k), ink = Wear.num(); men.forEach((f, i) => i < 3 ? f.paint(im, ink) : f.paint()); }; tint(); cast(); document.fonts?.ready.then(() => self.Human.ready).then(dress).catch(() => {});
 self.TakrawLang.change = () => { flow.relang(); paint(); sound(snd.on); naming(); if (replay) drawChart(); }; // 言葉を変えたら、いま出ている文字を全部書き直す
 self.Human.ready.then(() => { dress(); snd.prepare(); $('#load').remove(); flow.boot(); last = performance.now(); requestAnimationFrame(tick); }).catch(() => cannotStart('選手の絵を読み込めませんでした。ページを開き直してください。'));
 }
