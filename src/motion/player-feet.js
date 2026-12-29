@@ -427,7 +427,7 @@
             to = dirOf(this.yaw + 0.3 * F.sg * (1 - s));
           F.pos = mix(A.lp.p, add(A.leadG, UP, ANK), e);
           F.pos.y = ANK + (A.lp.p.y - ANK) * (1 - e) + 0.07 * Math.sin(Math.PI * s);
-          if (A.wf) F.pos = add(F.pos, A.wf[2], -0.5 * Math.sin(Math.PI * e));
+          if (A.wf) F.pos = add(F.pos, A.X ? A.fL : A.wf[2], -0.5 * Math.sin(Math.PI * e)); // 頭と反対の側を回す
           F.a = norm(mix(A.lp.a, to, smooth(s * 1.1)));
           F.u = perp(mix(A.lp.u, UP, smooth(s * 1.1)), F.a);
           if (s >= 1) {
