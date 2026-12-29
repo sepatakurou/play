@@ -37,8 +37,7 @@
       if (e.p.y > 1.38) Sound.play('tape', cl(s / 14, 0.3, 1), e.p);
     } else if (e.t === 'netin') ooh(0.45, 0.05);
     else if (e.t === 'hold') {
-      Sound.heat = e.hot ? 0.45 : 0;
-      if (e.hot) Sound.play('clap', 0.34, null, { wait: 0.15 });
+      Sound.heat = Sound.tight ? 0.45 : 0;
       Sound.play('pip', 0.75, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
     } else if (e.t === 'point') {
       const r = cl(0.45 + e.rally * 0.05 + Sound.heat * 0.2, 0.45, 1),
@@ -55,7 +54,15 @@
         Sound.play('clap', 0.64, null, { wait: 2.2 });
       } else {
         Sound.play('peep', 1, z, { wait: 0.12 });
-        if (demo || e.w === 0) {
+        // 大事な1点（big）では、歓声が大きく、長く続く
+        if (e.big) {
+          const own = e.w === 0,
+            v = (own ? 0.78 : 0.42) + 0.12 * e.big;
+          Sound.play('cheer', v, null, { wait: 0.12 });
+          if (!own) Sound.play('aah', 0.42 + 0.08 * e.big, null, { wait: 0.1 });
+          if (e.big > 1) Sound.play('cheer', v * 0.7, null, { wait: 1.3, rate: 0.96 });
+          Sound.play('clap', own ? 0.42 : 0.3, null, { wait: 1.2 });
+        } else if (demo || e.w === 0) {
           Sound.play('cheer', r * 0.7, null, { wait: 0.18 });
           if (r > 0.7) Sound.play('clap', 0.4, null, { wait: 1.2 });
         } else {

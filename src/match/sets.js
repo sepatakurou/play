@@ -9,10 +9,14 @@
   const { ban, blank, rule } = Play; // match/play.js
   const { show, hide, banner } = Play; // screen/menu.js
   const { nm, TUT, nextStep, lesson } = Play; // match/drills.js
+  const { tight, weigh } = self.Takraw; // match/cheer.js
+  const { PAUSE } = self.Takraw; // match/settings.js
 
   const head = () => (rule().need > 1 ? T('第{0}セット', Play.sets.length + 1) : T('試合開始'));
   flow.start = () => {
     Play.D = null;
+    Play.tight = false;
+    Play.brink = [];
     Play.sets = [];
     Play.won = [0, 0];
     Play.gain = 0;
@@ -26,6 +30,8 @@
   };
   flow.title = () => {
     Play.D = null;
+    Play.tight = false;
+    Play.brink = [];
     flow.mode = 'title';
     flow.paused = false;
     Play.wait = 0;
@@ -98,13 +104,30 @@
         k = !lost && !['out', 'net', 'under'].includes(e.why) && own?.k ? own.k : 'miss';
       L.by[e.w][k] = (L.by[e.w][k] || 0) + 1;
       if (k !== 'miss' && own.i >= 0) L.man[own.i]++;
+      // 1点の重さ：喜び方と歓声が変わる。セットを取った1点は、いちばん重い
+      e.big = m.big = e.over
+        ? 2
+        : weigh({
+            rally: e.rally,
+            block: k === 'block',
+            run: e.stop,
+            tight: Play.tight,
+            save: Play.brink.includes(1 - e.w),
+            miss: k === 'miss',
+          });
+      Play.tight = !e.over && tight(m.score, m.goalPts);
+      Play.brink = near(m);
+      m.hush = Play.tight ? PAUSE.hush : 0;
       L.rally = Math.max(L.rally, e.rally);
       L.last = L.shot = null;
       if (e.over) {
         Play.sets.push([...m.score]);
         Play.won[e.w]++;
         e.final = m.final = Play.won[e.w] === rule().need;
-        if (e.final) Play.gain = W.earn(flow.len, e.w === 0);
+        if (e.final) {
+          e.big = m.big = 0;
+          Play.gain = W.earn(flow.len, e.w === 0);
+        }
         Play.wait = e.final ? 3.6 : 2.8;
         Play.hurry = false;
         Play.banT = 0;

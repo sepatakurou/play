@@ -177,6 +177,7 @@
             this.touch.n++;
             this.touch.last = p;
           }
+          this.by[p.side > 0 ? 1 : 0] = p;
           this.solo = own && this.touch.n < 3 ? p : null;
           this.lob =
             A.meta.kind === 'toss' && LOWT[A.type]

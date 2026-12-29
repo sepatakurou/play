@@ -13,6 +13,7 @@
   const { postOf, capture, onEvent } = Game; // screen/game/replay-data.js
   const { A } = Game; // screen/game/draw-parts.js
   const { pace } = Game; // screen/game/quality.js
+  const { tense } = Game; // screen/game/tension.js
 
   function advance(sd) {
     Game.acc += sd;
@@ -47,6 +48,8 @@
     Game.cheer *= 1 - dt * 0.55;
     hall.t.value = Game.clock;
     hall.c.value = Game.cheer;
+    const h = tense(dt);
+    hall.b.value.set(h.arms, h.hit);
     hall.rib.offset.x = (Game.clock * 0.012) % 1;
     net.tick(dt);
     Game.draw(dt);

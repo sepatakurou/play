@@ -7,7 +7,7 @@
   const { IDX, RING, LOCK } = Takraw; // motion/skeleton.js
   const { cup, TH0 } = Takraw; // motion/form-throw.js
   const { LEVELS } = Takraw; // ability/levels.js
-  const { SZONE, SERVE, APR } = Takraw; // match/settings.js
+  const { SZONE, SERVE, APR, PAUSE } = Takraw; // match/settings.js
   const { Player } = Takraw; // motion/player.js
 
   // 投げの高さが変わっても、蹴りの準備は当たる何秒前から始めるか（ぶれなしの投げの長さ）
@@ -54,6 +54,9 @@
       this.bcur = new Float32Array(7);
       this.bold = new Float32Array(7);
       this.stats = { hits: 0, miss: 0, gap: 0, rally: 0, best: 0, n: 0 };
+      // big = いま入った1点の重さ（0〜2）、hush = 相手がサーブを始めるまでに足す秒、row = 続けて取っている側と点数
+      this.big = this.hush = 0;
+      this.row = { s: 0, n: 0 };
       this.newPoint();
     }
 
@@ -85,6 +88,9 @@
       this.hop = 0;
       this.phase = 'set';
       this.t = 0;
+      this.big = 0;
+      this.ring = this.nest = null;
+      this.by = [null, null]; // 今のラリーで、最後に触った人（自分側、相手側）
       this.touch = { side: this.server, n: 0, last: null };
       this.next = null;
       this.arm = null;
@@ -122,52 +128,10 @@
     nextSet(s) {
       this.score = [0, 0];
       this.over = this.final = false;
-      this.ring = null;
+      this.row = { s: 0, n: 0 };
       this.server = s;
       this.released = false;
       this.newPoint();
-    }
-
-    // 勝ったチームの輪。道が交差しない並びを選び、味方に近づきすぎたらよける
-    huddle(p) {
-      const T = this.all.filter(q => q.side === p.side),
-        cx = p.side * 2.9;
-      if (!this.ring) {
-        let best = 1e9;
-        for (let r = 0; r < 12; r++)
-          for (const o of [
-            [0, 1, 2],
-            [0, 2, 1],
-          ]) {
-            const c = o.map(i => {
-                const a = i * 2.0944 + r * 0.5236;
-                return { x: cx + 0.66 * Math.cos(a), z: 0.66 * Math.sin(a) };
-              }),
-              d = T.reduce((n, q, i) => n + (q.p.x - c[i].x) ** 2 + (q.p.z - c[i].z) ** 2, 0);
-            if (d < best) {
-              best = d;
-              this.ring = c;
-            }
-          }
-      }
-      const g = this.ring[T.indexOf(p)];
-      let x = g.x,
-        z = g.z;
-      for (const q of T)
-        if (q !== p) {
-          const dx = p.p.x - q.p.x,
-            dz = p.p.z - q.p.z,
-            d = Math.hypot(dx, dz) || 0.01,
-            u = clamp((0.95 - d) / 0.4, 0, 1);
-          x += (dx / d + (0.6 * dz) / d) * u * 0.5;
-          z += (dz / d - (0.6 * dx) / d) * u * 0.5;
-        }
-      p.goal = { x, y: 0, z, top: 2.6 };
-      p.faceT = yawOf(V(cx - p.p.x, 0, -p.p.z));
-      p.sq = Math.max(
-        p.sq || 0,
-        0.16 * smooth((Math.cos(2 * Math.PI * (this.t / 1.5)) - 0.2) / 0.8) * smooth((this.t - 2) / 0.6)
-      );
     }
 
     // フェイントサーブを受けるタイミング：0 = 打たれた瞬間、1 = 床に落ちる瞬間
@@ -367,7 +331,7 @@
       }
       if (this.phase === 'hold') {
         if (!this.feed) this.srv.faceT = yawOf(V(-sd * 0.3, 0, -sd * 0.95));
-        if (this.t > (this.feed ? 0.5 : 0.8) && (this.feed || !(this.human && S === 0))) {
+        if (this.t > (this.feed ? 0.5 : 0.8 + this.hush) && (this.feed || !(this.human && S === 0))) {
           const L = this.lvl(S);
           this.startServe(
             clamp(0.45 + this.gauss() * 0.3, 0.1, 0.85),
@@ -478,7 +442,12 @@
         );
       }
       this.serveTick();
-      if (this.phase === 'dead' && this.t > (this.drill ? 1.5 : 2.3) && !this.over && !this.stop) {
+      if (
+        this.phase === 'dead' &&
+        this.t > (this.drill ? 1.5 : 2.3 + PAUSE.stay[this.big]) &&
+        !this.over &&
+        !this.stop
+      ) {
         this.released = false;
         this.newPoint();
       }
@@ -489,8 +458,9 @@
           if (!p.act)
             ((p.goal = null), (p.faceT = w ? yawOf(flat(sub(V(p.side * 2.4, 0, 0), p.p))) : p.faceT));
 
-          // 試合に勝ったら、集まって喜ぶ
+          // 試合に勝ったら、集まって喜ぶ。大事な1点では、決めた人を見る・集まる
           if (this.final && w && !p.act && this.t > 0.9) this.huddle(p);
+          else if (this.big && w && !p.act) this.praise(p);
         }
     }
 
@@ -550,6 +520,9 @@
                   : 'over'
                 : '';
       this.shot = false;
+      // stop = 相手が何点続けて取っていたのを止めたか
+      const stop = this.row.s === w ? 0 : this.row.n;
+      this.row = { s: w, n: this.row.s === w ? this.row.n + 1 : 1 };
       this.score[w]++;
       if (!w && this.steady) this.steady--;
       this.won = w;
@@ -574,6 +547,7 @@
         cause,
         out: why === 'out' || why === 'touch',
         rally: this.stats.rally,
+        stop,
         over: this.over,
         feint: !!this.dink && !why && this.dink.side === w,
         dink: !!this.dink && !!this.dink.serve && this.dink.side === w,

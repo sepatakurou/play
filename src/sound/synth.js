@@ -255,11 +255,23 @@
     }
     return norm(d);
   };
+  // 客席の手拍子の1打：40人ほどが、わずかにずれてそろう
+  const clapping = r => {
+    const d = new Float32Array((0.3 * SR) | 0);
+    for (let i = 0; i < 40; i++) {
+      const e = new Float32Array((0.03 * SR) | 0),
+        o = ((0.045 + ((r() + r() + r()) / 1.5 - 1) * 0.04) * SR) | 0;
+      band(r, e, 850 + r() * 1500, 0.25 + r() * 0.75, 3 + r() * 3);
+      for (let k = 0; k < e.length; k++) d[o + k] += e[k];
+    }
+    return norm(d);
+  };
   const MAKE = {
     ...Object.fromEntries(Object.entries(BANG).map(([k, o]) => [k, [o.v, r => bang(o, r)]])),
     net: [3, cord],
     tape: [2, tape],
     whoosh: [3, whoosh],
+    beat: [3, clapping],
     pip: [2, r => whistle(r, 0.2)],
     peep: [2, r => whistle(r, 0.55)],
     fweet: [1, r => whistle(r, 1.15)],

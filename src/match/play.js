@@ -20,7 +20,7 @@
   const tip = $('#tip');
   const flow = (self.TakrawFlow = { mode: 'title', open: true, paused: false, len: 1, ready: false });
   // sets = 終わったセットの点、won = 取ったセット数、tal = 得点の集計、gain = もらったコイン、slot = 着せ替えのどの棚か、
-  // wait = 次の画面までの秒、age = 画面を出してからの秒、banT = 大きな文字の残り秒、said = 最後に知らせた場面、hurry = ボタンで先へ進めるか
+  // wait = 次の画面までの秒、age = 画面を出してからの秒、banT = 大きな文字の残り秒、said = 最後に知らせた場面、hurry = ボタンで先へ進めるか、tight = つぎの1点でセットか試合が決まるか（デュースも）、brink = つぎの1点で決まる側
   Play.sets = [];
   Play.won = [0, 0];
   Play.tal = null;
@@ -31,6 +31,8 @@
   Play.banT = 0;
   Play.said = '';
   Play.hurry = false;
+  Play.tight = false;
+  Play.brink = [];
 
   // いまの練習 { id, k, step, n, ok, run, own, end }
   Play.D = null;

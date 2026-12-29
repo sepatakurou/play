@@ -31,6 +31,13 @@
     full: 0.9,
   };
 
+  // 大事な1点（match/cheer.js）：long・epic = 長いラリーとみなす、触った回数（2チーム合わせて）。run・rout = 続けて何点取られたあとの1点を、大事・とても大事とみなすか
+  const BIG = { long: 9, epic: 15, run: 3, rout: 5 };
+  // 間（秒）：stay = 得点のあとの長さに足す（1点の重さ 0・1・2）、hush = あと1点の場面で、相手がサーブを始めるまでに足す
+  const PAUSE = { stay: [0, 0.2, 0.7], hush: 1.4 };
+  // とても大きい1点で集まる流れ（得点からの秒）：go = 味方が走り出す、star = 決めた人が輪に入る、lift = 重ねた手を上げはじめる、end = 解散
+  const GATHER = { go: 0.35, star: 0.9, lift: 1.7, end: 2.65 };
+
   // トスの山の高さ（m）で、アタックの緑の幅が何倍になるか。ふつうのトス（約4.3m）が1。少し高めがいちばん広く、それより高いと狭くなる
   const TOPW = [
     [3.3, 0.6],
@@ -133,6 +140,9 @@
     SZONE,
     DZONE,
     SERVE,
+    BIG,
+    PAUSE,
+    GATHER,
     TOPW,
     aimStep,
     RWIN,

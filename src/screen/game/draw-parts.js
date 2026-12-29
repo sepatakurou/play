@@ -4,6 +4,7 @@
   const F = self.Takraw.FRAME;
   const T3 = self.THREE;
   const S = self.Takraw;
+  const { GATHER } = S; // match/settings.js
   const Game = self.TakrawGame;
   if (!Game.gl) return;
   const { sun, sunDir, ball, men, lives } = Game; // screen/game/stage.js
@@ -98,6 +99,38 @@
     }
   }
 
+  // 大事な1点で集まったとき：3人の右手を、輪のまん中で重ね、いちど沈めてから上げる
+  const pile = [0, 0, 0];
+  function stack(dt) {
+    const m = Game.m,
+      N = m.nest,
+      w0 = m.won ? 3 : 0,
+      T = m.all.slice(w0, w0 + 3),
+      ok = p =>
+        !!N &&
+        m.phase === 'dead' &&
+        m.t < GATHER.end &&
+        !p.act &&
+        Math.hypot(p.p.x - N.x, p.p.z - N.z) < 0.78 &&
+        Math.hypot(p.v.x, p.v.z) < 0.8;
+    if (!N && pile.every(v => v < 0.001)) return;
+    const u = m.t - GATHER.lift,
+      up = LF.smooth(0.25, 0.55, u),
+      y = 1.16 - 0.1 * LF.smooth(0, 0.25, u) + 0.82 * up;
+    T.forEach((p, i) => {
+      pile[i] = Math.max(0, Math.min(1, pile[i] + dt * (ok(p) ? 1 / 0.3 : -1 / 0.35)));
+      if (pile[i] <= 0) return;
+      const d = N ? LF.norm([N.x - p.p.x, 0, N.z - p.p.z]) : [Math.cos(p.yaw), 0, Math.sin(p.yaw)],
+        r = 0.5 - 0.1 * up;
+      lives[w0 + i].reach(
+        bufs[w0 + i],
+        [p.p.x + d[0] * r, y + 0.035 * i, p.p.z + d[2] * r],
+        LF.norm([d[0], 1.8 * up, d[2]]),
+        LF.smooth(0, 1, pile[i])
+      );
+    });
+  }
+
   const ballAt = (a, ia, b, ib, t) => {
     ball.position.set(
       a[ia] + (b[ib] - a[ia]) * t,
@@ -122,5 +155,5 @@
     }
   }
 
-  Object.assign(Game, { buf, A, B, cPos, cLook, mixTo, bufs, hold, circle, ballAt, light });
+  Object.assign(Game, { buf, A, B, cPos, cLook, mixTo, bufs, hold, circle, stack, ballAt, light });
 })();

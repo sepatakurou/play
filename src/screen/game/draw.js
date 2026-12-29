@@ -15,7 +15,7 @@
   const { st } = Game; // screen/game/state.js
   const { orbit } = Game; // screen/game/dressing.js
   const { PRE } = Game; // screen/game/replay-data.js
-  const { buf, mixTo, bufs, hold, circle, ballAt, light } = Game; // screen/game/draw-parts.js
+  const { buf, mixTo, bufs, hold, circle, stack, ballAt, light } = Game; // screen/game/draw-parts.js
   const { camera } = Game; // screen/game/camera.js
   const { hud } = Game; // screen/game/hud.js
   const { QUAL } = Game; // screen/game/quality.js
@@ -84,6 +84,7 @@
       if (p.tz) hold(p, F, L);
     });
     circle(sd);
+    stack(sd);
     men.forEach((f, i) => {
       const p = Game.m.all[i],
         F = bufs[i],

@@ -23,6 +23,7 @@
     pip: [-22, 0.5],
     peep: [-19, 0.5],
     fweet: [-18, 0.55],
+    beat: [-10, 0.5],
   };
   let out;
   let room;

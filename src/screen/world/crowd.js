@@ -164,10 +164,11 @@
       f0.call(m, s);
       s.uniforms.uT = u.t;
       s.uniforms.uC = u.c;
+      s.uniforms.uB = u.b;
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          '#include <common>\nuniform float uT, uC; attribute float part; attribute vec2 tall; attribute vec3 skinC, hairC, legC, up;'
+          '#include <common>\nuniform float uT, uC; uniform vec2 uB; attribute float part; attribute vec2 tall; attribute vec3 skinC, hairC, legC, up;'
         )
         .replace(
           '#include <color_vertex>',
@@ -175,7 +176,7 @@
         )
         .replace(
           '#include <project_vertex>',
-          'if ( part < 4.5 ) { float ph = instanceMatrix[3][0] * 7. + instanceMatrix[3][2] * 13., go = smoothstep( .1, .55, uC * ( .55 + tall.y * .9 ) ); transformed += up * go * ( .92 + .08 * sin( uT * 11. + ph ) ); transformed.xz *= .94 + tall.y * .12; transformed *= tall.x; if ( part < 2.5 ) { float k = smoothstep( .4, 1.1, position.y ); transformed.x += sin( uT * .7 + ph ) * .02 * k; transformed.z += ( tall.y - .5 ) * .12 * k; } transformed.y += max( 0., sin( uT * 9. + ph ) ) * .16 * go; }\n#include <project_vertex>'
+          'if ( part < 4.5 ) { float ph = instanceMatrix[3][0] * 7. + instanceMatrix[3][2] * 13., go = smoothstep( .1, .55, uC * ( .55 + tall.y * .9 ) ), hand = max( go * ( .92 + .08 * sin( uT * 11. + ph ) ), uB.x * step( .22, fract( ph * .37 ) ) * ( .7 + .3 * uB.y ) ); transformed += up * hand; transformed.xz *= .94 + tall.y * .12; transformed *= tall.x; if ( part < 2.5 ) { float k = smoothstep( .4, 1.1, position.y ); transformed.x += sin( uT * .7 + ph ) * .02 * k; transformed.z += ( tall.y - .5 ) * .12 * k; } transformed.y += max( 0., sin( uT * 9. + ph ) ) * .16 * go; }\n#include <project_vertex>'
         );
     };
     for (const l of sets) {

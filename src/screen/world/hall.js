@@ -284,7 +284,8 @@
     stand(13, 0, 15, -Math.PI / 2);
     stand(0, 8.6, 24, Math.PI);
     stand(-13, 0, 15, Math.PI / 2);
-    const u = { t: { value: 0 }, c: { value: 0 } };
+    // t = 時刻、c = 盛り上がり、b = 手拍子（手を前に出している度合い、いま打ったばかりか）
+    const u = { t: { value: 0 }, c: { value: 0 }, b: { value: new T3.Vector2() } };
     const cm = far(0xffffff);
     cm.customProgramCacheKey = () => 'crowd';
     seated(scene, cm, ppl, u, !lite);

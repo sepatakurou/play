@@ -10,15 +10,31 @@
     const P = m.phase,
       R = P === 'rally',
       x = cl(Sound.heat);
-    const a = P === 'throw' ? 0.07 : P === 'hold' ? 0.1 : P === 'dead' ? 0.16 : R ? 0.1 + 0.06 * x : 0.14,
-      b = R ? 0.01 + 0.17 * x * x : P === 'dead' ? 0.08 : 0,
+    // tight = つぎの1点で決まる場面。サーブの前はすっと静まり、ラリーが続くといつもより大きくわく
+    const H = Sound.tight,
+      wait = P === 'set' || P === 'hold',
+      a =
+        H && (wait || P === 'throw')
+          ? wait
+            ? 0.045
+            : 0.015
+          : P === 'throw'
+            ? 0.07
+            : P === 'hold'
+              ? 0.1
+              : P === 'dead'
+                ? 0.16
+                : R
+                  ? 0.1 + 0.06 * x
+                  : 0.14,
+      b = R ? (H ? 0.03 + 0.24 * x * x : 0.01 + 0.17 * x * x) : P === 'dead' ? 0.08 : 0,
       t = Sound.now();
     if (feel.set === null) {
       Sound.calm.gain.value = 0;
       Sound.wild.gain.value = 0;
       feel.set = 1;
     }
-    Sound.calm.gain.setTargetAtTime(a, t, 0.5);
+    Sound.calm.gain.setTargetAtTime(a, t, H && !R ? 0.25 : 0.5);
     Sound.wild.gain.setTargetAtTime(b, t, R ? 0.7 : 1.1);
   };
   Sound.frame = (m, dt) => {

@@ -1,7 +1,7 @@
 // 待っているあいだの重心・呼吸・目線・しぐさ。描くときだけ重ね、当たりの計算には触れない
 (() => {
   'use strict';
-  const { HZ } = self.Takraw;
+  const { HZ, GATHER } = self.Takraw;
   const LifeKit = self.TakrawLife;
   const { TAU, clamp, smooth, ease, damp, add, sub, dot, len, mix, cross, norm, perp } = LifeKit; // screen/body/life-math.js
   const { UP, spin, get, put, yaw, wrap, TOP, DIRS, SIDE } = LifeKit; // screen/body/life-math.js
@@ -72,6 +72,22 @@
         c: 0.05,
       },
     },
+    // 大事な1点を決めた人：両手をにぎって、体の前でぐっと引く
+    roar: {
+      pitch: -0.07,
+      down: 0.05,
+      in: 0.22,
+      arm: {
+        from: 'sho',
+        at: [0.13, -0.17, 0.22],
+        pump: [0.02, -0.09, -0.05],
+        hz: 2.1,
+        el: [0.8, -0.7, -0.9],
+        c: 1.1,
+      },
+    },
+    // 集まって手を重ねるとき：少し前かがみ。右手は draw-parts.js の stack が運ぶ
+    join: { pitch: 0.2, look: -0.35, in: 0.3, armL: { ...HANG, c: 0.5 } },
     shake: {
       pitch: 0.02,
       look: -0.2,
@@ -189,7 +205,18 @@
           const win = p.side === (m.won ? 1 : -1),
             last = m.touch.last === p,
             r = this.rnd();
-          if (win)
+          // 大事な1点（m.big）：決めた人は両手をにぎり、味方は両手を上げる。とても大きいときは集まる。取られた側は、頭をかかえる・うなだれる
+          if (m.big && win)
+            m.star() === p
+              ? this.start('roar', 0, m.big > 1 ? 1.1 : 1.9)
+              : m.big > 1
+                ? this.start('fist', 0, 1)
+                : this.start('both', 0.05, 1.6);
+          else if (m.big)
+            last || r < 0.3
+              ? this.start('head', 0.2 + this.rnd() * 0.2, 1.5 + 0.5 * m.big)
+              : this.start(r < 0.6 ? 'knees' : 'droop', 0.25 + this.rnd() * 0.4, 1.4 + 0.5 * m.big);
+          else if (win)
             r < (last ? 0.75 : 0.15)
               ? this.start('both', 0, 1.6)
               : r < 0.55
@@ -223,6 +250,21 @@
         this.g = this.nx;
         this.nx = null;
       }
+      // 輪に入ったら、手を重ねる
+      if (
+        m.nest &&
+        ph === 'dead' &&
+        p.goal &&
+        !A &&
+        !this.nx &&
+        this.g?.name !== 'join' &&
+        m.t < GATHER.end - 0.15
+      ) {
+        const near = Math.hypot(p.goal.x - p.p.x, p.goal.z - p.p.z) < 0.35;
+        if (near && !this.g) this.start('join', 0, 9);
+        else if (near) this.g.t = Math.max(this.g.t, this.g.dur);
+      }
+      if (this.g?.name === 'join' && (ph !== 'dead' || m.t > GATHER.end)) this.g.t = Math.max(this.g.t, 9);
       const g = this.g;
       if (g) {
         g.t += dt;
@@ -479,6 +521,15 @@
         d: o?.d && k < 1 ? norm(mix(o.d, hd, k)) : hd,
         t: o?.t && k < 1 ? norm(mix(o.t, th, k)) : th,
       };
+    }
+    // 右手を前へ出す：手首を at の少し手前へ、指先は d の向き、手のひらは下。w = 出し具合
+    reach(F, at, d, w) {
+      const cf = get(F, 'cheF'),
+        cr = norm(sub(get(F, 'shoL'), get(F, 'shoR'))),
+        to = add(at, d, -0.1);
+      this.arm(F, 'R', mix(get(F, 'hanR'), to, w), norm(add(add([0, -1, 0], cr, -0.5), cf, -0.2)), w);
+      this.ep.R = this.used.R;
+      (this.hov ||= {}).R = { w, c: 0.12, d: norm(add(d, UP, -0.1)), t: norm(cross(UP, d)) };
     }
     // 元の動きのひじの向きに戻るまでは、向きを追い続ける
     turn(F, o, ax, a, nod) {
