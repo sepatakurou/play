@@ -3,13 +3,22 @@
   'use strict';
   const { addMethods, Match } = Takraw;
   const { HZ, DT } = Takraw; // core/constants.js
-  const { V, hlen, sub, clamp } = Takraw; // core/math.js
+  const { V, hlen, sub, mul, norm, dirOf, rightOf, yawOf, clamp } = Takraw; // core/math.js
   const { arcTime } = Takraw; // core/ball.js
-  const { LOWT } = Takraw; // match/settings.js
+  const { LOWT, takeOff } = Takraw; // match/settings.js, match/predict.js
 
-  // トスから打つまでは約1秒（お手本の動画は約1.15秒、ふつうのトスは約1.4秒）
-  // x = 待つ所（ネットからの距離）、room = トスを上げる人とあける間、off = 待つ所から横へどれだけずらして上げるか、top = トスの高さ（間に合う中で、いちばん低いもの）
-  const QUICK = { x: 1.3, room: 1.15, off: 0.55, top: [3.05, 3.25, 3.5, 3.8, 4.2] };
+  // 山はサーブの投げ（約3.1m）より少し低く、トスから打つまでは約0.9秒（ふつうのトスは約1.4秒）
+  // x = 待つ所（ネットからの距離）、side = 横はここまで、ball = トスを上げる球からの距離、room = トスを上げる人とあける間、set = これより近くまで来ていれば、いま立っている所へ上げる、go = まだ動いているとき、横はここまでしか走らせない、err = トスのぶれ、top = トスの高さ（間に合う中で、いちばん低いもの）
+  const QUICK = {
+    x: 1.3,
+    side: 1.9,
+    ball: 1.7,
+    room: 1.25,
+    set: 0.3,
+    go: 0.8,
+    err: 0.05,
+    top: [2.7, 2.85, 3.05, 3.25, 3.5, 3.8, 4.2],
+  };
 
   // 離してよいのは、打つ何秒前か（from〜to）。ふつうのアタックより短い
   const QWIN = { from: 0.36, to: 0.15, end: 0.11 };
@@ -46,21 +55,27 @@
       stepIn(h, s) {
         if (!h || h === (this.next && this.next.p)) return;
         const x = (s ? 1 : -1) * QUICK.x,
-          t = this.next && this.next.p,
-          at = t && ((this.next.c && this.next.c.rootC) || t.p),
-          w = clamp(h.apr ? h.apr.hz : h.goal ? h.goal.z : h.p.z, -1.7, 1.7);
+          N = this.next,
+          w = clamp(h.apr ? h.apr.hz : h.goal ? h.goal.z : h.p.z, -QUICK.side, QUICK.side),
+          far = (q, d) => (q ? Math.max(0, d - Math.hypot(q.x - x, q.z - z)) : 0);
 
-        // トスを上げる人とぶつからないように、横へ1歩あける（コートの端なら、反対側へ）
-        let z = w;
-        if (at && Math.hypot(at.x - x, at.z - w) < QUICK.room) {
-          const d = Math.sqrt(Math.max(0, QUICK.room ** 2 - (at.x - x) ** 2)),
-            sg = w === at.z ? Math.sign(h.p.z - at.z) || 1 : Math.sign(w - at.z);
-          z = at.z + sg * d;
-          if (Math.abs(z) > 1.9) z = at.z - sg * d;
+        // 平らなトスになるように球から離れ、上げる人ともぶつからない所のうち、いちばん近い所で待つ
+        let z = w,
+          best = null;
+        for (let i = 0; i <= 40; i++) {
+          z = w + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.1;
+          if (Math.abs(z) > QUICK.side) continue;
+          const c = N && N.c,
+            cost =
+              Math.abs(z - w) +
+              4 * far(c && c.B, QUICK.ball) +
+              5 * far(N && ((c && c.rootC) || N.p.p), QUICK.room);
+          if (!best || cost < best.cost) best = { z, cost };
         }
+        z = best.z;
         h.apr = null;
         this.hz = z;
-        this.go(h, V(x, 0, clamp(z, -1.9, 1.9)), 5.2);
+        this.go(h, V(x, 0, z), 5.2);
       }
 
       // いまのトスは速攻か
@@ -75,23 +90,44 @@
         );
       }
 
-      // 速攻のトス：待っているアタッカーのすぐ横へ、低く上げる
+      // 構えた所から走らずに跳んで打てる、球の位置（踏み切る所から見て x = 前後、z = 横）
+      standOff(h, type, y) {
+        const s = h.side,
+          K = h.spk(type),
+          sg = h.dom ? 1 : -1,
+          f = dirOf(yawOf(V(s, 0, 0)) + sg * K.twC),
+          r = rightOf(f),
+          B = V(s * QUICK.x, y, 0),
+          A = { f, r, out: mul(r, sg), sg, kc: this.k },
+          g = h.geom(type, A, B, h.spec(type, A, B, norm(V(-s * 0.85, -0.5, 0)))),
+          run = this.runUp({ p: h, D: 0.3 }, type);
+        return sub(B, takeOff(h, K, sg, g.root, run));
+      }
+
+      // 速攻のトス：構えているアタッカーの所へ、低く平らに上げる。横のどちら側へ上げるかで、ロールかシザースかが決まる
       quickSpot(p, N, st, e) {
         const h = this.hitter,
           sd = p.side,
-          hz = clamp(h.goal ? h.goal.z : h.p.z, -1.9, 1.9),
           d = Math.abs(st.z) > 0.3 ? Math.sign(st.z) : Math.sign(N.toff) || 1,
+          type = d * h.offSide(h.dom ? 1 : -1).z > 0 ? 'roll' : 'fall',
+          o = this.standOff(h, type, 2.3),
+          set = !h.goal || hlen(sub(h.goal, h.p)) < QUICK.set,
+          w = set ? h.p : h.goal,
+          z = h.p.z + clamp(w.z - h.p.z, -QUICK.go, QUICK.go),
+          base = V(sd * clamp(Math.abs(w.x), 1.15, 1.7), 0, clamp(z, -QUICK.side, QUICK.side)),
           to = V(
-            sd * clamp(1.12 + e[0] * 0.25, 0.9, 1.5),
+            sd * clamp(Math.abs(base.x + o.x) + e[0] * QUICK.err, 0.85, 1.6),
             2.24,
-            clamp(hz + d * QUICK.off + e[1] * 0.25, -2.45, 2.45)
+            clamp(base.z + o.z + clamp(e[1], -1.5, 1.5) * QUICK.err, -2.45, 2.45)
           ),
-          need = hlen(sub(V(sd * QUICK.x, 0, to.z), h.p));
+          need = hlen(sub(base, h.p));
         let apex = QUICK.top[0];
         for (apex of QUICK.top) {
           const t = arcTime(0.9, 2.35, apex) - 0.3;
           if ((t < 0.35 ? 8 * t * t : 0.98 + 4.9 * (t - 0.35)) * h.ab.spd * 0.85 > need) break;
         }
+        this.base = base;
+        this.hz = base.z;
         return { to, apex };
       }
 
@@ -125,10 +161,7 @@
           far = hlen(sub(V((s ? 1 : -1) * QUICK.x, 0, h.goal.z), h.p));
         if (far > 0.4 + 4 * Math.max(0, left - 0.2)) return;
         N.fast = this.rnd() < this.lvl(s).quick;
-        if (N.fast) {
-          N.toff = Math.sign(N.toff) * QUICK.off;
-          this.stepIn(h, s);
-        }
+        if (N.fast) this.stepIn(h, s);
       }
     }
   );

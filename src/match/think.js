@@ -8,6 +8,7 @@
   const { KIND, LOCK } = Takraw; // motion/skeleton.js
   const { SPK } = Takraw; // motion/form-attack.js
   const { FILL, aimStep, LATE, snug, APR, WIDE } = Takraw; // match/settings.js
+  const { takeOff } = Takraw; // match/predict.js
 
   addMethods(
     Match,
@@ -267,7 +268,7 @@
           const sg = c.foot ? 1 : -1,
             e = mul(p.offSide(sg), Math.sign(run)),
             v = Math.abs(run),
-            J = add(add(flat(c.rootC), e, -v * K.up), V(s, 0, 0), -(K.away || 0) * K.up),
+            J = takeOff(p, K, sg, c.rootC, run),
             tj = (c.k - this.k) * DT - K.up,
             cur = dot(sub(J, p.p), e),
             AP = p.apr,

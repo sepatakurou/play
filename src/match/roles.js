@@ -93,7 +93,7 @@
                   ? 1.25 + 0.6 * w
                   : 2 + 0.7 * w);
         }
-        if (N.spk) N.D = Math.abs(N.c.B.z - (N.p.apr ? N.p.apr.hz : N.p.p.z));
+        if (N.spk) N.D = Math.abs(N.c.B.z - (this.fast ? this.base.z : N.p.apr ? N.p.apr.hz : N.p.p.z));
         N.aim = [this.rnd() * 2 - 1, this.rnd() * 2 - 1];
         if (s === 0) {
           this.user = N.p;
@@ -241,10 +241,12 @@
         }
       }
 
-      // トスが上がる前に、ブロックする人が待つ横の位置。相手は、あなたがよくトスを上げる側へ少し寄る
+      // トスが上がる前に、ブロックする人が待つ横の位置。相手は、あなたがよくトスを上げる側へ少し寄る（速攻ばかりなら、アタッカーの正面へ）
       waitAt(f, d) {
         const z = clamp(f.p.z, -1.15, 1.15),
-          L = d ? this.lean() : null;
+          L = d ? this.lean() : null,
+          q = d ? this.known(o => o.how === 'quick') : 0;
+        if (q) return lerp(z, clamp(this.hz, -1.7, 1.7), 0.8 * q);
         return L && L.w ? lerp(z, clamp(this.hz + L.side * 1.2, -1.7, 1.7), 0.8 * L.w) : z;
       }
 

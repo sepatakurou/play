@@ -7,6 +7,14 @@
   const { copyBall, ballStep } = Takraw; // core/ball.js
   const { LATE, FACE0, FACE } = Takraw; // match/settings.js
 
+  // 跳ぶ技の踏み切る所：当たる瞬間の腰の位置から、跳んでいるあいだに流れるぶんを戻す
+  const takeOff = (p, K, sg, root, run) =>
+    add(
+      add(flat(root), mul(p.offSide(sg), Math.sign(run)), -Math.abs(run) * K.up),
+      V(p.side, 0, 0),
+      -(K.away || 0) * K.up
+    );
+
   addMethods(
     Match,
     class {
@@ -185,7 +193,12 @@
         if (!c) return null;
         return this.find(
           p,
-          dot(sub(c.B, p.apr ? V(p.p.x, 0, p.apr.hz) : p.p), p.offSide(p.dom ? 1 : -1)) > 0 ? 'roll' : 'scis'
+          dot(
+            sub(c.B, this.fast ? this.base : p.apr ? V(p.p.x, 0, p.apr.hz) : p.p),
+            p.offSide(p.dom ? 1 : -1)
+          ) > 0
+            ? 'roll'
+            : 'scis'
         );
       }
 
@@ -198,4 +211,6 @@
       }
     }
   );
+
+  Object.assign(Takraw, { takeOff });
 })();

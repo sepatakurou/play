@@ -34,7 +34,7 @@
         if (!this.reads) return;
         const L = this.landing();
         add(this.diary, {
-          side: third(A.B.z - this.hz, 0.25),
+          side: third(A.B.z - this.hz, quick ? 0.08 : 0.25),
           to: A.feint || !L ? null : third(L.z, 0.7),
           how: A.feint ? 'feint' : quick ? 'quick' : 'spike',
         });
@@ -63,27 +63,28 @@
       // 相手がブロックに跳ぶ割合：トスが高いほど待たれ、読まれた側や速攻には先回りされる
       goBlock(T, z) {
         const L = this.lean(),
-          side = !L.w ? 1 : L.side === third(z - this.hz, 0.25) ? 1 + 0.9 * L.w : 1 - 0.6 * L.w,
+          side = !L.w
+            ? 1
+            : L.side === third(z - this.hz, this.fast ? 0.08 : 0.25)
+              ? 1 + 0.9 * L.w
+              : 1 - 0.6 * L.w,
           feint = 1 - 0.45 * this.known(o => o.how === 'feint'),
           tempo = this.fast
             ? lerp(
                 0.3,
-                1.4,
+                2.3,
                 this.known(o => o.how === 'quick')
               )
             : clamp(1 + (T - 1.77) * 1.9, 0.4, 1.5);
         return tempo * side * feint;
       }
 
-      // コースの読み：同じ側ばかりねらうと当てられ、散らすと外れやすい
+      // コースの読み：同じ側ばかりねらうと当てられ、散らすと外れやすい。速攻ばかりでも、待たれて読まれる
       sureOf(z) {
-        return this.reads
-          ? lerp(
-              0.75,
-              2.2,
-              this.known(o => o.to === third(z, 0.7))
-            )
-          : 1;
+        if (!this.reads) return 1;
+        const to = this.known(o => o.to === third(z, 0.7)),
+          quick = this.fast ? this.known(o => o.how === 'quick') : 0;
+        return lerp(0.75, 2.2, Math.max(to, 0.8 * quick));
       }
 
       // フェイントばかりだと、前で待たれる
