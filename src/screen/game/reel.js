@@ -203,12 +203,15 @@
     const s = R.slow ? R.shot.slow : R.shot.live,
       p = R.S.p.cur,
       e = R.S.e,
+      f = R.S.flip /* 左右を裏返した場面は、カメラも反対側から */,
       g = s.pan ? smooth((R.t - 0.5) / 1.4) : 0,
       [x, z] = s.pan
-        ? s.fix.map((v, i) => lerp(v, s.pan[i], g))
-        : s.fix || (R.slow ? [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2] : [p[0], p[2]]),
-      a = R.slow && !Game.still.matches ? s.run * (R.q / R.clip.N - 0.5) * 2 : 0,
-      [dx, dy, dz] = s.at;
+        ? s.fix.map((v, i) => lerp(v, s.pan[i], g) * (i ? f : 1))
+        : (s.fix && [s.fix[0], s.fix[1] * f]) ||
+          (R.slow ? [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2] : [p[0], p[2]]),
+      a = R.slow && !Game.still.matches ? s.run * (R.q / R.clip.N - 0.5) * 2 * f : 0,
+      [dx, dy] = s.at,
+      dz = s.at[2] * f;
     B.set(x + (s.lead || 0), s.up, z);
     A.set(B.x + dx * Math.cos(a) - dz * Math.sin(a), s.up + dy, B.z + dx * Math.sin(a) + dz * Math.cos(a));
     const px = Math.min(wide / s.w, high / s.h);

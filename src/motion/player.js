@@ -23,7 +23,6 @@
       this.role = role;
       // ネットに向かって右がアタッカー（A）、真ん中がサーバー（S）、左がトサー（T）
       this.job = role ? (side < 0 === (role === 2) ? 'A' : 'T') : 'S';
-      this.dom = 1;
       this.p = V(side * [4.25, 2, 2][role], 0, [0, -1.7, 1.7][role]);
       this.v = V();
       this.vd = V();
@@ -96,6 +95,11 @@
     get airborne() {
       const A = this.act;
       return !!(A && A.kj && this.k > A.kj && this.k <= A.kl);
+    }
+
+    // きき足：1 = 右、0 = 左
+    get dom() {
+      return this.ab.foot === 'L' ? 0 : 1;
     }
 
     // --- 打つ動作の開始。n ステップ後に B の位置のボールへ触れる ---

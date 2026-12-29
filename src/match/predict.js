@@ -136,7 +136,7 @@
                 cost =
                   pref +
                   wrong +
-                  (foot ? 0 : 0.06) +
+                  (foot === p.dom ? 0 : 0.06) +
                   Math.max(0, need - can * 0.7) * 0.6 +
                   t * 0.06 +
                   (o ? 0.12 + 0.13 * Math.abs(o) : 0) +

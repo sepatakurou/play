@@ -120,6 +120,8 @@
   // 場面を用意して、映し始めるところまで進める。ab = 主役の能力と動き
   function makeScene(kind, ab, seed) {
     const o = SCENES[kind],
+      // 左足で打つ選手のアタックは、場面ごと左右を裏返す
+      flip = ab.foot === 'L' && o.key === attack.key ? -1 : 1,
       m = new Match({ seed: seed ?? o.seed, level: 1, human: false, drill: o.drill }),
       p = m.team[0][o.man],
       calm = { err: 0.2, miss: 0, feint: 0, dodge: 0, quick: 0, dink: 0, block: 0 };
@@ -134,7 +136,7 @@
       m.server = 1;
       m.newPoint();
     }
-    const S = { kind, m, p, o, k: 0, e: null, f: 0 };
+    const S = { kind, m, p, o, flip, k: 0, e: null, f: 0 };
     for (const q of m.all) if (q.goal) place(q, q.goal.x, q.goal.z);
     m.t = 0.7;
     if (o.ball) {
@@ -142,8 +144,8 @@
       const s = o.side || 0,
         sd = s ? -1 : 1,
         T = m.team[s],
-        [A, B] = o.ball.map(q => V(sd * q[0], q[1], sd * q[2]));
-      o.at.forEach(([x, z], i) => place(T[i], sd * x, sd * z));
+        [A, B] = o.ball.map(q => V(sd * q[0], q[1], sd * q[2] * flip));
+      o.at.forEach(([x, z], i) => place(T[i], sd * x, sd * z * flip));
       if (o.wait) o.wait.forEach(([x, z], i) => place(m.team[1 - s][i], x, z));
       for (const q of m.all) q.goal = null;
       m.feeder.tz = null;

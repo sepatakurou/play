@@ -13,6 +13,7 @@
       form: character.form,
       like: character.like,
       curve: character.curve,
+      foot: character.foot,
       atk: 1 + 0.2 * attack,
       srv: 1 + 0.2 * serve,
       rec: receive,
