@@ -77,7 +77,7 @@
 
       // 3本目は、助走して跳ぶところまで自動。はじいた瞬間が打つタイミングで、はじかなければ球に当たらない（this.flicks = スライド操作で遊んでいる）
       readyToHit() {
-        if (this.arm || this.myTouch() !== 2 || this.lob === 'low' || this.next.auto) return;
+        if (this.arm || this.walk || this.myTouch() !== 2 || this.lob === 'low' || this.next.auto) return;
         const h = this.tried;
         this.press('K');
         this.tried = h;
@@ -119,6 +119,8 @@
             if (this.arm) this.arm.st = V(o.deep - 0.5, 0, clamp(o.x, -1, 1));
             return o.up < 0 ? 'feint' : 'back';
           }
+          // 自分で動く遊び方：まだ跳んでいなければ、はじくと跳ぶ
+          if (!this.arm && this.walk) return this.jumpIn() ? 'jump' : '';
           if (!this.arm) this.press('K');
           const a = this.arm;
           if (!a || a.key !== 'K' || !a.held) return '';
@@ -207,7 +209,7 @@
         const c = N.c,
           A = N.p.act,
           a = this.arm;
-        if (!c || !(SPK[c.type] || c.type === 'head') || this.lob === 'low') return null;
+        if (!c || !(SPK[c.type] || c.type === 'head') || this.lob === 'low' || (this.walk && !a)) return null;
         if ((A && (A.feint || A.done)) || (a && (a.key !== 'K' || !a.held))) return null;
         const left = ((A && A.K ? A.kc : c.k) - this.k) * DT,
           at = A && A.K ? A.B : c.B;

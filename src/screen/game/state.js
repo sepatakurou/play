@@ -9,7 +9,7 @@
   const Game = self.TakrawGame;
   if (!Game.gl) return;
 
-  const st = { cam: 'back', speed: 1, level: 0, demo: true };
+  const st = { cam: 'back', speed: 1, level: 0, demo: true, walk: false };
   // みんなで使う状態。m = いまの試合、acc = まだ計算していない時間、replay = 小窓に出す一打、pend = 記録を待っている一打、
   // rt = 小窓の再生位置、hand = 手で止めている残り秒、shown = 小窓に出してからの秒、
   // W・H = 絵の大きさ、msgT = 短い文字の残り秒、cheer = 客席の盛り上がり
@@ -25,6 +25,9 @@
   Game.msgT = 0;
   Game.cheer = 0;
 
+  // 自分で走る遊び方か。練習では、サーブを受ける練習だけ
+  Game.walks = drill => st.walk && (!drill || drill === 'dig');
+
   function fresh(human, goal = 15, drill = null, steady = 0) {
     Game.endFilm?.();
     Game.m = new S.Match({
@@ -33,6 +36,7 @@
       human,
       drill,
       steady,
+      walk: human && Game.walks(drill),
     });
     Game.acc = 0;
     Game.pend = null;

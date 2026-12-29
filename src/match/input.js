@@ -10,8 +10,12 @@
     Match,
     class {
       // J 味方へレシーブ・トス / K 攻撃・ブロック / L 1・2本目は自分へ、3本目はフェイント
-      press(key) {
+      press(key, chosen) {
         if (this.phase !== 'rally') return;
+
+        // 自分で動く遊び方では、3本目の J はロール、K はシザース
+        if (!chosen && (key === 'J' || key === 'K') && this.pickForm(key === 'J' ? 'roll' : 'scis'))
+          key = 'K';
 
         // 打たれた直後（ほぼ同時）に押したときも、まだ間に合う
         if (

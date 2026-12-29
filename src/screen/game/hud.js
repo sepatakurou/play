@@ -97,15 +97,17 @@
                 : 'J レシーブ／L 自分へ'
             : Game.m.touch.n === 1
               ? 'J トス／L 自分へ（長押しで高く）'
-              : C && S.SPK[C.type]
-                ? flow.want()
-                  ? 'L フェイント'
-                  : C.type === 'roll' || C.type === 'slide'
-                    ? 'K 長押しでロール'
-                    : 'K 長押しでシザース'
-                : Game.m.lob === 'low'
-                  ? '低いトス／J 返球'
-                  : 'J 返球';
+              : Game.m.mayPick()
+                ? 'J ロール／K シザース'
+                : C && S.SPK[C.type]
+                  ? flow.want()
+                    ? 'L フェイント'
+                    : C.type === 'roll' || C.type === 'slide'
+                      ? 'K 長押しでロール'
+                      : 'K 長押しでシザース'
+                  : Game.m.lob === 'low'
+                    ? '低いトス／J 返球'
+                    : 'J 返球';
       else if (mine && Game.m.arm && Game.m.arm.key !== 'K' && Game.m.touch.n === 1)
         t = Game.m.arm.q
           ? '速攻'
@@ -187,8 +189,14 @@
         : Game.m.touch.side === 1
           ? ['ブロック', 'レシーブ']
           : [
-              tossing ? '速攻' : 'スパイク',
-              Game.m.touch.n === 1 ? 'トス' : Game.m.touch.n > 1 ? '返球' : 'レシーブ',
+              tossing ? '速攻' : Game.m.mayPick() ? 'シザース' : 'スパイク',
+              Game.m.touch.n === 1
+                ? 'トス'
+                : Game.m.touch.n > 1
+                  ? Game.m.mayPick()
+                    ? 'ロール'
+                    : '返球'
+                  : 'レシーブ',
             ];
     lab.push(mine && Game.m.touch.n < 2 ? '自分へ' : 'フェイント');
     for (let i = 0; i < 3; i++) {
@@ -232,15 +240,17 @@
     land.visible = land2.visible = !!L;
     // 自分のレシーブでは、押してよいあいだ、受ける選手の足もとの輪も緑になる
     if (L) {
+      // 自分で走る遊び方では、立つ所の円。届く所に入ると緑になる
+      const W = !st.demo && !Game.m.leave && Game.m.onFoot(Game.m.next) && Game.m.meet();
       land.position.set(L.x, 0.006, L.z);
-      land2.position.set(L.x, 0.006, L.z);
+      land2.position.set(W ? W.x : L.x, 0.006, W ? W.z : L.z);
       const left = Math.max(0, (Game.m.path ? L.n - (Game.m.k - (Game.m.landK || Game.m.k)) : 0) / HZ);
       const q = st.demo ? null : Game.m.recvT(),
         w = q === null ? null : Game.m.recvWin();
       // 自分のレシーブは、画面の円（screen/game/ring.js）が教える
-      land2.visible = !w;
-      land2.scale.setScalar(0.62 + left * 1.1);
-      const on = !!w && q <= w.hi && q >= w.lo;
+      land2.visible = !!W || !w;
+      land2.scale.setScalar(W ? 1.7 : 0.62 + left * 1.1);
+      const on = W ? Game.m.inReach() : !!w && q <= w.hi && q >= w.lo;
       if (on !== !!land2.userData.on) {
         land2.userData.on = on;
         for (const o of [land2, who]) o.material.color.set(on ? 0x35f08a : 0xf6c12f);

@@ -78,6 +78,7 @@
     if (Game.skip() || Game.cut()) return;
     const k = Game.m.fingerDown();
     if (k) Game.used(k);
+    if (k === 'recv' && Game.m.walk) Game.used('walk');
     if (k === 'throw') f.ctx = 'serve';
     if (navigator.vibrate && k === 'recv') navigator.vibrate(8);
   }
@@ -107,9 +108,11 @@
         up,
         deep: clamp((v - READ.fast[0]) / (READ.fast[1] - READ.fast[0]), 0, 1),
       };
-    if (n === 2 && up > 0) m.rising(o);
+    if (n === 2 && up > 0 && m.arm) m.rising(o);
     if (d < READ.go) return;
-    const k = m.flick(o);
+    // 自分で動く遊び方：横へはじいて、打ち方をえらぶ
+    const side = m.mayPick() && Math.abs(dx) > 1.2 * Math.abs(dy),
+      k = side ? m.jumpIn(dx < 0 ? 'roll' : 'scis') && 'jump' : m.flick(o);
     if (!k) return;
     f.fired = true;
     f.show = { t: 0.28, up };
@@ -340,7 +343,10 @@
     if (m.phase === 'hold' && m.server === 0 && !m.feed) return new_('throw') ? 'タップで投げる' : '';
     if (m.phase === 'throw' && m.sv.live && m.sv.held)
       return new_('serve') ? (dink ? '▼ 緑で下へはじく' : '▲ 緑で上へはじく') : '';
-    if (n === 0) return m.leave ? 'アウト！見送ろう' : new_('recv') && m.beat() ? '緑でタップ' : '';
+    if (n === 0 && m.leave) return 'アウト！見送ろう';
+    if (m.onFoot(m.next) && n >= 0 && new_('walk') && !m.inReach()) return '円まで走る';
+    if (n === 0) return new_('recv') && m.beat() ? '緑でタップ' : '';
+    if (m.mayPick()) return new_('jump') ? '◀ ロール　▶ シザース' : '';
     if (n === 1 && !m.arm && !(m.feed && m.drill === 'block'))
       return new_('toss') ? (flow.board() && Game.isQuick() ? '▲ 短くはじく' : '▲ 上へスライドでトス') : '';
     if (n === 2 && m.beat()) return new_('hit') ? (flow.want() ? '▼ 下へはじく' : '▲ 緑で上へはじく') : '';
@@ -375,6 +381,10 @@
       ['▲', 'アタック'],
       ['▼', 'フェイント'],
     ],
+    jump: [
+      ['◀', 'ロール'],
+      ['▶', 'シザース'],
+    ],
     block: [['▲', 'ブロック']],
   };
   const dock = $('#dock p');
@@ -395,7 +405,7 @@
               : 'recv'
             : m.phase === 'rally'
               ? n >= 0
-                ? ['recv', 'toss', 'hit'][n]
+                ? ['recv', 'toss', m.mayPick() ? 'jump' : 'hit'][n]
                 : m.touch.side === 0
                   ? 'block'
                   : m.touch.n > 0

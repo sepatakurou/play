@@ -23,6 +23,8 @@
       this.assist = !!o.assist;
       // レシーブは自分で押す（位置には自動で入る）
       this.manual = this.human && o.manual !== false;
+      // 自分で動く遊び方か（match/walk.js）
+      this.walk = this.human && !!o.walk;
       this.drill = o.drill || null;
       // サーブ練習で、あと何本成功するまで投げをぶれさせないか
       this.steady = o.steady || 0;

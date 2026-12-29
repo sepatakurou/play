@@ -22,7 +22,7 @@
       try {
         localStorage.setItem(
           'takraw-set',
-          JSON.stringify({ level: st.level, len: flow.len, venue: Game.venue })
+          JSON.stringify({ level: st.level, len: flow.len, venue: Game.venue, walk: st.walk })
         );
       } catch (x) {}
     },
@@ -31,6 +31,7 @@
     const o = store.get();
     if ([0, 1, 2].includes(o.level)) st.level = o.level;
     if (o.venue === 'out') Game.venue = 'out';
+    st.walk = !!o.walk;
   }
   Play.hook = {
     level: i => {
@@ -49,6 +50,15 @@
         store.set();
       }
       return Game.venue === 'out' ? 1 : 0;
+    },
+    // 動き：0 = おまかせ、1 = 自分で走り、打ち方もえらぶ（match/walk.js）
+    walk: i => {
+      if (i !== undefined) {
+        st.walk = !!i;
+        if (Game.m && Game.m.human) Game.m.walk = Game.walks(Game.m.drill);
+        store.set();
+      }
+      return st.walk ? 1 : 0;
     },
     begin: g => {
       st.demo = false;

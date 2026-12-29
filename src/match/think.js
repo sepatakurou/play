@@ -9,6 +9,7 @@
   const { SPK } = Takraw; // motion/form-attack.js
   const { aimStep, LATE, snug, APR, WIDE } = Takraw; // match/settings.js
   const { takeOff } = Takraw; // match/predict.js
+  const { WALK } = Takraw; // match/walk.js
 
   addMethods(
     Match,
@@ -168,6 +169,7 @@
         }
         if (this.leave && !(hum && this.arm)) {
           p.goal = null;
+          if (hum && this.walk) p.stick = { ...this.stick };
           return;
         }
 
@@ -242,6 +244,8 @@
                   ? 0.8
                   : 0;
           if (!c && (T.n === 1 || (T.n === 2 && this.lob)) && snug(i0)) c = i0;
+          // 自分で走ったトス：間に合うなら、足の内側でていねいに上げる
+          if (!c && T.n === 1 && i0 && this.onFoot(N)) c = i0;
           if (!c) c = i && h ? (i.cost <= h.cost - hd ? i : h) : i || h;
           if (!c && kind !== 'attack') c = sp && kind === 'attack' ? sp : null;
           if (c) N.c = c;
@@ -252,6 +256,7 @@
           N.ik = c.k;
           N.it = c.type;
         }
+        const foot = this.onFoot(N);
         if (!c) {
           if (N.man && (N.ik - this.k) * DT < 0.2) {
             if (N.it) p.goal = { ...p.p, top: 3 };
@@ -263,7 +268,8 @@
             }
             return;
           }
-          this.go(p, V(this.land.x, 0, this.land.z));
+          if (foot) this.stroll(p, N, this.meet());
+          else this.go(p, V(this.land.x, 0, this.land.z));
           return;
         }
         const K = p.spk(c.type),
@@ -322,7 +328,15 @@
           p.goal = { ...c.rootC, t: N.man ? Math.max(0.01, left0 - 0.12) : left0, top: 5.6 };
           if (N.man && left0 < 0.6) p.faceT = c.yawC;
         } /* 自分で押すときは、少し早めに着いて向きも合わせておく */
-        if (hum && !this.arm && !K && hlen(this.stick) > 0.15 && !(N.man && left0 < 0.6)) {
+        // 自分で走る：球のそばにいれば、当たる少し前から足をそろえる
+        if (foot && !K) {
+          const d = hlen(sub(c.rootC, p.p)),
+            g = WALK.grab[Math.min(1, T.n)],
+            e = WALK.neat[Math.min(1, T.n)];
+          if (left0 > WALK.snap || d > g) this.stroll(p, N, c.rootC);
+          if (d > g) return;
+          if (N.man && this.arm && !p.act) N.ac = Math.max(N.ac || 0, clamp((d - e) / (g - e), 0, 1));
+        } else if (hum && !this.arm && !K && hlen(this.stick) > 0.15 && !(N.man && left0 < 0.6)) {
           p.stick = this.stick;
           p.dash = this.dash;
         }

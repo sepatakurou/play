@@ -122,7 +122,7 @@
             N.wait = f ? Math.max(0.2, F - 0.32 - 0.09 - 0.18 * this.rnd()) : 0.1 + L0.read * 0.7;
             N.slop = f;
           } else {
-            if (!this.qt) {
+            if (!this.qt && !this.walk) {
               const w = this.lvl(1).rz;
               this.qt = { k0: this.k, n: L.n, lo: 0.5 - w, hi: 0.5 + w, res: null, go: false };
             }
