@@ -140,6 +140,7 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
 @media(max-height:500px) and (orientation:landscape){#menu[data-mode=shop]:has(#card:not([hidden])) #note{display:none}#menu #slot button{min-height:36px}#menu #spot button{min-height:36px;font-size:13px}#card{grid-template-columns:repeat(3,1fr);gap:1px 14px}#card p b{font-size:17px}#card p span{font-size:13px}#card div{grid-template-columns:4.6em 1fr 1.1em;gap:4px}#wear[data-slot=man]{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}#wear[data-slot=man] button{display:grid;grid-template-columns:none;justify-items:center;text-align:center;padding:5px 2px 4px;gap:0}#wear[data-slot=man] button>*{grid-area:auto;justify-self:center}#wear[data-slot=man] img{width:44px;margin:0}}
 @media(max-height:600px) and (orientation:portrait){#menu[data-mode=shop]:has(#card:not([hidden])) #note{display:none}#menu #spot button{font-size:12.5px}#menu[data-mode=shop] h2{font-size:22px}#menu[data-mode=shop] .in>div:has(#purse){padding-right:56px}#purse{font-size:17px}}
 @media(max-width:700px) and (max-height:500px) and (orientation:landscape){#menu[data-mode=title] #dress{padding:0 8px;font-size:13.5px}#dress span{margin-right:.4em}}
+@media(min-width:701px) and (min-height:501px){#wear[data-slot=man]{grid-template-columns:repeat(5,1fr);gap:6px}#wear[data-slot=man] button{padding:6px 2px 7px}#wear[data-slot=man] b{font-size:12px}}
 @media(max-height:680px) and (min-width:701px) and (min-height:501px){#wear[data-slot=man] img{width:46px}}
 @media(max-width:600px) and (orientation:portrait){#ban{top:120px;padding:9px 16px 10px}}
 @media(min-width:701px){#menu:is([data-mode=result],[data-mode=break]){background:linear-gradient(90deg,#0c1d1af2,#0c1d1ae0 min(500px,50%),#0c1d1a00 84%)}}
@@ -245,17 +246,17 @@ body.menu #bar #sound{position:fixed;right:16px;top:16px;left:auto}
     <dl class="kb"><dt>矢印</dt><dd>移動。サーブとスパイクでは、ねらう場所</dd><dt>K</dt><dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd><dt>J</dt><dd>レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）</dd><dt>L</dt><dd>自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd><dt>相手のフェイントサーブ</dt><dd>ゲージが緑に入ったら J</dd><dt>Esc</dt><dd>一時停止</dd></dl>
   </details>
 </div></section>
-<script src="lang.js?v=10"></script>
+<script src="lang.js?v=11"></script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) { var e = document.getElementById('load'), g = document.getElementById('go'); if (!e || e.className === 'ng') return; e.className = 'ng'; e.setAttribute('role', 'alert'); e.textContent = self.T ? T(t) : t; g.textContent = self.T ? T('開始できません') : '開始できません'; document.getElementById('prac').hidden = true; }
 addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message || '')) cannotStart('うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。'); });
 </script>
-<script src="three.min.js?v=10"></script>
-<script src="sim.js?v=10"></script><script src="crowd-data.js?v=10"></script><script src="sound.js?v=10"></script>
-<script src="figure.js?v=10"></script>
-<script src="look.js?v=10"></script><script src="life.js?v=10"></script><script src="human-data.js?v=10"></script>
-<script src="human.js?v=10"></script><script src="faces.js?v=10"></script><script src="wear.js?v=10"></script><script src="flow.js?v=10"></script>
-<script src="main.js?v=10"></script>
+<script src="three.min.js?v=11"></script>
+<script src="sim.js?v=11"></script><script src="crowd-data.js?v=11"></script><script src="sound.js?v=11"></script>
+<script src="figure.js?v=11"></script>
+<script src="look.js?v=11"></script><script src="life.js?v=11"></script><script src="human-data.js?v=11"></script>
+<script src="human.js?v=11"></script><script src="faces.js?v=11"></script><script src="wear.js?v=11"></script><script src="flow.js?v=11"></script>
+<script src="main.js?v=11"></script>
 </body>
 </html>
