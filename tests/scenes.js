@@ -7,6 +7,7 @@ const want = {
   scis: 'scis',
   roll: 'roll',
   slide: 'slide',
+  quick: 'fall',
   block: 'block',
   toss: 'inside',
   run: 'inside',
@@ -17,15 +18,17 @@ for (const c of CHARACTERS)
     const X = S.makeScene(kind, S.abilityOf(c));
     const k0 = X.m.k;
     let got = '',
+      fast = kind !== 'quick',
       end = null;
     for (let i = 0; i < 6 * HZ && !end; i++) {
       S.stepScene(X);
       for (const e of X.m.events.splice(0)) {
         if (!got && X.k) got = e.t === 'block' ? 'block' : e.type;
+        if (kind === 'quick' && got === 'fall' && !fast) fast = !!e.quick;
         if (e.t === 'point') end = e;
       }
     }
-    const ok = X.k && got === (want[kind] || 'serve') && end && end.w === 0;
+    const ok = X.k && fast && got === (want[kind] || 'serve') && end && end.w === 0;
     if (!ok) bad++;
     console.log(
       ok ? 'よい' : 'ちがう',

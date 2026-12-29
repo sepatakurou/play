@@ -32,7 +32,7 @@
   };
 
   // man = 主役の立つ所（0 サーバー、1 トサー、2 アタッカー）、drill = 練習のどの始まり方を使うか、seed = 何通りもある進み方のうちのどれか、
-  // from = 映し始めるとき、key = 見せ場（足が球に当たる瞬間など）、foes = 相手も映すか
+  // from = 映し始めるとき、key = 見せ場（足が球に当たる瞬間など）、foes = 相手も映すか、recv = 相手のサーブを受ける所から、fast = 速攻にする
   const SCENES = {
     serve: {
       name: 'サーブ',
@@ -93,6 +93,18 @@
     top: 4.2,
   };
 
+  // 速攻：相手のサーブを受けたら、アタッカーが先にネット際へ入り、低いトスをすぐに打つ
+  SCENES.quick = {
+    name: '速攻',
+    man: 2,
+    recv: true,
+    seed: 31,
+    fast: true,
+    foes: true,
+    from: m => m.next && m.next.p.side < 0 && m.next.c && m.next.c.k - m.k < 0.45 * HZ,
+    key: attack.key,
+  };
+
   // 歩かずに、はじめからそこに立っていたことにする
   const place = (p, x, z) => {
     const d = V(x - p.p.x, 0, z - p.p.z);
@@ -110,7 +122,16 @@
       p = m.team[0][o.man],
       calm = { err: 0.2, miss: 0, feint: 0, dodge: 0, quick: 0, dink: 0, block: 0 };
     p.ab = ab;
+    if (o.fast)
+      m.planQuick = (N, h, s) => {
+        N.fast = !s && !N.self && N.p !== h;
+        if (N.fast) m.stepIn(h, s);
+      };
     m.lvl = side => ({ ...LEVELS[1], ...calm, ...(o.foes && (side ? { spike: 13.5 } : { block: 9 })) });
+    if (o.recv) {
+      m.server = 1;
+      m.newPoint();
+    }
     const S = { kind, m, p, o, k: 0, e: null, f: 0 };
     for (const q of m.all) if (q.goal) place(q, q.goal.x, q.goal.z);
     m.t = 0.7;
