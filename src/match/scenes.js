@@ -30,6 +30,8 @@
     from: m => m.next && m.next.c && m.next.c.k - m.k < 0.3 * HZ,
     key: (e, p) => e.t === 'hit' && e.p === p && !!SPK[e.type],
   };
+  // ローリングの選手は、味方が受けるあいだにネット際へ寄っている
+  const left = { ...attack, at: [...attack.at.slice(0, 2), [-1.1, 0.9]] };
 
   // man = 主役の立つ所（0 サーバー、1 トサー、2 アタッカー）、drill = 練習のどの始まり方を使うか、seed = 何通りもある進み方のうちのどれか、
   // from = 映し始めるとき、key = 見せ場（足が球に当たる瞬間など）、foes = 相手も映すか、recv = 相手のサーブを受ける所から、fast = 速攻にする
@@ -45,8 +47,8 @@
     },
     fall: { ...attack, name: KIND.fall, seed: 13 },
     scis: { ...attack, name: KIND.scis, seed: 37 },
-    roll: { ...attack, name: KIND.roll, seed: 18 },
-    slide: { ...attack, name: KIND.slide, seed: 17 },
+    roll: { ...left, name: KIND.roll, seed: 18 },
+    slide: { ...left, name: KIND.slide, seed: 17 },
     toss: {
       ...attack,
       name: 'トス',

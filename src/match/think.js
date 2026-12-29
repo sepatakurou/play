@@ -32,7 +32,7 @@
         }
         for (const p of this.all) {
           if (p.apr) this.appr(p);
-          this.weave(p);
+          this.pass(p);
         }
 
         // 横向きで待ち、跳びながら背を向ける
