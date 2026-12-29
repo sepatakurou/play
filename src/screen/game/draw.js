@@ -116,6 +116,7 @@
       const i = Math.floor(V.q);
       ballAt(V.ball, i * 7, V.ball, (i + 1) * 7, V.q - i);
     } else ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
+    Game.referee(sd);
     const Z = flow.shop();
     if (Z && !M) {
       Game.shopT += dt;

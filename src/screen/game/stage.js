@@ -109,6 +109,7 @@
   const pcam = new T3.PerspectiveCamera(30, 1, 0.05, 80);
 
   Object.assign(Game, {
+    KIT,
     stage,
     panel,
     pip,
