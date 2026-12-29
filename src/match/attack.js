@@ -75,7 +75,7 @@
             hard = Math.min(1, len(this.ball.v) / 18) + (N.slop ? 0.55 : 0);
           return {
             to: V(
-              sd * clamp(1.9 + g1 * (0.6 + hard * 2.6), 0.75, 4.2),
+              sd * clamp(this.behind(s > 0 ? 1 : 0, 1.9) + g1 * (0.6 + hard * 2.6), 0.75, 4.2),
               0.78,
               q + st.z * 0.9 + g2 * (0.8 + hard * 2.8)
             ),

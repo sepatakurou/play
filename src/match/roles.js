@@ -144,10 +144,15 @@
         }
       }
 
-      // アタックの前に構える側（z の向き）：シザースが得意なら後ろから見て右、ロールが得意なら左。どちらでもなければ 0
+      // アタックの前に構える側（z の向き）：シザースが得意なら後ろから見て右、ロールが得意なら左（左足で蹴る選手なら、どちらも逆）。どちらでもなければ 0
       stance(h) {
         const k = h && h.ab.like;
         return k ? Math.sign(h.offSide(h.dom ? 1 : -1).z) * (k === 'scis' ? 1 : -1) : 0;
+      }
+
+      // 構える側とは逆にいて、ネット沿いを横切る選手か（外へふくらんで助走する選手は、横切らずに待つ）
+      along(p, w) {
+        return !!w && !p.ab.curve && p.p.z * w < 0.3;
       }
 
       // トサーの横の位置：アタッカーが構える側を空ける。most = ずらす長さは、ここまで
@@ -156,40 +161,66 @@
         return w ? z - w * clamp(w * z + STAND.gap, 0, most) : z;
       }
 
-      // 構える所へ向かう。間に合わない分は、行けるところまで
+      // トサーの前後の位置：アタッカーがネット沿いを通るなら、その分だけネットから離れる
+      behind(s, x) {
+        const A = this.man(s, 'A');
+        return this.along(A, this.stance(A)) ? x + STAND.back : x;
+      }
+
+      // 構える所：間に合わない分は、行けるところまで。ネット沿いを通れないときは、いまの側
       reach(h, N, z) {
-        const left = N.c ? (N.c.k - this.k) * DT : this.land.n * DT,
+        const left = (N.c ? N.c.k - this.k : this.land.n) * DT + STAND.late,
           busy = h.act ? Math.max(0, (h.act.ke - this.k) * DT) : 0,
-          d = Math.max(0, left - busy - STAND.late) * STAND.run * h.ab.spd;
+          q = N.c ? N.c.rootC : this.land;
+        let d = Math.max(0, left - busy) * STAND.run[1] * h.ab.spd;
+        if (this.along(h, Math.sign(z))) {
+          if (Math.abs(q.x) < STAND.shut) return clamp(h.p.z * 0.7, -STAND.z, STAND.z);
+          d = Math.max(0, d - 0.7 * Math.max(0, Math.abs(h.p.x) - STAND.lane));
+        }
         return clamp(z, h.p.z - d, h.p.z + d);
       }
 
-      // 味方が受けているあいだの、アタッカーとトサーの待つ所。サーブレシーブの並びは、いつも右がアタッカー
+      // 味方が受けているあいだの、アタッカーとトサーの待つ所。左へ横切るアタッカーは、先にネットへ寄っておく
       ready(p, sd) {
         const w = p.job === 'A' ? this.stance(p) : 0;
+        if (this.along(p, w)) return V(sd * STAND.lane, 0, -w * STAND.wait);
         return {
-          ...V(sd * (w ? this.back(p) : 2.3), 0, (w && this.lastHit !== 'serve' ? w : -sd) * 1.7),
+          ...V(
+            sd * (w && p.ab.curve ? this.back(p) : 2.3),
+            0,
+            (w && this.lastHit !== 'serve' ? w : -sd) * 1.7
+          ),
           wary: !!w,
         };
       }
 
-      // round = 構える所へ横切る人。トスを上げる人の後ろ（前にいるなら前）を通り、通りすぎてからネットへ寄る
-      weave(h) {
+      // 横切る速さ：時間があれば早歩き、なければ小走り
+      pace(h, N, z) {
+        const left = (N.c ? N.c.k - this.k : this.land.n) * DT,
+          way = Math.abs(z - h.p.z) + 0.7 * Math.max(0, Math.abs(h.p.x) - STAND.lane);
+        return clamp(way / Math.max(0.3, left), ...STAND.run);
+      }
+
+      // cross = 構える所へ横切る人。先にネットへ寄り、トスを上げる人の前を通ってから、構える所へ出る
+      pass(h) {
         const g = h.goal,
           N = this.next;
-        if (!g || !g.round || h.act) return;
-        g.x = h.side * STAND.x;
-        if (!N || N.p === h || N.p.side !== h.side) return;
+        if (!g || !g.cross) return;
+        g.via = null;
+        if (h.act) return;
         const d = Math.sign(g.z - h.p.z),
-          Q = [N.p.p, N.c ? N.c.rootC : this.land],
-          on = Q.filter(q => d * (q.z - h.p.z) > -STAND.gate && d * (g.z - q.z) > -STAND.gate);
+          on =
+            N && N.p !== h && N.p.side === h.side
+              ? [N.p.p, N.c ? N.c.rootC : this.land].filter(
+                  q => d * (q.z - h.p.z) > -STAND.gate && d * (g.z - q.z) > -0.2
+                )
+              : [];
         if (!on.length) return;
-        const X = Q.map(q => Math.abs(q.x)),
-          x =
-            Math.abs(h.p.x) > Math.abs(N.p.p.x) - 0.2
-              ? Math.max(...X) + STAND.room
-              : Math.min(...X) - STAND.room;
-        g.x = h.side * clamp(x, 0.8, 4);
+        const x = clamp(Math.min(...on.map(q => Math.abs(q.x))) - STAND.room, 0.6, STAND.lane),
+          edge = d * Math.min(...on.map(q => d * q.z)) - d * STAND.gate,
+          deep = Math.abs(h.p.x) - x;
+        // ネットへ寄りきるまでは、トスを上げる人の手前まで
+        g.via = V(h.side * x, 0, deep > 0.3 ? h.p.z + d * Math.max(0, d * (edge - h.p.z)) : g.z);
       }
 
       // ボールに触らない選手の動き
@@ -205,11 +236,11 @@
             this.go(
               p,
               p === this.setter
-                ? V(sd * 2.0, 0, this.aside(s, clamp(p.p.z, -1.4, 1.4) * 0.6))
+                ? V(sd * this.behind(s, 2.0), 0, this.aside(s, clamp(p.p.z, -1.4, 1.4) * 0.6))
                 : p.role
                   ? this.ready(p, sd)
                   : V(sd * 4.2, 0, 0),
-              4.6
+              this.along(p, p.job === 'A' ? this.stance(p) : 0) ? STAND.run[1] : 4.6
             );
         } else if (T.n === 1) {
           const h = (this.hitter = this.man(s, N.p.job === 'A' ? 'T' : 'A')),
@@ -239,11 +270,12 @@
                 2.2
               );
           }
+          const cross = this.along(h, Math.sign(hz)) && hz * w > 0;
           for (const p of o)
             this.go(
               p,
-              p === h ? { ...V(sd * STAND.x, 0, hz), round: !!w, wary: !!w } : V(sd * 4.2, 0, 0),
-              4.9
+              p === h ? { ...V(sd * STAND.x, 0, hz), cross, wary: !!w } : V(sd * 4.2, 0, 0),
+              cross && p === h ? this.pace(h, N, hz) : 4.9
             );
           this.hz = hz;
           this.setAppr(h, hz, N);

@@ -347,8 +347,9 @@
             cap = g.cap || 6;
           if (l > cap) vd = mul(vd, cap / l);
         } else if (g) {
-          const d = sub(g, this.p),
-            L = hlen(d);
+          // via = 途中で通る所
+          const d = sub(g.via || g, this.p),
+            L = hlen(sub(g, this.p));
           if (L > 0.05) {
             const sp = Math.min(
               (g.top || 5.2) * this.ab.spd,
