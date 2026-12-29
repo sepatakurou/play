@@ -121,6 +121,14 @@
         }
         const d = norm(vout);
 
+        // インサイドサーブ：つま先を起こして体のほうへ向け、足の内側の土ふまずでとらえる
+        if (type === 'serve' && A.G.ins) {
+          const n = A.feint
+            ? norm(V(dv.x, clamp(dv.y, 0.35 * hlen(dv), 0.8 * hlen(dv)), dv.z))
+            : norm(add(d, UP, 0.12));
+          return footSpec(B, n, perp(add(mul(out, -0.8), UP, 0.6), n), 0.06, add(mul(out, -0.5), UP, -0.86));
+        }
+
         // フェイントサーブ：つま先を上へ向け、足裏で押し出す
         if (type === 'serve' && A.feint) {
           const n = norm(V(dv.x, clamp(dv.y, 0.35 * hlen(dv), 1.1 * hlen(dv)), dv.z)),

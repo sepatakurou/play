@@ -7,6 +7,8 @@
   const { SPK } = Takraw; // motion/form-attack.js
   const { RWIN, SERVE } = Takraw; // match/settings.js
 
+  const PLAIN = {};
+
   addMethods(
     Match,
     class {
@@ -21,6 +23,12 @@
       // サーブの強さ：選手の能力に、狭い緑で決めたごほうび（v.got）を足す
       srvOf(p, v) {
         return p.ab.srv + SERVE.plus * ((v && v.got) || 0);
+      }
+
+      // サーブのフォームごとの性格（motion/form-serve-inside.js の play）。ふつうのサーブには無い
+      playOf(p) {
+        const X = p && p.sty('sv');
+        return (X && X.play) || PLAIN;
       }
 
       // うまい選手ほど、受けるタイミングの幅が広い

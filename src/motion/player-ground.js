@@ -44,7 +44,7 @@
           A.kp = A.kw + Math.round(0.24 * HZ);
           A.ke = A.kc;
           Object.assign(A.off, { T: 0.45, u: V() });
-        } else if (pre && pre.G === G && this.k - pre.kw >= pre.w1) {
+        } else if (pre && (pre.G === G || pre.G === G.like) && this.k - pre.kw >= pre.w1) {
           A.kw = Math.min(A.kw, A.k0 - Math.ceil(A.w1));
           A.keep = true;
         } else if (pre) {
@@ -60,6 +60,11 @@
 
       gkey(K, k) {
         return inWay(this.act.wf, V(...keyAt(K, (k - this.act.kc) * DT)));
+      }
+
+      // 構えから続けて打つとき、投げのぶれで打つ所がずれた分を、少しずつなくす（fit = [そのまま待つ秒, なくすまでの秒]）
+      fitIn(A, k) {
+        return 1 - smooth(((k - A.k0) * DT - A.G.fit[0]) / A.G.fit[1]);
       }
 
       // 腰の位置と体の向き
@@ -90,6 +95,7 @@
           const yk = A.py + keyAt(G.Y, t)[0],
             S = this.feet[1 - A.foot];
           let h = lerp(A.pj, yk, smooth((k - A.kw) / A.w1));
+          if (A.keep && G.fit) h += (A.dh ??= A.pj - h) * this.fitIn(A, k);
           // 専用の構えからのフェイント：軸足が床から浮かない高さに腰を保つ
           if (A.pq && t <= 0) {
             const c = capAt(add(this.p, F.r, S.sg * HIPW), A.plant) - F.r.y * S.sg * HIPW - 0.015;
@@ -331,6 +337,7 @@
             );
           }
         }
+        if (A.keep && G.fit) pos = add(pos, (A.df ??= sub(F.pos, pos)), this.fitIn(A, k));
         pos.y = Math.max(ANK, pos.y);
         F.ex = 0;
         // 当たる少し前から振り抜くまで、ひざを伸ばしきる

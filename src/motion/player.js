@@ -138,7 +138,7 @@
               : type
         ];
       {
-        const X = type === 'serve' && !A.feint && this.sty('sv');
+        const X = type === 'serve' && this.sty(A.feint ? 'dk' : 'sv');
         if (X) A.G = X;
       }
       A.ready = !!meta && !!meta.ready;

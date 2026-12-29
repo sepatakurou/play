@@ -18,7 +18,9 @@
           x =
             p > DZONE.hi
               ? CL + 0.55 + over * 0.9
-              : lerp(3.3, 1.12, smooth(b)) + Math.max(0, o.ax || 0) * 1.6 - SERVE.near * (o.got || 0),
+              : lerp(3.3, this.playOf(this.srv).near || 1.12, smooth(b)) +
+                Math.max(0, o.ax || 0) * 1.6 -
+                SERVE.near * (o.got || 0),
           z = (o.az || 0) * 2;
         return { x, z, out: x > CL + R || Math.abs(z) > CW + R, short: x < 1.75 };
       }
@@ -35,7 +37,10 @@
             x: clamp(1.25 + e[0] * er * 0.7, 0.85, 2.8),
             z: clamp(v.az * 1.5 + e[1] * er * 0.6, -2.5, 2.5),
           };
-          p = this.drill !== 'recv' && mis[0] < 0.06 + 0.16 * L.err ? DZONE.lo * mis[1] : 0.5;
+          p =
+            this.drill !== 'recv' && mis[0] < (0.06 + 0.16 * L.err) / (this.playOf(this.srv).wide || 1)
+              ? DZONE.lo * mis[1]
+              : 0.5;
         }
 
         // ため不足：緑の手前で離したら、必ずネットにかかる
@@ -45,12 +50,34 @@
             z = B.z + (q.z - B.z) * 0.8;
           return solveTo(B, V(0, y, z), 0.8);
         }
-        const to = V(-sd * q.x, R, q.z);
+        const to = V(-sd * q.x, R, q.z),
+          X = this.playOf(this.srv);
         let T = arcTime(B.y, R, B.y + (q.out ? 1.3 : 0.2)),
           w = solveTo(B, to, T);
+        if (X.tape && !q.out) return this.skim(B, to, T, w, X);
         for (let i = 0; i < 40 && this.overNet(B, w) < netTop(0) + R + 0.17; i++) {
           T += 0.025;
           w = solveTo(B, to, T);
+        }
+        return w;
+      }
+
+      // インサイドのフェイントサーブ：ネットすれすれを越える。ときどき白帯をかすめて、向こうへこぼれる（ネットイン）
+      skim(B, to, T, w, X) {
+        const c = this.tape,
+          y =
+            netTop(0) +
+            (c < X.tape
+              ? R * lerp(X.graze[0], X.graze[1], c / X.tape)
+              : R + lerp(X.low[0], X.low[1], (c - X.tape) / (1 - X.tape)));
+        if (this.overNet(B, w) >= y) return w;
+        let a = T,
+          b = T + 0.8;
+        for (let i = 0; i < 9; i++) {
+          T = (a + b) / 2;
+          w = solveTo(B, to, T);
+          if (this.overNet(B, w) < y) a = T;
+          else b = T;
         }
         return w;
       }
@@ -76,6 +103,7 @@
         };
         const on = this.human && (!this.drill || (this.drill === 'serve' && !this.steady));
         this.sway = on ? { h: r(1) * 2 - 1, w: r(2) } : null;
+        this.tape = r(3);
         this.due = this.fall = null;
       }
 
@@ -103,7 +131,9 @@
         if (this.phase !== 'hold') return;
         this.startServe(0.54, 0, 0, key === 'L');
         const T = this.throwTime(SERVE.hand.y, this.serveSpot().y),
-          w = this.sway ? lerp(SERVE[key][0], SERVE[key][1], this.sway.w) : SERVE.easy[key],
+          w =
+            (this.sway ? lerp(SERVE[key][0], SERVE[key][1], this.sway.w) : SERVE.easy[key]) *
+            (this.playOf(this.srv).wide || 1),
           at = T - SERVE.mid;
         Object.assign(this.sv, {
           key,

@@ -341,7 +341,8 @@
           z.c = clamp(z.c + z.s * DT, 0, 1);
           if (z.c === 1 && this.phase === 'throw') {
             z.r = TH0;
-            if (!this.feed && (this.sway || this.sv.live)) this.planThrow(-TH0);
+            if (!this.feed && (this.sway || this.sv.live || (this.srv.sty('sv') || {}).lead))
+              this.planThrow(-TH0);
           }
         } else z.r += DT;
         if (z.r > 0.5 && z.w <= 0) F.tz = null;
@@ -424,7 +425,8 @@
         !this.feed &&
         (this.released || this.due !== null) &&
         (!this.srv.act || this.srv.act.ready) &&
-        (this.due ?? this.kServe) - this.k <= (this.due === null ? LOCK.serve : LEAD) * HZ
+        (this.due ?? this.kServe) - this.k <=
+          (this.due === null ? LOCK.serve : (this.srv.sty('sv') || {}).lead || LEAD) * HZ
       ) {
         const s = this.srv,
           n = (this.due ?? this.kServe) - this.k,
@@ -451,7 +453,7 @@
                 solveOver(
                   P,
                   V(-sd * q.x, R, q.z),
-                  (12.5 + v.power * 6.5) * this.srvOf(s, v),
+                  (12.5 + v.power * 6.5) * this.srvOf(s, v) * (this.playOf(s).pace || 1),
                   0.08 - 0.05 * this.deep(v)
                 ),
                 v.power,
@@ -464,10 +466,10 @@
               solveOver(
                 P,
                 V(-sd * clamp(4.7 + v.ax * 1.4 + e[0] * er, 1.5, 9), R, clamp(v.az, -1, 1) * 2.3 + e[1] * er),
-                (L.serve * 0.86 + v.power * 6.5) * s.ab.srv,
+                (L.serve * 0.86 + v.power * 6.5) * s.ab.srv * (this.playOf(s).pace || 1),
                 0.08
               ),
-              0.04 + 0.12 * L.err + 0.07 * v.power,
+              (0.04 + 0.12 * L.err + 0.07 * v.power) / (this.playOf(s).wide || 1),
               mis,
               true
             );
