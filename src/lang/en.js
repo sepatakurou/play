@@ -36,8 +36,8 @@ self.TakrawText.en = {
   '丸いスティック': 'Round stick',
   '移動。サーブとスパイクでは、ねらう場所': 'Move. When serving or spiking, it aims.',
   '赤いボタン': 'Red button',
-  'サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる瞬間がいちばん強い。守りではブロック':
-    'Serve and spike (hold, release in the green). A spike is strongest when you release as the foot hits the ball. Block on defence.',
+  'サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる直前がいちばん強く、当たるまで押しているとアウト。守りではブロック':
+    'Serve and spike (hold, release in the green). A spike is strongest when you release just before the foot hits the ball; still holding when it hits = out. Block on defence.',
   '左のボタン': 'Left button',
   'レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）':
     'Receive (when the ring at your feet is green), and set to a teammate (hold longer for a higher ball).',
@@ -283,10 +283,10 @@ self.TakrawText.en = {
     'Set the thrown ball to a teammate with the left button. Hold longer for a higher set.',
   '投げられた球を、J で味方へトス。長く押すほど高く上がります':
     'Set the thrown ball to a teammate with J. Hold longer for a higher set.',
-  'トスが上がったら、赤いボタンを押したままにします。足が球に当たる瞬間に離すと、いちばん強く打てます':
-    'When the set goes up, hold the red button. Release as the foot hits the ball for the strongest spike.',
-  'トスが上がったら、K を押したままにします。足が球に当たる瞬間に離すと、いちばん強く打てます':
-    'When the set goes up, hold K. Release as the foot hits the ball for the strongest spike.',
+  'トスが上がったら、赤いボタンを押したままにします。足が球に当たる直前に離すと、いちばん強く打てます。当たるまで押しているとアウト':
+    'When the set goes up, hold the red button. Release just before the foot hits the ball for the strongest spike. Still holding when it hits = out.',
+  'トスが上がったら、K を押したままにします。足が球に当たる直前に離すと、いちばん強く打てます。当たるまで押しているとアウト':
+    'When the set goes up, hold K. Release just before the foot hits the ball for the strongest spike. Still holding when it hits = out.',
   '3本目は右のボタン。ネットの向こうへ、ふんわり落とします':
     'On the third touch, press the right button to drop the ball softly over the net.',
   '3本目は L。ネットの向こうへ、ふんわり落とします':

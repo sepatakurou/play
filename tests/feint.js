@@ -38,7 +38,7 @@ while (pts < 120 && m.k < 240 * 3600) {
       }
     } else if (N.c && S.SPK[N.c.type] && (N.c.k - m.k) / HZ < 0.72) {
       m.press(mode === 'always' ? 'L' : 'K');
-      held = N.c.k;
+      held = N.c.k - 0.05 * HZ;
       plan = null;
     }
   }

@@ -8,13 +8,13 @@ const S = require('./game.js'),
   span = (a, n) => `${f(Math.min(...a), n)}〜${f(mid(a), n)}〜${f(Math.max(...a), n)}`,
   // 離す時刻（当たる瞬間を 0 とした秒）。w は緑の幅
   SPOT = {
-    '緑の0.10秒前': w => S.HIT.after - w - 0.1,
-    '緑の0.02秒前': w => S.HIT.after - w - 0.02,
-    緑のはじめ: w => S.HIT.after - w + 0.008,
-    緑の中央: w => S.HIT.after - w / 2,
-    当たる瞬間: () => 0,
-    '当たった0.05秒あと': () => 0.05,
-    '当たった0.09秒あと': () => 0.09,
+    '緑の0.10秒前': w => -w - 0.1,
+    '緑の0.02秒前': w => -w - 0.02,
+    緑のはじめ: w => -w + 0.008,
+    緑の中央: w => -w / 2,
+    '白い帯のまん中（当たる0.035秒前）': () => -S.HIT.best / 2,
+    '当たる0.01秒前': () => -0.01,
+    離さない: () => 9,
   };
 const wide = [],
   top = [],
@@ -28,8 +28,7 @@ for (const [name, at] of Object.entries(SPOT)) {
   let n = 0,
     up = 0,
     mine = false,
-    net = false,
-    hitK = 0;
+    net = false;
   for (let i = 0; i < HZ * 900 && n < +many; i++) {
     const N = m.next,
       my = m.phase === 'rally' && m.touch.side === 0 && N && N.side === 0;
@@ -54,17 +53,18 @@ for (const [name, at] of Object.entries(SPOT)) {
       wide.push(w);
       top.push(m.topY);
       m.release();
-    } else if (m.lateHit && (m.k - hitK) / HZ >= at(0)) m.release();
+    }
+
+    const g1 = g && m.arm.held ? m.arm : null;
     m.step();
+    if (g1 && m.k === kc) gap.push((g1.p - g1.hit) * S.HIT.bar);
     for (const e of m.events.splice(0)) {
       if (e.t === 'netin') net = true;
       const own = e.t === 'hit' && e.side < 0 && S.SPK[e.type];
       if (own) {
         mine = true;
         net = false;
-        hitK = m.k;
         fast.push(e.speed * 3.6);
-        if (m.lateHit) gap.push((m.lateHit.g.at - m.lateHit.g.hit) * S.HIT.bar);
       } else if (mine && (e.t === 'hit' || e.t === 'point')) {
         const r =
           (e.t === 'hit' || e.w === 0 ? '入る' : e.cause === 'net' ? 'ネット' : e.why || e.cause || '外') +

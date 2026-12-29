@@ -25,12 +25,6 @@
         aim: v.feint ? Game.m.dinkSpot(v) : Game.m.aimSpot(v, S.SZONE, true),
       };
     }
-    // 当たった直後の、離すのを待っているあいだ
-    const L = Game.m.lateHit;
-    if (L) {
-      const t = (Game.m.k - L.k) / HZ;
-      return { p: L.g.hit + t / S.HIT.bar, z: L.g, held: true, who: L.p, aim: Game.m.lateSpot(L, t) };
-    }
     const N = Game.m.next,
       a = Game.m.arm,
       A = N && N.p.act,
@@ -68,7 +62,7 @@
       R = Game.m.phase === 'rally',
       mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
       // 頭の上に出すと打つ動きが隠れるので、アタックと、中継・コート際の画角では、足もとの下に出す
-      under = st.cam !== 'back' || (mine && Game.m.touch.n === 2) || !!(sh && sh.who),
+      under = st.cam !== 'back' || (mine && Game.m.touch.n === 2),
       srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
       sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,
@@ -213,8 +207,8 @@
     if (Z) {
       zb.style.left = 3 + Z.lo * 154 + 'px';
       zb.style.width = (Z.hi - Z.lo) * 154 + 'px';
-      // 白い線＝足が球に当たる瞬間
-      zb.style.setProperty('--hit', Z.hit ? ((Z.hit - Z.lo) / (Z.hi - Z.lo)) * 100 + '%' : '-9px');
+      // 白い帯＝いちばん強い所（足が球に当たる直前）
+      zb.style.setProperty('--mark', Z.mark ? ((Z.mark - Z.lo) / (Z.hi - Z.lo)) * 100 + '%' : '100%');
     }
     aimR.visible = aimD.visible = !!sh;
     if (sh) {
@@ -226,8 +220,7 @@
       gauge.firstElementChild.style.width = p * 100 + '%';
       gauge.firstElementChild.style.background =
         !Z || p < Z.lo ? '#f6c12f' : p > Z.hi ? '#e2512a' : '#2fbf71';
-      const w = (sh && sh.who) || u,
-        [x, y] = scr({ x: w.p.x, y: under ? 0 : 2.05, z: w.p.z });
+      const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       gauge.style.left = Game.ox + Math.max(88, Math.min(Game.W - 88, x - sx)) + 'px';
       gauge.style.top = under
         ? Math.min(y + 18, Game.H - 66) + 'px'

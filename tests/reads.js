@@ -80,15 +80,14 @@ while (n < +pts && m.k < 240 * 7200) {
       } else if (!a && N.c && S.SPK[N.c.type] && N.c.k - m.k < 0.72 * HZ) {
         m.press(plan.how === 'feint' ? 'L' : 'K');
         // 当たる瞬間の少し前をねらい、人なみにずれて離す（秒）
-        rel = -0.04 + noise(0.16);
+        rel = -0.12 + noise(0.16);
       } else if (a && a.held) {
         const g = m.ballGauge();
-        if (g ? (g.at - g.hit) * S.HIT.bar >= rel : a.h > 0.4) m.release();
+        if (g ? (g.at - g.hi) * S.HIT.bar >= rel : a.h > 0.4) m.release();
       }
       if (a && Math.abs((a.az || 0) - plan.to) > 0.06) m.stick = { x: 0, y: 0, z: Math.sign(plan.to - a.az) };
     }
   }
-  if (m.lateHit && m.lateHit.held && (m.k - m.lateHit.k) / HZ >= rel) m.release();
   // 守り：打たれる少し前に跳ぶ（半分の割合）
   const E = m.touch.side === 1 && m.touch.n === 2 && N && N.p.act && N.p.act.K ? N.p.act : null;
   if (E && !E.bot) E.bot = { hop: rnd() < 0.5, t: 0.3 + noise(0.1) };

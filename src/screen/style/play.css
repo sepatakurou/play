@@ -312,10 +312,9 @@ kbd {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--hit, -9px);
-  width: 3px;
-  margin-left: -1px;
-  background: #fff;
+  left: var(--mark, 100%);
+  right: 0;
+  background: #fffc;
 }
 #msg {
   position: fixed;
