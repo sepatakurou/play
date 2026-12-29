@@ -210,6 +210,10 @@
           const q = zk('S');
           up = norm(add(add(up, B.f, q[0] * zw), B.r, q[1] * zw));
         }
+        // 専用のアタック：腰はそのままで、胸から上だけを前へ起こす（背中が丸まる）。round = [胸を起こす強さ, あごを引く強さ]
+        const rd = A && A.X && A.X.round ? keyAt(A.X.round, this.jumpAt(k)) : null,
+          low = up;
+        if (rd && rd[0] > 0) up = norm(add(up, B.f, rd[0]));
         const xt =
             A && A.type === 'fall' && k > A.kl - 10
               ? (keyAt(A.X ? A.X.T : FALLT, (k - A.kl) * DT)[0] * Math.PI) / 180
@@ -222,7 +226,7 @@
           pel = add(c0, B.u, 0.05);
         const bn = A && A.G && A.G.C && k >= A.kw ? this.gbend(A, k) : 0;
         // 専用サーブ：腰に近い背骨は骨盤の向きへ寄せ、胸は起こす（背中が横に曲がる）
-        let che = add(pel, bn > 0 ? norm(add(up, B.u, bn)) : up, 0.27),
+        let che = add(pel, bn > 0 ? norm(add(up, B.u, bn)) : low, 0.27),
           nec = add(che, up, 0.235);
 
         // 投げる人は、投げ上げるまでサーバーを見る
@@ -231,14 +235,14 @@
           tilt =
             A && A.G
               ? clamp(Math.acos(clamp(B.u.y, -1, 1)) - 0.35, 0, 0.5)
-              : clamp(Math.abs(wrap(this.th)) * 1.3, 0, 1),
+              : clamp(Math.abs(wrap(this.th)) * 1.3, 0, 1) * (rd ? smooth((k - A.kj) / 36) : 1),
           dy = clamp(wrap(yawOf(lk) - yawOf(cf)), -1.15, 1.15),
           pit = clamp(Math.asin(clamp(lk.y, -1, 1)), -0.85, 0.62);
         const tuck =
           A && A.kind === 'back' && air
             ? 0.75 * smooth((k - A.kj) / 40) * (1 - smooth((k - A.kc - 40) / 30))
-            : A && A.X && A.X.N
-              ? keyAt(A.X.N, (k - A.kl) * DT)[0]
+            : rd
+              ? rd[1]
               : 0;
         let hf =
           tilt > 0.5 || tuck > 0.3
@@ -507,7 +511,7 @@
           const F = this.feet[i],
             o = this.footOut(F),
             h = hips[i],
-            ap = this.hipOut(F, h, knees[i], up, cf, cr),
+            ap = this.hipOut(F, h, knees[i], low, rd ? perp(cf, low) : cf, cr),
             T = v => (ap ? spin(v, cr, ap) : v),
             at = v => (ap ? add(h, spin(sub(v, h), cr, ap)) : v);
           put('hip' + c, h);

@@ -381,15 +381,18 @@
 
       // 走りこみロール：コートから見た向きで決めた手足の位置
       wayKey(K, k) {
-        const A = this.act,
-          u =
-            k <= A.kj
-              ? (k - A.kj) * DT
-              : k <= A.kc
-                ? (k - A.kj) / (A.kc - A.kj)
-                : 1 + (k - A.kc) / (A.kl - A.kc),
-          q = keyAt(K, u);
-        return inWay(A.wf, V(q[0], q[1], q[2]));
+        const q = keyAt(K, this.jumpAt(k));
+        return inWay(this.act.wf, V(q[0], q[1], q[2]));
+      }
+
+      // 動きの表の時刻：0 = 踏み切り、1 = 当たり、2 = 着地（踏み切りの前は秒）
+      jumpAt(k) {
+        const A = this.act;
+        return k <= A.kj
+          ? (k - A.kj) * DT
+          : k <= A.kc
+            ? (k - A.kj) / (A.kc - A.kj)
+            : 1 + (k - A.kc) / (A.kl - A.kc);
       }
 
       lift(F, s0 = 0) {
