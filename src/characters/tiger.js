@@ -15,7 +15,7 @@
     price: 2000,
     ab: [8, 5, 6, 8, 3],
     job: 'A',
-    show: ['fall'],
+    show: ['quick'],
     look: {
       mix: [-0.3, 0.55, 0.5, 0, 0.35, -0.1],
       hair: 4,

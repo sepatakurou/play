@@ -41,6 +41,13 @@
       live: { at: [-4.3, 0.7, 3.5], up: 1.4, w: 3.6, h: 3, lead: 0.3 },
       slow: { at: [-2.6, 0.2, 3.1], up: 1.27, w: 2.9, h: 3.1, rate: 0.3, run: 0.3 },
     },
+    // 速攻は、低いトスが上がってから打つまでを、ひとつづきで見せる
+    quick: {
+      after: 0.95,
+      cut: [1.05, 0.42],
+      live: { at: [-4.3, 0.7, 3.1], up: 1.35, w: 4.1, h: 3.2, fix: [-1.5, 0.15] },
+      slow: { at: [-3.6, 0.25, 2.6], up: 1.3, w: 3.7, h: 3.2, rate: 0.4, run: 0.2, fix: [-1.3, 0.3] },
+    },
     block: {
       after: 0.8,
       cut: [0.42, 0.45],
@@ -192,7 +199,7 @@
     const s = R.slow ? R.shot.slow : R.shot.live,
       p = R.S.p.cur,
       e = R.S.e,
-      [x, z] = !R.slow ? [p[0], p[2]] : s.fix || [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2],
+      [x, z] = s.fix || (R.slow ? [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2] : [p[0], p[2]]),
       a = R.slow && !Game.still.matches ? s.run * (R.q / R.clip.N - 0.5) * 2 : 0,
       [dx, dy, dz] = s.at;
     B.set(x + (s.lead || 0), s.up, z);
