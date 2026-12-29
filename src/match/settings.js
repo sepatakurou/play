@@ -76,7 +76,7 @@
     lap: { T: 0.8, S: 0.2, A: 0.1 },
     room: 2.2,
     apex: 2.2,
-    toe: 6,
+    toe: 7,
     tight: 0.15,
     front: 0.35,
     soft: 11,
