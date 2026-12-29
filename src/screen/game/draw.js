@@ -79,6 +79,7 @@
       const p = Game.m.all[i],
         F = V ? Game.filmPose(i, bufs[i]) : mixTo(p.old, 0, p.cur, 0, t, bufs[i]),
         L = lives[i];
+      if (Game.m.mini === 'ground' && !Game.m.seen(i)) return;
       if (V) L.hov = null;
       else if (!st.plain && !(M && M.slow)) {
         L.tick(Game.m, p, sd);
@@ -96,7 +97,7 @@
         F = bufs[i],
         L = lives[i],
         s = softs[i];
-      f.g.visible = i < 3 || !M || M.foes;
+      f.g.visible = Game.m.mini === 'ground' ? Game.m.seen(i) : i < 3 || !M || M.foes;
       if (!f.g.visible) return;
       Human.unit(F, f.tall);
       s.tick(F, sd);
@@ -120,6 +121,7 @@
       const i = Math.floor(V.q);
       ballAt(V.ball, i * 7, V.ball, (i + 1) * 7, V.q - i);
     } else ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
+    Game.spares(t);
     Game.referee(sd);
     const Z = flow.shop();
     if ((Z || Game.home()) && !M) {
@@ -146,7 +148,7 @@
           : V
             ? i => Game.filmSpot(Math.max(0, V.q - i * 2))
             : i => {
-                const k = (Math.max(0, Game.m.k - i * 2) % S.RING) * 7;
+                const k = (Math.max(0, Game.m.fromK || 0, Game.m.k - i * 2) % S.RING) * 7;
                 return i
                   ? [Game.m.bring[k], Game.m.bring[k + 1], Game.m.bring[k + 2]]
                   : ball.position.toArray();

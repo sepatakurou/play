@@ -142,7 +142,9 @@
               ? 'dink'
               : type === 'thigh' && meta && meta.lap
                 ? 'lap'
-                : type
+                : type === 'instep' && meta && meta.low
+                  ? 'ground'
+                  : type
         ];
       {
         const X = type === 'serve' && this.sty(A.feint ? 'dk' : 'sv');

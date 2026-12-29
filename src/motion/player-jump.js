@@ -99,6 +99,12 @@
           return { n, d, hip, ank: add(add(hip, d, THIGH), s, SHIN), hit: add(B, n, -R) };
         }
 
+        // グラウンダー：つま先を下げ、足の甲で前へ押し出す
+        if (type === 'instep' && A.G === GF.ground) {
+          const n = norm(add(f, UP, clamp(dv.y / (hlen(dv) || 1), 0.45, 0.95)));
+          return footSpec(B, n, perp(add(add(mul(UP, -1), f, 0.75), out, 0.12), n), 0.1, n);
+        }
+
         // 足の甲：つま先を少し起こし、甲の上に球をのせる
         if (type === 'instep') {
           const n = norm(add(UP, f, -0.2));

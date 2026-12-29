@@ -144,6 +144,23 @@
     });
   };
 
+  // ミニゲームでは、球が何個もある：受けたあとの球と、投げる人が手に持つ次の球
+  const more = [];
+  function spares(t) {
+    const m = Game.m,
+      L = m.mini === 'rush' ? [m.spare, ...m.old] : [];
+    while (more.length < Math.min(3, L.length)) more.push(self.TakrawView.makeBall(Game.scene));
+    more.forEach((g, i) => {
+      const o = L[i];
+      g.visible = !!o;
+      if (!o) return;
+      if (!i) return g.position.set(o.x, o.y, o.z);
+      const [a, b] = [o.b0, o.b1];
+      g.position.set(...[0, 1, 2].map(j => a[j] + (b[j] - a[j]) * t));
+      g.children.forEach(c => c.quaternion.fromArray(b, 3));
+    });
+  }
+
   function light(x, z, s) {
     sun.target.position.set(x, 0, z);
     sun.position.copy(sunDir).multiplyScalar(15).add(sun.target.position);
@@ -155,5 +172,5 @@
     }
   }
 
-  Object.assign(Game, { buf, A, B, cPos, cLook, mixTo, bufs, hold, circle, stack, ballAt, light });
+  Object.assign(Game, { buf, A, B, cPos, cLook, mixTo, bufs, hold, circle, stack, ballAt, spares, light });
 })();

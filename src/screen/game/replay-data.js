@@ -99,10 +99,14 @@
           Game.bite = e.fit > 1 ? 0.085 : 0.05;
         }
       }
-      if (!Game.pend && (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5))
+      if (
+        !Game.m.mini &&
+        !Game.pend &&
+        (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5)
+      )
         Game.pend = e;
     } else if (e.t === 'net') net.hit(e.p, e.v);
-    else if (les || e.t === 'rep') {
+    else if ((les || e.t === 'rep') && e.t !== 'got') {
       if (les) say(les, 1.4);
       if (e.done) Game.cheer = 1;
       paint();
@@ -125,6 +129,14 @@
         say(c && !(e.feint && !e.cause) ? T('{0}。{1}', T(c), w) : w, 1.4);
       }
     } else if (e.t === 'hold') paint();
+    // ミニゲーム：数を増やす。10回ごとに客席がわく
+    else if (e.t === 'got') {
+      paint();
+      if (e.n % 10 === 0) {
+        Game.cheer = 1;
+        snd.play('clap', 0.45);
+      }
+    }
 
     // 練習では、触れたかどうかも伝える
     else if (flow.board() && !st.demo) {

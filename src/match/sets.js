@@ -14,7 +14,7 @@
 
   const head = () => (rule().need > 1 ? T('第{0}セット', Play.sets.length + 1) : T('試合開始'));
   flow.start = () => {
-    Play.D = null;
+    Play.D = Play.G = null;
     Play.tight = false;
     Play.brink = [];
     Play.sets = [];
@@ -29,7 +29,7 @@
     banner(head(), rule().need > 1 ? T('15点で1セット、2セット先取') : T('{0}点先取', rule().goal), 2);
   };
   flow.title = () => {
-    Play.D = null;
+    Play.D = Play.G = null;
     Play.tight = false;
     Play.brink = [];
     flow.mode = 'title';
@@ -41,7 +41,7 @@
     show('title');
   };
   flow.pause = () => {
-    if ((flow.mode !== 'play' && flow.mode !== 'drill') || flow.open) return;
+    if (!['play', 'drill', 'mini'].includes(flow.mode) || flow.open) return;
     flow.paused = true;
     show('pause');
   };
@@ -60,6 +60,7 @@
   const near = m => [0, 1].filter(s => ends(m, s));
   const last = s => Play.won[s] === rule().need - 1;
   flow.label = m => {
+    if (flow.mini()) return [Play.mini.name(), false];
     if (Play.D && flow.mode === 'drill')
       return [(Play.D.id === 'tut' ? `${Play.D.step + 1}/${TUT.length} ` : '') + nm(Play.D.k), false];
     if (flow.mode !== 'play') return [T('セパタクロー'), false];
@@ -80,6 +81,7 @@
   // 試合の出来事：だれが、どうやって点を取ったかを数える。最後の 1 点なら e.final を立てる
   flow.event = (e, m) => {
     if (flow.mode === 'drill') return lesson(e, m);
+    if (flow.mode === 'mini') return Play.mini.event(e, m);
     if (flow.mode !== 'play') return;
     const L = Play.tal;
     if (e.t === 'hit') {
@@ -175,6 +177,7 @@
         ban.classList.remove('on');
         Play.banT = 0;
         flow.later = null;
+        if (Play.G) return show('over');
         if (Play.D) return Play.D.id === 'tut' ? nextStep() : show('done');
         show(Play.won.includes(rule().need) ? 'result' : 'break');
       }

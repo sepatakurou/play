@@ -11,6 +11,11 @@
   addMethods(
     Match,
     class {
+      // いま球を触りにいってよい選手か（ミニゲームでは、役が決まっている）
+      may() {
+        return true;
+      }
+
       // ボールの行き先が変わるたびに呼ぶ
       assign() {
         this.next = null;
@@ -33,7 +38,7 @@
           near = dw && Math.abs(dw.p.z - L.z) < 0.35 ? dw : null;
         let best = null;
         for (const p of this.team[s]) {
-          if (p === near || p.airborne || (p.act && p.act.grd && p.act.done)) continue;
+          if (p === near || !this.may(p) || p.airborne || (p.act && p.act.grd && p.act.done)) continue;
           const o = [this.find(p, 'inside'), this.find(p, 'thigh'), this.find(p, 'head')];
           if (this.toes(p)) o.push(this.find(p, 'instep'));
           if (T.n === 2) {

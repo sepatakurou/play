@@ -247,6 +247,11 @@ body.drill #speed {
   display: block;
   margin-top: 8px;
 }
+/* ミニゲーム：使わないものは出さない（グラウンダーは、カメラを横に固定） */
+body.mini :is(#panel, #stick, #fstick, #dock .st, #btns :not([data-k="J"])),
+body.across #cam {
+  display: none;
+}
 #fps {
   font-weight: 700;
   font-size: 14px;

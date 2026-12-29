@@ -149,7 +149,9 @@
     base.style.transform = `translate(${move.x0}px,${move.y0}px)`;
     nub.style.transform = `translate(${x * READ.r}px,${y * READ.r}px)`;
   }
+  // ミニゲームでは走らないので、画面のどこをさわってもタップになる
   const leftSide = e =>
+    !Game.m.mini &&
     e.pointerType !== 'mouse' &&
     e.clientX < innerWidth * 0.45 &&
     e.clientY > innerHeight * (innerWidth > innerHeight ? 0.3 : 0.55);
@@ -345,6 +347,7 @@
       return new_('serve') ? (dink ? '▼ 緑で下へはじく' : '▲ 緑で上へはじく') : '';
     if (n === 0 && m.leave) return 'アウト！見送ろう';
     if (m.onFoot(m.next) && n >= 0 && new_('walk') && !m.inReach()) return '円まで走る';
+    if (m.mini) return m.count < 4 && m.beat() ? '緑でタップ' : '';
     if (n === 0) return new_('recv') && m.beat() ? '緑でタップ' : '';
     if (m.mayPick()) return new_('jump') ? '◀ ロール　▶ シザース' : '';
     if (n === 1 && !m.arm && !(m.feed && m.drill === 'block'))
@@ -373,6 +376,7 @@
       ['▼', 'フェイント'],
     ],
     recv: [['●', 'レシーブ']],
+    kick: [['●', '蹴る']],
     toss: [
       ['▲', 'トス'],
       ['▼', '自分へ'],
@@ -405,7 +409,7 @@
               : 'recv'
             : m.phase === 'rally'
               ? n >= 0
-                ? ['recv', 'toss', m.mayPick() ? 'jump' : 'hit'][n]
+                ? [m.next.leg ? 'kick' : 'recv', 'toss', m.mayPick() ? 'jump' : 'hit'][n]
                 : m.touch.side === 0
                   ? 'block'
                   : m.touch.n > 0

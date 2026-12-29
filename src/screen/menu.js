@@ -39,7 +39,7 @@
     $('#dress').classList.toggle('can', W.can());
   };
 
-  // 画面を出す：title / set / drill / shop / pause / break / result / done
+  // 画面を出す：title / set / drill / mini / shop / pause / break / result / done / over（ミニゲームの終わり）
 
   function show(mode) {
     flow.open = true;
@@ -49,6 +49,8 @@
     box.classList.toggle('win', Play.won[0] > Play.won[1]);
     document.body.classList.add('menu');
     const [a, b] = Play.sets.at(-1) || [0, 0],
+      G = Play.G,
+      end = mode === 'over',
       w = Play.won[0] > Play.won[1],
       many = rule().need > 1;
     text(
@@ -57,6 +59,8 @@
         title: T('せぱたくろう'),
         set: T('設定'),
         drill: T('練習'),
+        mini: T('ミニゲーム'),
+        over: end && Play.mini.over()[0],
         shop: T('選手と着せ替え'),
         done: Play.D?.id === 'tut' ? T('ぜんぶできた！') : Play.D ? T('{0}　達成！', Play.nm(Play.D.k)) : '',
         pause: T('一時停止'),
@@ -78,7 +82,8 @@
               ? T('3本連続で成功。{0}本目で達成しました', Play.D.n)
               : T('最初から3本連続で成功しました')
           : '',
-        pause: Play.D ? T('{0}の練習', Play.nm(Play.D.k)) : '',
+        over: end && Play.mini.over()[1],
+        pause: G ? Play.mini.name() : Play.D ? T('{0}の練習', Play.nm(Play.D.k)) : '',
         break: T(a > b ? 'このセットを取りました' : 'このセットを落としました'),
         result: many ? T('セットカウント {0} – {1}', Play.won[0], Play.won[1]) : '',
       }[mode]
@@ -100,15 +105,18 @@
     for (const q of ['#slot', '#wear']) $(q).hidden = !shop;
     $('#purse').hidden = !shop && !home;
     $('#spot').hidden = $('#card').hidden = $('#reel').hidden = true;
-    $('#gain').hidden = mode !== 'result' || !Play.gain;
-    $('#gain').innerHTML = `<b>${Play.coin('+' + Play.gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
+    const gain = end ? G.gain : mode === 'result' ? Play.gain : 0;
+    $('#gain').hidden = !gain;
+    $('#gain').innerHTML = `<b>${Play.coin('+' + gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
     $('#dress').hidden = !home && mode !== 'result';
     bag();
-    $('#opt').hidden = big || shop || mode === 'done';
+    $('#opt').hidden = big || shop || mode === 'done' || mode === 'mini' || end || !!G;
     $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
-    $('#prac').hidden = $('#conf').hidden = $('#len').hidden = $('#place').hidden = !home;
-    go.hidden = mode === 'drill' || set;
+    $('#games').hidden = mode !== 'mini';
+    if (mode === 'mini') Play.mini.list();
+    $('#prac').hidden = $('#mini').hidden = $('#conf').hidden = $('#len').hidden = $('#place').hidden = !home;
+    go.hidden = mode === 'drill' || mode === 'mini' || set;
     tip.hidden = true;
     $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
     $('#lang').hidden = $('#bgm').hidden = !set;
@@ -121,6 +129,7 @@
           pause: T('つづける'),
           break: T('第{0}セットへ', Play.sets.length + 1),
           result: T('もう一度'),
+          over: T('もう一度'),
           done: T(Play.D?.id === 'tut' ? '試合開始' : 'もう一度'),
         }[mode]
       : T('準備中…');
@@ -130,11 +139,13 @@
     alt.textContent = T(
       mode === 'break'
         ? '試合をやめる'
-        : mode === 'drill' || shop || set
+        : mode === 'drill' || mode === 'mini' || shop || set
           ? 'もどる'
-          : Play.D && (mode === 'pause' || mode === 'done')
-            ? '練習を選ぶ'
-            : 'ホームへ'
+          : G
+            ? 'ミニゲームを選ぶ'
+            : Play.D && (mode === 'pause' || mode === 'done')
+              ? '練習を選ぶ'
+              : 'ホームへ'
     );
     $('#again').textContent = T(
       !Play.D
@@ -148,7 +159,7 @@
     $('#again').hidden = mode !== 'pause';
     box.scrollTop = 0;
     (soft || go.hidden || shop ? box : go).focus({ preventScroll: true });
-    Play.hook.quiet(mode === 'drill' || shop || set ? 'title' : mode);
+    Play.hook.quiet(mode === 'drill' || mode === 'mini' || shop || set ? 'title' : mode);
   }
 
   function hide() {
@@ -157,6 +168,8 @@
     box.hidden = true;
     document.body.classList.remove('menu');
     document.body.classList.toggle('drill', !!Play.D);
+    document.body.classList.toggle('mini', !!Play.G);
+    document.body.classList.toggle('across', Play.G?.k === 'ground');
     go.blur();
     Play.hook.quiet('');
   }
@@ -198,6 +211,7 @@
         Play.shelf();
       }
     } else if (k === 'title' || k === 'result') wipe(flow.start);
+    else if (k === 'over') wipe(() => Play.mini.start(Play.G.k));
     else if (k === 'done') wipe(() => (Play.D.id === 'tut' ? flow.start() : Play.drill(Play.D.id)));
     else if (k === 'pause') hide();
     else {
@@ -215,7 +229,7 @@
   });
   alt.addEventListener('click', () => {
     // ロッカールームの中での切りかえは、そのまま。コートからもどるときは、帯をはさむ
-    const f = () => (Play.D ? Play.pickDrill() : flow.title());
+    const f = () => (Play.G ? Play.mini.choose() : Play.D ? Play.pickDrill() : flow.title());
     flow.mode === 'title' ? f() : wipe(f);
   });
   $('#conf').addEventListener('click', () => flow.ready && show('set'));
@@ -235,7 +249,8 @@
       }
     });
   $('#again').addEventListener('click', () => {
-    if (!Play.D) flow.start();
+    if (Play.G) wipe(() => Play.mini.start(Play.G.k));
+    else if (!Play.D) flow.start();
     else if (Play.D.id === 'tut') Play.nextStep();
     else Play.drill(Play.D.id);
   });

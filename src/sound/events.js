@@ -43,7 +43,12 @@
       Sound.play('net', cl(0.3 + s / 18, 0.3, 1), e.p);
       if (e.p.y > 1.38) Sound.play('tape', cl(s / 14, 0.3, 1), e.p);
     } else if (e.t === 'netin') ooh(0.45, 0.05);
-    else if (e.t === 'hold') {
+    else if (e.t === 'end') {
+      // ミニゲームの終わり（match/mini.js）：新記録なら客席がわく
+      Sound.play('peep', 0.8, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
+      Sound.play(e.record ? 'cheer' : 'aah', e.record ? 0.75 : 0.3, null, { wait: 0.15 });
+      if (e.n > 9) Sound.play('clap', 0.35, null, { wait: 0.7 });
+    } else if (e.t === 'hold') {
       Sound.heat = Sound.tight ? 0.45 : 0;
       Sound.play('pip', 0.75, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
     } else if (e.t === 'point') {

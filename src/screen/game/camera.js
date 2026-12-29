@@ -78,6 +78,23 @@
       A.set(x + (NEAR.x - x - deep * 0.75) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
       B.set(0.7, 1.12 - (0.27 + deep * 0.3) * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
     }
+    // グラウンダー：2人を真横から写す。縦長の画面では、2人が大きく入るように、自分のほうへ寄ったななめから
+    if (Game.m.mini === 'ground') {
+      const v = Math.max(0, Math.min(1, (1.25 - asp) / 0.65)),
+        a = 0.95 * v,
+        d = 7.6 - 1.3 * v,
+        h = Game.m.user.home,
+        X = Math.cos(a) * d,
+        Z = Math.sin(a) * d;
+      // 両はしの2人が、ちょうど入る向きと広さ
+      const [l, r] = [-1, 1].map(s => {
+        const z = s * Math.abs(h.z) + Z;
+        return Math.atan2(z, X) + (s * 0.85) / Math.hypot(X, z);
+      });
+      A.set(h.x - X, 1.35 + 0.65 * v, -Z);
+      B.set(A.x + Math.cos((l + r) / 2) * d, 1.12 - 0.22 * v, A.z + Math.sin((l + r) / 2) * d);
+      cam.fov = Math.max(24, (Math.atan(Math.tan((r - l) / 2) / asp) * 360) / Math.PI);
+    }
     // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
     const Z = flow.shop(),
       R = !Z && Game.home() /* ロッカールームの3人 */,
@@ -124,7 +141,7 @@
       }
     }
     // 得点のあとは、決めた選手へ少し寄る
-    const g = !still.matches && !M && !R && !U && !Z && Game.m.phase === 'dead' && scorer();
+    const g = !still.matches && !M && !R && !U && !Z && !Game.m.mini && Game.m.phase === 'dead' && scorer();
     zoom += ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5)));
     if (g) {
       D.set(g.p.x, 1.05, g.p.z);

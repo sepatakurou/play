@@ -124,6 +124,12 @@
       save();
       return n;
     },
+    // ミニゲームのコイン（match/mini.js）
+    gift(n) {
+      load();
+      D.c += n;
+      save();
+    },
     can: () => Object.values(LIST).some(l => l.some(o => !owns(o) && o.price <= D.c)),
     sheet: im => paint(im, self.TakrawWear.now('uni')),
     num: () => css(self.TakrawWear.now('uni').num),

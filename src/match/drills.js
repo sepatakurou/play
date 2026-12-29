@@ -135,6 +135,7 @@
     banner(nm(k), t ? T('チュートリアル {0} / {1}', Play.D.step + 1, TUT.length) : T('3本連続で達成'), 1.5);
   };
   const drill = id => {
+    Play.G = null;
     Play.D = { id, step: 0 };
     load(id === 'tut' ? TUT[0] : id);
   };

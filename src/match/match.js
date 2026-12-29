@@ -83,7 +83,7 @@
     // --- 1 点ごとの準備 ---
     newPoint() {
       this.pre = this.rq = null;
-      if (this.drill) this.server = ['recv', 'dig', 'block'].includes(this.drill) ? 1 : 0;
+      if (this.drill) this.server = ['recv', 'dig', 'block', 'rush'].includes(this.drill) ? 1 : 0;
       this.lob = null;
       this.qt = null;
       this.sv = null;
@@ -193,6 +193,11 @@
             p === this.srv && this.k - this.kServe < 2.4 * HZ ? 3.2 : 4.4
           );
       });
+    }
+
+    // 練習で、手で投げた球を送る所。n = 投げたのを何本目と数えるか、top = 山の高さ
+    feedTo(sd) {
+      return { to: V(this.srv.p.x + sd * 0.15, 0.85, this.srv.p.z * 0.9), n: 1 };
     }
 
     // 投げる人の右の手のひらに乗ったボールの中心
@@ -359,10 +364,16 @@
           this.hp = null;
           this.released = true;
           const from = add(h, v),
-            to = this.feed ? V(this.srv.p.x + sd * 0.15, 0.85, this.srv.p.z * 0.9) : this.serveSpot();
+            aim = this.feed ? this.feedTo(sd) : null,
+            to = aim ? aim.to : this.serveSpot();
           this.ball.p = from;
           this.ball.floor = null;
-          const T = this.due === null ? this.throwTime(from.y, to.y) : (this.due - this.k) * DT;
+          const T =
+            this.due !== null
+              ? (this.due - this.k) * DT
+              : aim && aim.top
+                ? arcTime(from.y, to.y, aim.top)
+                : this.throwTime(from.y, to.y);
           this.ball.v = solveTo(from, to, T);
           this.ball.w = V(3, 0, 2);
           this.path = null;
@@ -379,7 +390,7 @@
           if (this.feed) {
             this.phase = 'rally';
             this.t = 0;
-            this.touch = { side: S, n: 1, last: F };
+            this.touch = { side: S, n: aim.n, last: F };
             this.held0 = { ...this.touch };
             this.lastSide = S;
             this.lastHit = 'throw';

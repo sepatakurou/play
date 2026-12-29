@@ -30,7 +30,7 @@
 
   function fresh(human, goal = 15, drill = null, steady = 0) {
     Game.endFilm?.();
-    Game.m = new S.Match({
+    Game.m = new ({ rush: S.Rush, ground: S.Ground }[drill] || S.Match)({
       seed: (Date.now() & 0xffff) + 3,
       level: human ? st.level : 1,
       human,
@@ -47,7 +47,7 @@
   }
 
   function paint() {
-    const bd = flow.board();
+    const bd = flow.board() || flow.mini();
     [0, 1].forEach(i => {
       $(`#s${i} b`).textContent = bd ? bd[i][1] : Game.m.score[i];
       $(`#s${i} span`).textContent = bd ? bd[i][0] : T(i ? '相手' : '自分');

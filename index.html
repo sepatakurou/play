@@ -79,6 +79,7 @@
   <p id="gain" hidden></p>
   <p id="note" hidden></p>
   <div id="drills" hidden></div>
+  <div id="games" hidden></div>
   <div id="slot" class="seg" hidden>
     <button data-s="man">選手</button>
     <button data-s="uni">ユニフォーム</button>
@@ -103,7 +104,8 @@
   <div class="act">
     <button id="go" disabled>準備中…</button>
     <button id="prac" class="sub"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 13 13h-4.2a8.8 8.8 0 1 1-8.8-8.8z"/><path d="M16 11.5a4.5 4.5 0 1 0 4.5 4.5h-3.1L29 6.5 25.5 3z"/></svg><span>練習</span></button>
-    <button id="dress" class="sub"><svg viewBox="0 0 32 32"><path d="M11 4c1.5 2.8 8.5 2.8 10 0l8.5 4.5-3 7.5-3.5-1.4V28H9V14.6L5.5 16l-3-7.5z"/></svg><span>選手と着せ替え</span></button>
+    <button id="mini" class="sub"><svg viewBox="0 0 32 32"><path d="M10.5 9h11A7.5 7.5 0 0 1 29 16.5a6.5 6.5 0 0 1-11.8 3.8h-2.4A6.5 6.5 0 0 1 3 16.5 7.5 7.5 0 0 1 10.5 9zM9 12.5V15H6.5v2.5H9V20h2.5v-2.5H14V15h-2.5v-2.5zM20 17a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 20 17zm3.5-4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg><span>ミニゲーム</span></button>
+    <button id="dress" class="sub"><svg viewBox="0 0 32 32"><path d="M11 4c1.5 2.8 8.5 2.8 10 0l8.5 4.5-3 7.5-3.5-1.4V28H9V14.6L5.5 16l-3-7.5z"/></svg><span>選手と&#8203;着せ替え</span></button>
     <button id="conf" class="sub"><svg viewBox="0 0 32 32"><path d="M13.5 3h5l.8 3.7 2.7 1.5 3.5-1.2 2.5 4.4-2.7 2.5v3.2l2.7 2.5-2.5 4.4-3.5-1.2-2.7 1.5-.8 3.7h-5l-.8-3.7-2.7-1.5L6.5 24 4 19.6l2.7-2.5v-3.2L4 11.4 6.5 7 10 8.2l2.7-1.5zM16 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg><span>設定</span></button>
     <button id="again" class="sub" hidden>最初からやり直す</button>
     <button id="alt" class="sub" hidden>ホームへ</button>
@@ -252,6 +254,8 @@ addEventListener('error', function (e) {
 <script src="src/match/flick.js?v=20"></script>
 <script src="src/match/walk.js?v=20"></script>
 <script src="src/match/think.js?v=20"></script>
+<script src="src/match/mini-rush.js?v=20"></script>
+<script src="src/match/mini-ground.js?v=20"></script>
 <script src="src/match/contact.js?v=20"></script>
 <script src="src/match/scenes.js?v=20"></script>
 <script src="src/ability/effects.js?v=20"></script>
@@ -311,6 +315,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/gate.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
+<script src="src/match/mini.js?v=20"></script>
 <script src="src/match/sets.js?v=20"></script>
 
 <!-- 試合の画面 -->

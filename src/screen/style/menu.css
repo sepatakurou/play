@@ -230,8 +230,8 @@ body.menu #bar {
   text-shadow: var(--edge);
 }
 #menu[data-mode="title"] .act {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 17px 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px 8px;
 }
 #menu[data-mode="title"] #go {
   position: relative;
@@ -277,6 +277,7 @@ body.menu #bar {
   font-size: 13px;
   font-weight: 800;
   line-height: 1.15;
+  word-break: keep-all;
 }
 .act svg {
   width: 34px;
@@ -343,8 +344,67 @@ body.menu #bar {
   color: #4a3200;
 }
 
+/* ---- ミニゲーム ---- */
+#games {
+  display: grid;
+  gap: 14px;
+}
+#games button {
+  --side: #0b102c;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 92px;
+  padding: 10px 92px 11px 16px;
+  text-align: left;
+  border-radius: 16px;
+  background: #3447c4;
+  color: #fff;
+  box-shadow: 0 6px 0 var(--side);
+}
+#games button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--side);
+}
+#games b {
+  font: 400 21px/1.25 var(--big);
+}
+:is(:lang(th), :lang(en)) #games b {
+  font-weight: 700;
+}
+#games span {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #dfe4ff;
+}
+#games em {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 62px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: #ffffffcc;
+}
+#games i {
+  display: block;
+  font: italic 800 32px/1.05 Kanit, sans-serif;
+  color: var(--gold);
+}
+#games p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #cfd5f5;
+}
+
 /* ---- 結果 ---- */
-#menu[data-mode="result"] h2 {
+#menu:is([data-mode="result"], [data-mode="over"]) h2 {
   font-size: clamp(54px, 7vw, 84px);
   line-height: 1.05;
   color: var(--gold);
@@ -353,7 +413,7 @@ body.menu #bar {
   transform-origin: 0 100%;
   animation: win 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both;
 }
-:lang(th) #menu[data-mode="result"] h2 {
+:lang(th) #menu:is([data-mode="result"], [data-mode="over"]) h2 {
   line-height: 1.35;
 }
 #menu[data-mode="result"]:not(.win) h2 {

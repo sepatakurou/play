@@ -111,6 +111,14 @@
       fresh(true, 1e9, k, steady);
       Game.glide = 1.6;
     },
+    // ミニゲーム（match/mini.js）
+    mini: k => {
+      st.demo = false;
+      if (!Game.snd.on && !Game.pref.off) Game.sound(true);
+      fresh(true, 1e9, k);
+      Game.replay = null;
+      Game.camInit = false;
+    },
     shop: lineup,
     dress: s => {
       if (!s || s === 'man') cast();
@@ -128,7 +136,7 @@
       $('#msg').style.opacity = 0;
       Game.snd.volume({ title: 0.4, pause: 0 }[k] ?? 1);
       // 曲は、試合のないときだけ。試合中は、客席の声と打球の音をきかせる
-      Sound.music({ title: 1, result: 0.6, done: 0.6 }[k] || 0);
+      Sound.music({ title: 1, result: 0.6, done: 0.6, over: 0.6 }[k] || 0);
     },
   };
   Play.pick();
