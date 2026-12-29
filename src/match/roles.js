@@ -112,7 +112,8 @@
           const F = L.n * DT;
           N.slop = false;
           if (N.auto) {
-            const f = this.rnd() < L0.fool * (Math.abs(L.x) < 1.8 ? 1 : 0.15);
+            const f =
+              this.rnd() < L0.fool * (this.playOf(this.srv).trick || 1) * (Math.abs(L.x) < 1.8 ? 1 : 0.15);
             N.wait = f
               ? Math.max(0.2, F - 0.32 - (this.plainRun ? 0 : 0.09) - 0.18 * this.rnd())
               : 0.1 + L0.read * 0.7;

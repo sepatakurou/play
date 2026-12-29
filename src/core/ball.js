@@ -5,18 +5,29 @@
   const { V, add, sub, mul, dot, len, clamp, lerp } = Takraw; // core/math.js
 
   // ---- ボール ----
-  const newBall = p => ({ p: { ...p }, v: V(), w: V(), q: [0, 0, 0, 1], floor: null, net: 0, tc: 0 });
+  const newBall = p => ({ p: { ...p }, v: V(), w: V(), dip: 0, q: [0, 0, 0, 1], floor: null, net: 0, tc: 0 });
   const copyBall = b => ({
     p: { ...b.p },
     v: { ...b.v },
     w: b.w,
+    dip: b.dip,
     q: b.q,
     floor: b.floor,
     net: b.net,
     tc: b.tc,
   });
 
-  // bare = 空気抵抗だけ、thru = ネットに触れないものとして進める
+  // 前回転（dip = 強さ、1秒あたり）：進む向きに直角な、下への力。落ちはじめると前へも進みにくくなり、ストンと落ちる
+  function sink(v, a) {
+    const h = Math.hypot(v.x, v.z);
+    if (h < 1e-3) return;
+    const u = (a * v.y) / h;
+    v.x += v.x * u;
+    v.z += v.z * u;
+    v.y -= a * h;
+  }
+
+  // bare = 空気抵抗と前回転だけ、thru = ネットに触れないものとして進める
 
   function ballStep(b, bare, thru) {
     const { p, v } = b,
@@ -27,12 +38,14 @@
     v.x *= k;
     v.y = v.y * k - G * DT;
     v.z *= k;
+    if (b.dip) sink(v, b.dip * DT);
     p.x += v.x * DT;
     p.y += v.y * DT;
     p.z += v.z * DT;
     if (bare) return;
     if (p.y < R) {
       p.y = R;
+      b.dip = 0;
       if (!b.floor) b.floor = V(p.x, 0, p.z);
       if (v.y < 0) {
         v.y = v.y < -0.4 ? -v.y * 0.52 : 0;
@@ -70,9 +83,10 @@
             b.v = add(v, n, -lerp(1.12, 0.5, clamp(n.y, 0, 1)) * vn);
             {
               const k = clamp(n.y, 0, 1) ** 3;
-              b.v.x *= lerp(0.38, 0.95, k);
+              b.v.x *= lerp(0.38, 0.95, k) * (b.dip ? 0.6 : 1);
               b.v.z *= lerp(0.55, 0.95, k);
               if (b.v.y > 0) b.v.y *= 0.62;
+              b.dip = 0;
             }
             b.w = mul(b.w, 0.5);
             p.x = x0 + dx * u + n.x * 1e-4;
@@ -91,6 +105,7 @@
       if (y < H && y > H - NETD - R * 0.6) {
         p.x = s * R;
         if (v.x * s < 0) {
+          b.dip = 0;
           b.net = Math.abs(v.x);
           v.x *= -0.1;
           v.y *= 0.75;
@@ -106,6 +121,7 @@
           p.x += n.x * (R - l);
           p.y += n.y * (R - l);
           if (vn < 0) {
+            b.dip = 0;
             if (!b.tc) b.net = -vn;
             b.v = add(v, n, -(b.tc ? 1.02 : 1.35) * vn);
           }
@@ -135,14 +151,14 @@
     b.q = n.map(e => e / l);
   }
 
-  // from から to へ T 秒で届く初速（空気抵抗こみ）
+  // from から to へ T 秒で届く初速（空気抵抗と、前回転の強さ dip こみ）
 
-  function solveTo(from, to, T) {
+  function solveTo(from, to, T, dip = 0) {
     const n = Math.max(1, Math.round(T * HZ)),
       t = n * DT;
     let v = V((to.x - from.x) / t, (to.y - from.y) / t + (G * t) / 2, (to.z - from.z) / t);
-    for (let i = 0; i < 4; i++) {
-      const b = { p: { ...from }, v: { ...v } };
+    for (let i = dip ? -4 : 0; i < 4; i++) {
+      const b = { p: { ...from }, v: { ...v }, dip };
       for (let j = 0; j < n; j++) ballStep(b, true);
       v = add(v, sub(to, b.p), 1 / t);
     }

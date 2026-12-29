@@ -7,6 +7,9 @@
   const { ballStep, solveTo, arcTime } = Takraw; // core/ball.js
   const { SZONE, DZONE, SERVE, aimStep } = Takraw; // match/settings.js
 
+  // 引かずに打ったフェイントサーブが落ちる所（ネットから m）
+  const DEEP = 3.3;
+
   addMethods(
     Match,
     class {
@@ -18,14 +21,14 @@
           x =
             p > DZONE.hi
               ? CL + 0.55 + over * 0.9
-              : lerp(3.3, this.playOf(this.srv).near || 1.12, smooth(b)) +
+              : lerp(DEEP, this.playOf(this.srv).near || 1.12, smooth(b)) +
                 Math.max(0, o.ax || 0) * 1.6 -
                 SERVE.near * (o.got || 0),
           z = (o.az || 0) * 2;
         return { x, z, out: x > CL + R || Math.abs(z) > CW + R, short: x < 1.75 };
       }
 
-      // フェイントサーブの軌道：ネットの上を、いちばん低い山なりで越える
+      // フェイントサーブの軌道：ネットの上を、いちばん低い山なりで越える（インサイドは skim）
       dinkOver(B, v, hum, L, e, mis) {
         const sd = B.x > 0 ? 1 : -1;
         let q,
@@ -34,7 +37,7 @@
         else {
           const er = this.drill === 'recv' ? 0.35 : L.err;
           q = {
-            x: clamp(1.25 + e[0] * er * 0.7, 0.85, 2.8),
+            x: clamp((this.playOf(this.srv).near || 1.12) + 0.13 + e[0] * er * 0.7, 0.85, 2.8),
             z: clamp(v.az * 1.5 + e[1] * er * 0.6, -2.5, 2.5),
           };
           p =
@@ -52,9 +55,9 @@
         }
         const to = V(-sd * q.x, R, q.z),
           X = this.playOf(this.srv);
+        if (X.dip && !q.out) return this.skim(B, to, X);
         let T = arcTime(B.y, R, B.y + (q.out ? 1.3 : 0.2)),
           w = solveTo(B, to, T);
-        if (X.tape && !q.out) return this.skim(B, to, T, w, X);
         for (let i = 0; i < 40 && this.overNet(B, w) < netTop(0) + R + 0.17; i++) {
           T += 0.025;
           w = solveTo(B, to, T);
@@ -62,23 +65,30 @@
         return w;
       }
 
-      // インサイドのフェイントサーブ：ネットすれすれを越える。ときどき白帯をかすめて、向こうへこぼれる（ネットイン）
-      skim(B, to, T, w, X) {
+      // インサイドのフェイントサーブ：前回転をかけ、低くまっすぐ出てネットすれすれを越え、ストンと落ちる
+      // ときどき白帯をかすめて、向こうへこぼれる（ネットイン）
+      skim(B, to, X) {
         const c = this.tape,
           y =
             netTop(0) +
             (c < X.tape
               ? R * lerp(X.graze[0], X.graze[1], c / X.tape)
               : R + lerp(X.low[0], X.low[1], (c - X.tape) / (1 - X.tape)));
-        if (this.overNet(B, w) >= y) return w;
-        let a = T,
-          b = T + 0.8;
-        for (let i = 0; i < 9; i++) {
-          T = (a + b) / 2;
-          w = solveTo(B, to, T);
-          if (this.overNet(B, w) < y) a = T;
-          else b = T;
-        }
+        // ネットの近くをねらうほど、前回転が強く、速い。奥をねらうときは回転なし
+        const k = clamp((DEEP - Math.abs(to.x)) / (DEEP - X.near), 0, 1),
+          dip = X.dip * k;
+        // 飛ぶ時間が短いほど低い。ネットの上の高さがちょうど y になる時間をさがす
+        let a = lerp(arcTime(B.y, R, B.y + 0.2), X.fly, k),
+          b = 1.8,
+          w = solveTo(B, to, a, dip);
+        if (this.overNet(B, w, dip) < y)
+          for (let i = 0; i < 10; i++) {
+            const T = (a + b) / 2;
+            w = solveTo(B, to, T, dip);
+            if (this.overNet(B, w, dip) < y) a = T;
+            else b = T;
+          }
+        w.dip = dip;
         return w;
       }
 

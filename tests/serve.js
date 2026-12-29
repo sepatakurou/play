@@ -23,6 +23,7 @@ const rows = [],
   off = [],
   flew = [],
   deep = [],
+  high = [],
   out = [];
 for (const [name, at] of Object.entries(SPOT)) {
   const m = new S.Match({
@@ -68,6 +69,9 @@ for (const [name, at] of Object.entries(SPOT)) {
           const l = m.landing();
           flew.push(l.n / HZ);
           deep.push(l.x);
+          let q = 0;
+          for (let i = 0; i < l.n; i++) q = Math.max(q, m.predict(i).p.y);
+          high.push(q);
         }
         fast.push([row.thin, row.v]);
         if (rows.length < 400) rows.push(row);
@@ -110,7 +114,7 @@ console.log(
       )
       .join('\n') +
     `\n  隙間の最大 ${f(Math.max(...gaps) * 100)}cm、球と打点のずれの最大 ${f(Math.max(...off) * 100)}cm\n` +
-    `  緑の中央で打った球：落ちる所 ${span(deep)}m、飛ぶ時間 ${span(flew)}秒、速さ ${span(
+    `  緑の中央で打った球：落ちる所 ${span(deep)}m、山のてっぺん ${span(high)}m、飛ぶ時間 ${span(flew)}秒、速さ ${span(
       rows.map(r => r.v),
       0
     )}km/h\n` +

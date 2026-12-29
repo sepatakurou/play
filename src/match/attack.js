@@ -377,8 +377,8 @@
         return (0.05 + 0.13 * L.err) * (0.75 + 0.9 * far + 0.3 * run + 0.5 * hard);
       }
 
-      overNet(B, v) {
-        const b = { p: { ...B }, v: { ...v } },
+      overNet(B, v, dip = 0) {
+        const b = { p: { ...B }, v: { ...v }, dip },
           s = Math.sign(B.x);
         let n = 0;
         while (b.p.x * s > 0 && n++ < 600) ballStep(b, true);
