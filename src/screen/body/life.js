@@ -51,13 +51,15 @@
       pitch: -0.06,
       armR: {
         from: 'sho',
-        at: [0.05, 0.06, 0.27],
-        pump: [0, 0.13, -0.05],
-        hz: 2.6,
-        el: [0.5, -1, -0.1],
-        c: 1.05,
+        at: [0.08, -0.13, 0.27],
+        pump: [0.01, 0.2, 0.0],
+        hz: 2.1,
+        el: [0.6, -1, -0.45],
+        hd: [-0.16, 0.92, 0.3],
+        th: [0.6, 0.1, -0.75],
+        c: 1.4,
       },
-      arm: { ...HANG, c: 0.9 },
+      arm: { ...HANG, c: 1.2 },
     },
     clap: {
       pitch: 0.02,
@@ -83,7 +85,9 @@
         pump: [0.02, -0.09, -0.05],
         hz: 2.1,
         el: [0.8, -0.7, -0.9],
-        c: 1.1,
+        hd: [-0.2, 0.62, 0.75],
+        th: [0.75, 0.45, -0.3],
+        c: 1.4,
       },
     },
     // 集まって手を重ねるとき：少し前かがみ。右手は draw-parts.js の stack が運ぶ
@@ -127,7 +131,7 @@
       this.lk = 0;
       this.was = '';
       this.rdy = 0.2;
-      this.wl = 0;
+      this.wl = this.ch = 0;
       this.fl = { L: null, R: null };
       this.flop = { L: [0, 0, 0], R: [0, 0, 0] };
       const r = () => this.rnd() * 2 - 1,
@@ -167,6 +171,7 @@
         b = m.ball.p;
       this.t += dt;
       this.rdy = p.ready;
+      this.ch = p.cheer || 0;
       // 静かにしている度合い：技の動きに入ったらすぐ消し、当たる少し前には完全に 0
       const quiet =
         !A && !hold ? (live ? smooth(0.45, 1.25, Math.hypot(b.x - p.p.x, b.y - 1.1, b.z - p.p.z)) : 1) : 0;
@@ -456,7 +461,7 @@
       } else if (q > 0.003)
         for (const [c] of SIDE) if (this.ep[c]) this.arm(F, c, get(F, 'han' + c), null, 0);
       if (P && gw > 0.0005) this.arms(F, P, g, gw, cr, cf, up);
-      this.loose(F, q * (1 - 0.8 * gw));
+      this.loose(F, q * (1 - 0.8 * gw) * (1 - 0.85 * this.ch));
       for (const [c] of SIDE) this.ep[c] = this.used[c] || null;
     }
     // 腕の力を抜く：技の合間だけ、ひじから先と手首が体の動きにばねで少し遅れてついてくる（左右でかたさを少し変える）

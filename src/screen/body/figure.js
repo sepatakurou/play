@@ -9,7 +9,7 @@
   const { V, clamp, smooth, BONES, B } = Human; // screen/body/bones.js
   const { TMP, Rig } = Human; // screen/body/rig.js
   const { D, arr, posOf, wait, TX, KITS, shared, geo, KITG, skinGeo } = Human; // screen/body/model.js
-  const { HEADS, head, TONE, HAIRC, HEA0, manes, INV } = Human; // screen/body/heads.js
+  const { HEADS, head, TONE, CAST, HEA0, manes, INV } = Human; // screen/body/heads.js
 
   // 布：遅れてついてくる分だけずらし（体のほうへは少しだけ）、細かい波を重ね、波の傾きを光の向きにも反映する
   const REGN = [0, 1, 2, 3, 4];
@@ -17,6 +17,17 @@
 vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step( 0., position.x ); clothD = uLag[0] * cl.x + mix( uLag[2], uLag[1], le ) * cl.y + mix( uLag[4], uLag[3], le ) * cl.z; float lg = length( clothD ), inw = min( dot( clothD, cn ), 0. ); clothD -= cn * inw * .82;
  vec3 k1 = vec3( 52., 16., 44. ), k2 = vec3( -36., 27., 58. ); float f1 = dot( position, k1 ) + uWave.x, f2 = dot( position, k2 ) - uWave.x * 1.3, am = min( .006, ( cl.x + cl.y + cl.z ) * .0014 + lg * uWave.y ); clothD += cn * ( am * ( sin( f1 ) + .6 * sin( f2 ) + .8 ) + cl.w * uWave.z + min( 1., cl.y * 1.6 + cl.z * .7 ) * uWave.w );
  vec3 gr = mat3( skinMatrix ) * ( am * ( cos( f1 ) * k1 + .6 * cos( f2 ) * k2 ) ); objectNormal = cn - ( gr - cn * dot( gr, cn ) ); }`;
+
+  // 頭のバンド：肌と髪の、はちまきを巻く高さだけ色を変える（uBand = 色と、巻いているか）
+  const RIBBON = 'varying float vRib; uniform vec4 uBand;';
+  const ribbon = s =>
+    (s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vRib;')
+      .replace(
+        '#include <skinning_vertex>',
+        '#include <skinning_vertex>\nvRib = position.y - 1.6735 - .16 * position.z;'
+      ));
+  const TIE = 'float tie = uBand.a * smoothstep( .0145, .0125, abs( vRib ) );';
 
   class Figure {
     constructor(scene, kit, num, k, lite) {
@@ -47,6 +58,8 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       this.wave = { value: new T3.Vector4() };
       this.muL = { value: new T3.Vector4() };
       this.muR = { value: new T3.Vector4() };
+      this.band = { value: new T3.Vector4() };
+      this.wrapc = { value: new T3.Color() };
       const skin = new T3.MeshStandardMaterial({
           map: TX.skin,
           color: new T3.Color(...TONE[k % 6]),
@@ -61,6 +74,9 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
         Look.skin(s, lite);
         s.uniforms.uML = this.muL;
         s.uniforms.uMR = this.muR;
+        s.uniforms.uBand = this.band;
+        s.uniforms.uWrap = this.wrapc;
+        ribbon(s);
         s.vertexShader = s.vertexShader
           .replace(
             '#include <common>',
@@ -71,14 +87,14 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
             '#include <skinning_vertex>\ntransformed += normalize( objectNormal ) * dot( mu, position.x > 0. ? uML : uMR ); vHl = hl;'
           );
         s.fragmentShader = s.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying float vHl;')
+          .replace('#include <common>', `#include <common>\nvarying float vHl; uniform vec3 uWrap; ${RIBBON}`)
           .replace(
             '#include <map_fragment>',
-            `#ifdef USE_MAP\n vec4 tx = texture2D( map, vMapUv ); bool eye = vMapUv.x > ${ex.toFixed(5)} && vMapUv.x < ${(ex + ew).toFixed(5)} && vMapUv.y > ${ey.toFixed(5)} && vMapUv.y < ${(ey + ew).toFixed(5)}; eyeK = eye ? 1. : 0.; diffuseColor = eye ? vec4( tx.rgb * .8, 1. ) : diffuseColor * tx; if ( ! eye ) diffuseColor.rgb *= mix( vec3( 1. ), vec3( .24, .22, .22 ), max( 0., vHl ) * ( .55 + .4 * vHl ) ); /* 生え際 */ float band = eye ? 0. : smoothstep( .92, 1.08, - vHl ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .022, .024, .028 ), band ); /* 黒いサポーター */\n#endif`
+            `#ifdef USE_MAP\n ${TIE} vec4 tx = texture2D( map, vMapUv ); bool eye = vMapUv.x > ${ex.toFixed(5)} && vMapUv.x < ${(ex + ew).toFixed(5)} && vMapUv.y > ${ey.toFixed(5)} && vMapUv.y < ${(ey + ew).toFixed(5)}; eyeK = eye ? 1. : 0.; diffuseColor = eye ? vec4( tx.rgb * .8, 1. ) : diffuseColor * tx; if ( ! eye ) diffuseColor.rgb *= mix( vec3( 1. ), vec3( .24, .22, .22 ), max( 0., vHl ) * ( .55 + .4 * vHl ) ); /* 生え際 */ float band = eye ? 0. : smoothstep( .92, 1.08, - vHl ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, uWrap, band ), uBand.rgb, tie ); /* サポーターと、頭のバンド */\n#endif`
           )
           .replace(
             '#include <roughnessmap_fragment>',
-            'float roughnessFactor = eye ? .12 : mix( roughness, .85, band );'
+            'float roughnessFactor = eye ? .12 : mix( roughness, .85, max( band, tie ) );'
           );
       };
       const cloth = new T3.MeshStandardMaterial({
@@ -90,7 +106,6 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
         }),
         hair = new T3.MeshStandardMaterial({
           map: TX.hair,
-          color: new T3.Color(HAIRC[k % 6]).multiplyScalar(0.95),
           roughness: 0.46,
           side: T3.DoubleSide,
           alphaTest: 0.4,
@@ -113,7 +128,17 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       };
 
       // 毛先をなめらかに
-      hair.onBeforeCompile = s => Look.hair(s);
+      hair.onBeforeCompile = s => {
+        Look.hair(s);
+        s.uniforms.uBand = this.band;
+        ribbon(s);
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', `#include <common>\n${RIBBON}`)
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>\n${TIE} diffuseColor.rgb = mix( diffuseColor.rgb, uBand.rgb, tie );`
+          );
+      };
       const add = (g, m) => {
         const o = new T3.SkinnedMesh(g, m);
         o.bind(sk, new T3.Matrix4());
@@ -122,19 +147,21 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
         this.g.add(o);
         return o;
       };
-      this.skin = add(skinGeo(k % 6), skin);
+      const j = k % 6,
+        own = CAST[j],
+        G = own.buzz
+          ? head({ ...own, hair: j, mix: [0, 1, 2, 3, 4, 5].map(n => +(n === j)) })
+          : {
+              skin: skinGeo(j, undefined, undefined, own.wrap),
+              hair: geo(shared('hair' + j), posOf(`hair${j}.p`), arr(`hair${j}.n`)),
+              eyes: D.eyes[j],
+            };
+      this.skin = add(G.skin, skin);
       this.kit = add(KITG, cloth);
-      this.hair = add(geo(shared('hair' + (k % 6)), posOf(`hair${k % 6}.p`), arr(`hair${k % 6}.n`)), hair);
+      this.hair = add(G.hair, hair);
       this.hair.castShadow = !lite;
-      this.own = {
-        k: k % 6,
-        skin: this.skin.geometry,
-        hair: this.hair.geometry,
-        eyes: D.eyes[k % 6],
-        tone: TONE[k % 6],
-        hairc: HAIRC[k % 6],
-      };
-      this.fit = null;
+      this.own = { tone: TONE[j], ...own, ...G, k: j };
+      this.become();
     }
     bone(k, eyes) {
       this.rig.eyeC = eyes.map(e => V(...e).sub(HEA0));
@@ -160,10 +187,16 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       this.skin.geometry = G.skin;
       this.hair.geometry = G.hair;
       this.bone(k, G.eyes);
-      this.skin.material.color.setRGB(...(o ? o.tone : w.tone));
-      this.hair.material.color.set(o ? o.hairc : w.hairc).multiplyScalar((o && o.shine) || 0.95);
-      this.hair.material.roughness = o && o.buzz ? 0.95 : 0.46;
-      this.fit = o ? o.fit : null;
+      const l = o || w,
+        t = this.wrapc.value;
+      this.skin.material.color.setRGB(...l.tone);
+      this.hair.material.color.set(l.hairc).multiplyScalar(l.shine || 0.95);
+      this.hair.material.roughness = l.buzz ? 0.95 : 0.46;
+      this.fit = l.fit;
+      if (l.band) this.band.value.set(...t.set(l.band).toArray(), 1);
+      else this.band.value.set(0, 0, 0, 0);
+      if (l.wrapc) t.set(l.wrapc);
+      else t.setRGB(0.022, 0.024, 0.028);
       if (this.soft) this.soft.hr = null;
     }
     draw(c, im, ink, num) {

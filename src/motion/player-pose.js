@@ -378,7 +378,9 @@
                       : add(sh, this.wayKey(A.arms[s < 0 ? 0 : 1], k))
                     : add(add(pel, cf, 0.2), cr, s * 0.15)
                 : null,
-            tc = smooth(this.cheer),
+            tc = smooth(this.cheer * 1.8) /* 両手を上げて喜ぶ */,
+            jy = smooth((this.cheer - 0.12) / 0.88),
+            jb = Math.sin(k * DT * 15 + this.role * 2.1 + s * 0.25),
             si1 = s === (this.dom ? 1 : -1) ? smooth(this.sig || 0) : 0,
             T1 = tc > 1e-4 || zw > 1e-4 || si1 > 1e-4,
             w0 = Math.max(bk, tc, zw, si1, aw),
@@ -388,7 +390,20 @@
             ep = (this.ep ||= [null, null]);
           if (T || ep[si]) {
             if (T1) {
-              ha = mix(ha, add(add(add(sh, up, 0.42), cr, s * 0.18), cf, 0.1), tc);
+              // 上げるときも下ろすときも、手は体の前を通る。上では、ひじを使って2、3回つき上げる
+              ha = mix(
+                ha,
+                add(
+                  add(
+                    add(sh, up, lerp(-0.3, 0.45 + 0.045 * jb, jy)),
+                    cr,
+                    s * lerp(0.1, 0.15 - 0.03 * jb, jy)
+                  ),
+                  cf,
+                  lerp(0.2, 0.06, jy) + 0.55 * jy * (1 - jy)
+                ),
+                tc
+              );
               if (zw > 0) {
                 const r0 = rightOf(f0),
                   q = zk(s > 0 ? 'H' : 'O'),

@@ -112,7 +112,50 @@
     [0.77, 0.635, 0.54],
     [0.68, 0.545, 0.46],
   ];
-  const HAIRC = [0x4a4038, 0x3a3430, 0x54463a, 0x332e2b, 0x453b34, 0x3d3631];
+  // はじめからいる3人と、相手の3人（どちらもサーバー・トサー・アタッカーの順）。遠くからでも見分けられるように、髪の色・体つき・頭のバンド・サポーターを変える
+  // 項目の意味は characters/roster.js の look と同じ。band = 頭のバンドの色、wrapc = サポーターの色（無ければ黒）
+  const CAST = [
+    { hairc: 0x3a322c, fit: [-0.004, -0.004, -0.002, 0], band: 0xe03a22 },
+    {
+      hairc: 0x7d4a26,
+      shine: 1.5,
+      fit: [0.016, 0.008, 0.016, 0.012],
+      wrap: [
+        ['fa', 'L', 0.66, 0.93],
+        ['fa', 'R', 0.66, 0.93],
+      ],
+      wrapc: 0xe03a22,
+    },
+    {
+      hairc: 0xc08a48,
+      shine: 1.6,
+      fit: [0.01, 0.006, 0.002, 0.003],
+      band: 0xf6f4ee,
+      wrap: [['sh', 'R', 0.08, 0.74]],
+      wrapc: 0xf6f4ee,
+    },
+    {
+      hairc: 0x332e2b,
+      buzz: true,
+      fit: [0.026, 0.012, 0.017, 0.012],
+      wrap: [
+        ['fa', 'L', 0.66, 0.93],
+        ['fa', 'R', 0.66, 0.93],
+      ],
+      wrapc: 0xf2c21c,
+    },
+    {
+      hairc: 0xe0b866,
+      shine: 1.9,
+      fit: [-0.004, -0.004, 0, 0.002],
+      wrap: [
+        ['sh', 'L', 0.08, 0.74],
+        ['sh', 'R', 0.08, 0.74],
+      ],
+      wrapc: 0x16244f,
+    },
+    { hairc: 0x9c3b22, shine: 1.5, fit: [0.008, 0.005, 0.008, 0.006], band: 0xf2c21c },
+  ];
   for (const s of ['L', 'R']) for (const k in D.axes[s]) D.axes[s][k] = V(...D.axes[s][k]);
   const HEA0 = V(...D.rest.slice(I.hea, I.hea + 3));
   const eyeC = k => D.eyes[k].map(e => V(...e).sub(HEA0));
@@ -130,5 +173,5 @@
   rest0.solve(D.rest, D.axes);
   const INV = BONES.map((_, i) => new T3.Matrix4().compose(rest0.p[i], rest0.q[i], V(1, 1, 1)).invert());
 
-  Object.assign(Human, { HEADS, head, TONE, HAIRC, HEA0, manes, INV });
+  Object.assign(Human, { HEADS, head, TONE, CAST, HEA0, manes, INV });
 })();
