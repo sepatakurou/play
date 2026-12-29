@@ -76,6 +76,11 @@
     { A: 0.5, S: 0.2, T: -0.55 },
     { A: -0.3, S: 0.5, T: 0.1 },
   ];
+
+  // 得意な打ち方のある選手が、アタックの前に構える所（match/roles.js の stance）
+  // z = まん中から横へ、x = ネットから、gap = トサーは反対側へこれだけ寄る、run・late = 間に合うかの見積もり（m/秒、動き出しの遅れ）、mine = 逆側へのトスを得意な側へ変える割合
+  // room・gate = 横切るとき、トスを上げる人とあける前後の間と、よけはじめる横の間
+  const STAND = { z: 1.22, x: 1.6, gap: 0.3, run: 4, late: 0.15, mine: 0.8, room: 0.95, gate: 0.6 };
   const RAD = Math.PI / 180;
   const FACE0 = [0];
 
@@ -156,6 +161,7 @@
     FACE0,
     FACE,
     APR,
+    STAND,
     WIDE,
   });
 })();

@@ -30,7 +30,10 @@
           p.faceT = yawOf(flat(sub(b.p, p.p)));
           if (hlen(sub(b.p, p.p)) < 0.5) p.faceT = p.yaw;
         }
-        for (const p of this.all) if (p.apr) this.appr(p);
+        for (const p of this.all) {
+          if (p.apr) this.appr(p);
+          this.weave(p);
+        }
 
         // 横向きで待ち、跳びながら背を向ける
         if (

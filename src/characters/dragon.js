@@ -10,6 +10,7 @@
     price: 3000,
     ab: [8, 8, 7, 8, 8],
     job: 'A',
+    like: 'roll',
     show: ['slide', 'block'],
     look: {
       mix: [0, 0, 0.85, 0, -0.45, 0.6],

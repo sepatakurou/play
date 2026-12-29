@@ -6,7 +6,7 @@
   const { V, sub, mul, dot, hlen, flat, rightOf, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { keyAt } = Takraw; // core/math.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, snug, JOB, APR } = Takraw; // match/settings.js
+  const { LOWT, snug, JOB, APR, STAND } = Takraw; // match/settings.js
 
   addMethods(
     Match,
@@ -114,9 +114,7 @@
           if (N.auto) {
             const f =
               this.rnd() < L0.fool * (this.playOf(this.srv).trick || 1) * (Math.abs(L.x) < 1.8 ? 1 : 0.15);
-            N.wait = f
-              ? Math.max(0.2, F - 0.32 - (this.plainRun ? 0 : 0.09) - 0.18 * this.rnd())
-              : 0.1 + L0.read * 0.7;
+            N.wait = f ? Math.max(0.2, F - 0.32 - 0.09 - 0.18 * this.rnd()) : 0.1 + L0.read * 0.7;
             N.slop = f;
           } else {
             if (!this.qt) {
@@ -146,6 +144,54 @@
         }
       }
 
+      // アタックの前に構える側（z の向き）：シザースが得意なら後ろから見て右、ロールが得意なら左。どちらでもなければ 0
+      stance(h) {
+        const k = h && h.ab.like;
+        return k ? Math.sign(h.offSide(h.dom ? 1 : -1).z) * (k === 'scis' ? 1 : -1) : 0;
+      }
+
+      // トサーの横の位置：アタッカーが構える側を空ける。most = ずらす長さは、ここまで
+      aside(s, z, most = 9) {
+        const w = this.stance(this.man(s, 'A'));
+        return w ? z - w * clamp(w * z + STAND.gap, 0, most) : z;
+      }
+
+      // 構える所へ向かう。間に合わない分は、行けるところまで
+      reach(h, N, z) {
+        const left = N.c ? (N.c.k - this.k) * DT : this.land.n * DT,
+          busy = h.act ? Math.max(0, (h.act.ke - this.k) * DT) : 0,
+          d = Math.max(0, left - busy - STAND.late) * STAND.run * h.ab.spd;
+        return clamp(z, h.p.z - d, h.p.z + d);
+      }
+
+      // 味方が受けているあいだの、アタッカーとトサーの待つ所。サーブレシーブの並びは、いつも右がアタッカー
+      ready(p, sd) {
+        const w = p.job === 'A' ? this.stance(p) : 0;
+        return {
+          ...V(sd * (w ? this.back(p) : 2.3), 0, (w && this.lastHit !== 'serve' ? w : -sd) * 1.7),
+          wary: !!w,
+        };
+      }
+
+      // round = 構える所へ横切る人。トスを上げる人の後ろ（前にいるなら前）を通り、通りすぎてからネットへ寄る
+      weave(h) {
+        const g = h.goal,
+          N = this.next;
+        if (!g || !g.round || h.act) return;
+        g.x = h.side * STAND.x;
+        if (!N || N.p === h || N.p.side !== h.side) return;
+        const d = Math.sign(g.z - h.p.z),
+          Q = [N.p.p, N.c ? N.c.rootC : this.land],
+          on = Q.filter(q => d * (q.z - h.p.z) > -STAND.gate && d * (g.z - q.z) > -STAND.gate);
+        if (!on.length) return;
+        const X = Q.map(q => Math.abs(q.x)),
+          x =
+            Math.abs(h.p.x) > Math.abs(N.p.p.x) - 0.2
+              ? Math.max(...X) + STAND.room
+              : Math.min(...X) - STAND.room;
+        g.x = h.side * clamp(x, 0.8, 4);
+      }
+
       // ボールに触らない選手の動き
       support(s) {
         const N = this.next,
@@ -159,27 +205,28 @@
             this.go(
               p,
               p === this.setter
-                ? V(sd * 2.0, 0, clamp(p.p.z, -1.4, 1.4) * 0.6)
+                ? V(sd * 2.0, 0, this.aside(s, clamp(p.p.z, -1.4, 1.4) * 0.6))
                 : p.role
-                  ? V(sd * (this.plainRun || p.job !== 'A' ? 2.3 : this.back(p)), 0, -sd * 1.7)
+                  ? this.ready(p, sd)
                   : V(sd * 4.2, 0, 0),
               4.6
             );
         } else if (T.n === 1) {
           const h = (this.hitter = this.man(s, N.p.job === 'A' ? 'T' : 'A')),
-            m = Math.abs(N.toff);
-          let hz = 0;
-          if (m > 1.2 && N.style < 0.3) N.toff = -(Math.sign(h.p.z) || 1) * m;
-          if (h.sty('fall') && N.vary < 0.6 && N.toff * h.offSide(h.dom ? 1 : -1).z > 0) N.toff = -N.toff;
-          // シザースが得意な選手には、シザースで打てる側へ多めに上げる
-          if (h.sty('fall') && N.toff * h.offSide(h.dom ? 1 : -1).z < 0)
-            N.toff = Math.sign(N.toff) * Math.max(Math.abs(N.toff), 0.9 + 0.5 * N.style);
+            w = this.stance(h);
+          const m = Math.abs(N.toff),
+            far = m > 1.2 && N.style < 0.3;
+          let z0 = clamp(h.p.z * 0.7, -1.3, 1.3);
+          if (w) {
+            z0 = this.reach(h, N, w * STAND.z);
+            // 得意な打ち方になる側へ多めに上げる。シザースは、体から少し離して上げる
+            const good = N.toff * w < 0 || (z0 * w > 0 && (far || N.vary < STAND.mine));
+            N.toff = good
+              ? -w * Math.max(m, h.ab.like === 'scis' ? 0.9 + 0.5 * N.style : 0)
+              : w * Math.min(m, 1);
+          } else if (far) N.toff = -(Math.sign(h.p.z) || 1) * m;
           // 遠いトスは、反対側から走りこむ
-          hz = clamp(
-            clamp(h.p.z * 0.7, -1.3, 1.3),
-            Math.max(-1.75, -2.25 - N.toff),
-            Math.min(1.75, 2.25 - N.toff)
-          );
+          let hz = clamp(z0, Math.max(-1.75, -2.25 - N.toff), Math.min(1.75, 2.25 - N.toff));
           // トスを上げる人のすぐ横には立たない
           {
             const q = N.c ? N.c.rootC : this.land,
@@ -192,14 +239,30 @@
                 2.2
               );
           }
-          for (const p of o) this.go(p, p === h ? V(sd * 1.6, 0, hz) : V(sd * 4.2, 0, 0), 4.9);
+          for (const p of o)
+            this.go(
+              p,
+              p === h ? { ...V(sd * STAND.x, 0, hz), round: !!w, wary: !!w } : V(sd * 4.2, 0, 0),
+              4.9
+            );
           this.hz = hz;
           this.setAppr(h, hz, N);
           if (h.apr) h.goal.x = sd * this.back(h);
           this.planQuick(N, h, s);
-        } else
+        } else {
+          // トスのあと、トサーはアタッカーのいない側へよける
+          const w = this.stance(this.man(s, 'A'));
           for (const p of o)
-            this.go(p, V(sd * (p.role ? 2.6 : 4.4), 0, p.role ? Math.sign(p.p.z || 1) * 1.6 : 0), 4.6);
+            this.go(
+              p,
+              V(
+                sd * (p.role ? 2.6 : 4.4),
+                0,
+                p.role ? (w && p.job === 'T' ? -w : Math.sign(p.p.z || 1)) * 1.6 : 0
+              ),
+              4.6
+            );
+        }
         this.home(1 - s, true);
         const pre = this.blk;
         this.blk = null;
@@ -256,10 +319,10 @@
         return clamp(Math.abs(p.p.x), APR.x1, APR.x0);
       }
 
-      // hz = トスを待つ所（トスのねらいと打ち方は、今までどおりここを基準にする）
+      // 外へふくらむ助走は、専用の選手（ab.curve）だけ。hz = トスを待つ所（トスのねらいと打ち方は、今までどおりここを基準にする）
       setAppr(h, hz, N) {
         h.apr =
-          this.plainRun || N.p === h
+          !h.ab.curve || N.p === h
             ? null
             : { hz, e: Math.sign(N.toff), m: Math.abs(N.toff), t: APR.t0, k: 0, p0: null, d: 0, vr: 0 };
       }
