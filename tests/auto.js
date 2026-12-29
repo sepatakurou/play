@@ -54,7 +54,7 @@ while (n < 45 && m.k < 240 * 900) {
       press = 0.45 + rnd() * 0.75;
     } else if (S.SPK[e.type] && at) {
       const p = e.p,
-        d = (e.p.act.B.z - at.pos[m.all.indexOf(p)].z) * p.offSide(1).z;
+        d = (e.p.act.B.z - at.pos[m.all.indexOf(p)].z) * p.offSide(p.dom ? 1 : -1).z;
       cnt[e.type]++;
       (e.type === 'roll' || e.type === 'slide') === d > 0 ? ok++ : bad++;
       at = null;
