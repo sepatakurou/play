@@ -35,6 +35,7 @@
         for (const p of this.team[s]) {
           if (p === near || p.airborne || (p.act && p.act.grd && p.act.done)) continue;
           const o = [this.find(p, 'inside'), this.find(p, 'thigh'), this.find(p, 'head')];
+          if (this.toes(p)) o.push(this.find(p, 'instep'));
           if (T.n === 2) {
             const q = this.findSpike(p);
             if (q) q.cost -= 1.2;
@@ -78,6 +79,10 @@
         N.spk = N.c && SPK[N.c.type] ? N.c.type : null;
         N.style = this.rnd();
         N.vary = this.rnd();
+        if (N.c && !T.n)
+          N.c =
+            this.special(N.p, N, this.find(N.p, 'inside'), this.find(N.p, 'thigh'), this.find(N.p, 'head')) ||
+            N.c;
         N.wb = [this.gauss(), this.gauss(), this.gauss(), this.gauss()];
         N.mis = [this.rnd(), this.rnd(), this.rnd()];
         {

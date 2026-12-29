@@ -163,6 +163,7 @@ self.TakrawText.en = {
     'Sepak takraw court. Arrow keys move and aim. J receives and sets to a teammate (hold longer for a higher set). L receives and sets to yourself. K serves, spikes and blocks. Hold J and press K for a quick attack. L before a serve is a drop serve. For serves and spikes, hold to charge and release in the green part of the gauge: too short hits the net, too long goes out. L on the third touch is a feint, even after you have jumped to spike.',
   // 技の名前
   'インサイド': 'Inside kick',
+  'インステップ': 'Instep kick',
   'もも': 'Thigh',
   'ヘディング': 'Header',
   'ロールスパイク': 'Roll spike',

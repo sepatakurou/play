@@ -305,6 +305,7 @@
                 serve: 0.6,
                 block: 1.0,
                 inside: 0.5,
+                instep: 0.5,
                 thigh: 0.5,
                 head: 0.6,
               }[A.type]

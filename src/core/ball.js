@@ -15,6 +15,8 @@
     floor: b.floor,
     net: b.net,
     tc: b.tc,
+    ride: b.ride,
+    ri: b.ri,
   });
 
   // 前回転（dip = 強さ、1秒あたり）：進む向きに直角な、下への力。落ちはじめると前へも進みにくくなり、ストンと落ちる
@@ -27,9 +29,23 @@
     v.y -= a * h;
   }
 
+  // 体の上を転がっているあいだは、決まった道すじを通る（motion/roll-up.js）
+  function rideStep(b) {
+    const { P, v, w } = b.ride,
+      i = ++b.ri;
+    b.p = { ...P[i] };
+    if (i < P.length - 1) b.v = mul(sub(P[i + 1], P[i]), HZ);
+    else {
+      b.v = { ...v };
+      b.w = w;
+      b.ride = null;
+    }
+  }
+
   // bare = 空気抵抗と前回転だけ、thru = ネットに触れないものとして進める
 
   function ballStep(b, bare, thru) {
+    if (b.ride) return rideStep(b);
     const { p, v } = b,
       sp = len(v),
       k = 1 - BR * sp * DT,

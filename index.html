@@ -10,9 +10,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e0a031'/%3E%3Cpath d='M4 12c8 4 16 4 24 0M4 20c8-4 16-4 24 0M16 2v28' stroke='%2380501a' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&family=Noto+Sans+Thai:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="src/screen/style/play.css?v=18">
-<link rel="stylesheet" href="src/screen/style/menu.css?v=18">
-<link rel="stylesheet" href="src/screen/style/small-screens.css?v=18">
+<link rel="stylesheet" href="src/screen/style/play.css?v=19">
+<link rel="stylesheet" href="src/screen/style/menu.css?v=19">
+<link rel="stylesheet" href="src/screen/style/small-screens.css?v=19">
 </head>
 <body class="menu">
 <div id="stage" tabindex="0" role="application" aria-label="セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）"></div>
@@ -148,9 +148,9 @@
   </details>
 </div></section>
 <!-- 言葉。始められないときの案内にも使うので、いちばん先に読む -->
-<script src="src/lang/en.js?v=18"></script>
-<script src="src/lang/th.js?v=18"></script>
-<script src="src/lang/lang.js?v=18"></script>
+<script src="src/lang/en.js?v=19"></script>
+<script src="src/lang/th.js?v=19"></script>
+<script src="src/lang/lang.js?v=19"></script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) {
@@ -170,133 +170,135 @@ addEventListener('error', function (e) {
     );
 });
 </script>
-<script src="lib/three.min.js?v=18"></script>
+<script src="lib/three.min.js?v=19"></script>
 
 <!-- 計算：動き・能力・キャラ・試合の進行（画面なしでも動く。tests/game.js はここだけを読む） -->
-<script src="src/core/base.js?v=18"></script>
-<script src="src/core/constants.js?v=18"></script>
-<script src="src/core/math.js?v=18"></script>
-<script src="src/core/ball.js?v=18"></script>
-<script src="src/motion/touch.js?v=18"></script>
-<script src="src/motion/skeleton.js?v=18"></script>
-<script src="src/motion/turn.js?v=18"></script>
-<script src="src/motion/form-attack.js?v=18"></script>
-<script src="src/motion/form-ground.js?v=18"></script>
-<script src="src/motion/form-serve-inside.js?v=18"></script>
-<script src="src/motion/gait.js?v=18"></script>
-<script src="src/motion/form-slide.js?v=18"></script>
-<script src="src/motion/form-roll.js?v=18"></script>
-<script src="src/motion/form-scissors.js?v=18"></script>
-<script src="src/motion/form-table.js?v=18"></script>
-<script src="src/motion/form-block-head.js?v=18"></script>
-<script src="src/motion/form-throw.js?v=18"></script>
-<script src="src/ability/base.js?v=18"></script>
-<script src="src/ability/levels.js?v=18"></script>
-<script src="src/characters/roster.js?v=18"></script>
-<script src="src/characters/basic.js?v=18"></script>
-<script src="src/characters/hawk.js?v=18"></script>
-<script src="src/characters/cat.js?v=18"></script>
-<script src="src/characters/swallow.js?v=18"></script>
-<script src="src/characters/elephant.js?v=18"></script>
-<script src="src/characters/bear.js?v=18"></script>
-<script src="src/characters/tiger.js?v=18"></script>
-<script src="src/characters/crane.js?v=18"></script>
-<script src="src/characters/leopard.js?v=18"></script>
-<script src="src/characters/dragon.js?v=18"></script>
-<script src="src/match/settings.js?v=18"></script>
-<script src="src/motion/player.js?v=18"></script>
-<script src="src/motion/player-ground.js?v=18"></script>
-<script src="src/motion/player-jump.js?v=18"></script>
-<script src="src/motion/player-legs.js?v=18"></script>
-<script src="src/motion/player-feet.js?v=18"></script>
-<script src="src/motion/player-pose.js?v=18"></script>
-<script src="src/match/match.js?v=18"></script>
-<script src="src/match/cheer.js?v=18"></script>
-<script src="src/match/predict.js?v=18"></script>
-<script src="src/match/serve.js?v=18"></script>
-<script src="src/match/roles.js?v=18"></script>
-<script src="src/match/receive.js?v=18"></script>
-<script src="src/match/strike.js?v=18"></script>
-<script src="src/match/attack.js?v=18"></script>
-<script src="src/match/block.js?v=18"></script>
-<script src="src/match/quick.js?v=18"></script>
-<script src="src/match/reads.js?v=18"></script>
-<script src="src/match/input.js?v=18"></script>
-<script src="src/match/think.js?v=18"></script>
-<script src="src/match/contact.js?v=18"></script>
-<script src="src/match/scenes.js?v=18"></script>
-<script src="src/ability/effects.js?v=18"></script>
+<script src="src/core/base.js?v=19"></script>
+<script src="src/core/constants.js?v=19"></script>
+<script src="src/core/math.js?v=19"></script>
+<script src="src/core/ball.js?v=19"></script>
+<script src="src/motion/touch.js?v=19"></script>
+<script src="src/motion/skeleton.js?v=19"></script>
+<script src="src/motion/turn.js?v=19"></script>
+<script src="src/motion/form-attack.js?v=19"></script>
+<script src="src/motion/form-ground.js?v=19"></script>
+<script src="src/motion/form-receive.js?v=19"></script>
+<script src="src/motion/form-serve-inside.js?v=19"></script>
+<script src="src/motion/gait.js?v=19"></script>
+<script src="src/motion/form-slide.js?v=19"></script>
+<script src="src/motion/form-roll.js?v=19"></script>
+<script src="src/motion/form-scissors.js?v=19"></script>
+<script src="src/motion/form-table.js?v=19"></script>
+<script src="src/motion/form-block-head.js?v=19"></script>
+<script src="src/motion/form-throw.js?v=19"></script>
+<script src="src/ability/base.js?v=19"></script>
+<script src="src/ability/levels.js?v=19"></script>
+<script src="src/characters/roster.js?v=19"></script>
+<script src="src/characters/basic.js?v=19"></script>
+<script src="src/characters/hawk.js?v=19"></script>
+<script src="src/characters/cat.js?v=19"></script>
+<script src="src/characters/swallow.js?v=19"></script>
+<script src="src/characters/elephant.js?v=19"></script>
+<script src="src/characters/bear.js?v=19"></script>
+<script src="src/characters/tiger.js?v=19"></script>
+<script src="src/characters/crane.js?v=19"></script>
+<script src="src/characters/leopard.js?v=19"></script>
+<script src="src/characters/dragon.js?v=19"></script>
+<script src="src/match/settings.js?v=19"></script>
+<script src="src/motion/player.js?v=19"></script>
+<script src="src/motion/player-ground.js?v=19"></script>
+<script src="src/motion/roll-up.js?v=19"></script>
+<script src="src/motion/player-jump.js?v=19"></script>
+<script src="src/motion/player-legs.js?v=19"></script>
+<script src="src/motion/player-feet.js?v=19"></script>
+<script src="src/motion/player-pose.js?v=19"></script>
+<script src="src/match/match.js?v=19"></script>
+<script src="src/match/cheer.js?v=19"></script>
+<script src="src/match/predict.js?v=19"></script>
+<script src="src/match/serve.js?v=19"></script>
+<script src="src/match/roles.js?v=19"></script>
+<script src="src/match/receive.js?v=19"></script>
+<script src="src/match/strike.js?v=19"></script>
+<script src="src/match/attack.js?v=19"></script>
+<script src="src/match/block.js?v=19"></script>
+<script src="src/match/quick.js?v=19"></script>
+<script src="src/match/reads.js?v=19"></script>
+<script src="src/match/input.js?v=19"></script>
+<script src="src/match/think.js?v=19"></script>
+<script src="src/match/contact.js?v=19"></script>
+<script src="src/match/scenes.js?v=19"></script>
+<script src="src/ability/effects.js?v=19"></script>
 <!-- 計算ここまで -->
 
 <!-- 音 -->
-<script src="data/crowd-data.js?v=18"></script>
-<script src="src/sound/synth.js?v=18"></script>
-<script src="src/sound/output.js?v=18"></script>
-<script src="src/sound/crowd.js?v=18"></script>
-<script src="src/sound/body.js?v=18"></script>
-<script src="src/sound/events.js?v=18"></script>
+<script src="data/crowd-data.js?v=19"></script>
+<script src="src/sound/synth.js?v=19"></script>
+<script src="src/sound/output.js?v=19"></script>
+<script src="src/sound/crowd.js?v=19"></script>
+<script src="src/sound/body.js?v=19"></script>
+<script src="src/sound/events.js?v=19"></script>
 
 <!-- 体育館と材質 -->
-<script src="src/screen/world/parts.js?v=18"></script>
-<script src="src/screen/world/ball.js?v=18"></script>
-<script src="src/screen/world/net.js?v=18"></script>
-<script src="src/screen/world/crowd.js?v=18"></script>
-<script src="src/screen/world/hall.js?v=18"></script>
-<script src="src/screen/world/trail.js?v=18"></script>
-<script src="src/screen/look/light.js?v=18"></script>
-<script src="src/screen/look/skin-cloth.js?v=18"></script>
-<script src="src/screen/look/floor.js?v=18"></script>
-<script src="src/screen/look/shadow.js?v=18"></script>
-<script src="src/screen/look/post.js?v=18"></script>
+<script src="src/screen/world/parts.js?v=19"></script>
+<script src="src/screen/world/ball.js?v=19"></script>
+<script src="src/screen/world/net.js?v=19"></script>
+<script src="src/screen/world/crowd.js?v=19"></script>
+<script src="src/screen/world/hall.js?v=19"></script>
+<script src="src/screen/world/trail.js?v=19"></script>
+<script src="src/screen/look/light.js?v=19"></script>
+<script src="src/screen/look/skin-cloth.js?v=19"></script>
+<script src="src/screen/look/floor.js?v=19"></script>
+<script src="src/screen/look/shadow.js?v=19"></script>
+<script src="src/screen/look/post.js?v=19"></script>
 
 <!-- 選手の体 -->
-<script src="src/screen/body/life-math.js?v=18"></script>
-<script src="src/screen/body/life.js?v=18"></script>
-<script src="src/screen/body/soft.js?v=18"></script>
-<script src="data/human-data.js?v=18"></script>
-<script src="src/screen/body/bones.js?v=18"></script>
-<script src="src/screen/body/rig.js?v=18"></script>
-<script src="src/screen/body/model.js?v=18"></script>
-<script src="src/screen/body/heads.js?v=18"></script>
-<script src="src/screen/body/figure.js?v=18"></script>
+<script src="src/screen/body/life-math.js?v=19"></script>
+<script src="src/screen/body/life.js?v=19"></script>
+<script src="src/screen/body/soft.js?v=19"></script>
+<script src="data/human-data.js?v=19"></script>
+<script src="src/screen/body/bones.js?v=19"></script>
+<script src="src/screen/body/rig.js?v=19"></script>
+<script src="src/screen/body/model.js?v=19"></script>
+<script src="src/screen/body/heads.js?v=19"></script>
+<script src="src/screen/body/figure.js?v=19"></script>
 
 <!-- コインと着せ替え -->
-<script src="src/shop/colors.js?v=18"></script>
-<script src="src/shop/uniforms.js?v=18"></script>
-<script src="src/shop/uniforms-team.js?v=18"></script>
-<script src="src/shop/trails.js?v=18"></script>
-<script src="src/shop/pictures.js?v=18"></script>
-<script src="src/shop/wardrobe.js?v=18"></script>
+<script src="src/shop/colors.js?v=19"></script>
+<script src="src/shop/uniforms.js?v=19"></script>
+<script src="src/shop/uniforms-team.js?v=19"></script>
+<script src="src/shop/trails.js?v=19"></script>
+<script src="src/shop/pictures.js?v=19"></script>
+<script src="src/shop/wardrobe.js?v=19"></script>
 
 <!-- 描く土台 -->
-<script src="src/screen/game/stage.js?v=18"></script>
+<script src="src/screen/game/stage.js?v=19"></script>
 
 <!-- 試合の流れとメニュー -->
-<script src="src/match/play.js?v=18"></script>
-<script src="src/screen/menu.js?v=18"></script>
-<script src="src/shop/shelf.js?v=18"></script>
-<script src="src/match/drills.js?v=18"></script>
-<script src="src/match/sets.js?v=18"></script>
+<script src="src/match/play.js?v=19"></script>
+<script src="src/screen/menu.js?v=19"></script>
+<script src="src/shop/shelf.js?v=19"></script>
+<script src="src/match/drills.js?v=19"></script>
+<script src="src/match/sets.js?v=19"></script>
 
 <!-- 試合の画面 -->
-<script src="src/screen/game/state.js?v=18"></script>
-<script src="src/screen/game/dressing.js?v=18"></script>
-<script src="src/screen/game/flow-link.js?v=18"></script>
-<script src="src/screen/game/sound-switch.js?v=18"></script>
-<script src="src/screen/game/input.js?v=18"></script>
-<script src="src/screen/game/buttons.js?v=18"></script>
-<script src="src/screen/game/replay-data.js?v=18"></script>
-<script src="src/screen/game/reel.js?v=18"></script>
-<script src="src/screen/game/measure.js?v=18"></script>
-<script src="src/screen/game/draw-parts.js?v=18"></script>
-<script src="src/screen/game/layout.js?v=18"></script>
-<script src="src/screen/game/camera.js?v=18"></script>
-<script src="src/screen/game/hud.js?v=18"></script>
-<script src="src/screen/game/quality.js?v=18"></script>
-<script src="src/screen/game/tension.js?v=18"></script>
-<script src="src/screen/game/coach.js?v=18"></script>
-<script src="src/screen/game/loop.js?v=18"></script>
-<script src="src/screen/game/draw.js?v=18"></script>
-<script src="src/screen/game/boot.js?v=18"></script>
+<script src="src/screen/game/state.js?v=19"></script>
+<script src="src/screen/game/dressing.js?v=19"></script>
+<script src="src/screen/game/flow-link.js?v=19"></script>
+<script src="src/screen/game/sound-switch.js?v=19"></script>
+<script src="src/screen/game/input.js?v=19"></script>
+<script src="src/screen/game/buttons.js?v=19"></script>
+<script src="src/screen/game/replay-data.js?v=19"></script>
+<script src="src/screen/game/reel.js?v=19"></script>
+<script src="src/screen/game/measure.js?v=19"></script>
+<script src="src/screen/game/draw-parts.js?v=19"></script>
+<script src="src/screen/game/layout.js?v=19"></script>
+<script src="src/screen/game/camera.js?v=19"></script>
+<script src="src/screen/game/hud.js?v=19"></script>
+<script src="src/screen/game/quality.js?v=19"></script>
+<script src="src/screen/game/tension.js?v=19"></script>
+<script src="src/screen/game/coach.js?v=19"></script>
+<script src="src/screen/game/loop.js?v=19"></script>
+<script src="src/screen/game/draw.js?v=19"></script>
+<script src="src/screen/game/boot.js?v=19"></script>
 </body>
 </html>

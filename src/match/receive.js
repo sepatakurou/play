@@ -3,6 +3,7 @@
   'use strict';
   const { addMethods, Match } = Takraw;
   const { HZ, DT } = Takraw; // core/constants.js
+  const { DIG } = Takraw; // match/settings.js
   const { V, add, sub, dot, hlen, flat, dirOf, rightOf, clamp } = Takraw; // core/math.js
 
   addMethods(
@@ -57,6 +58,21 @@
           t > w.hi ? Math.min(1, (t - w.hi) / 0.25) : t < w.lo ? -clamp((w.lo - t) / 0.05 + 0.15, 0, 1) : 0;
         this.rq = { res: N.u > 0 ? 'early' : t < 0.03 ? 'none' : t < w.lo ? 'late' : 'good', t };
         this.events.push({ t: 'timing', res: this.rq.res, recv: true });
+      }
+
+      // 足の甲ですくい上げられる選手か（レシーブのうまい選手だけ、1本目だけ）
+      toes(p) {
+        return this.touch.n === 0 && 5 + 5 * p.ab.rec > DIG.toe - 0.01;
+      }
+
+      // 特別なレシーブを使うなら、その時と所。i・t・h = 足の内側・太もも・頭で受けられる時と所
+      special(p, N, i, t, h) {
+        if (this.touch.n || (h && this.headFirst(p))) return null;
+        if (t && t.lap && t.slack > 0.05 && N.vary < DIG.lap[p.job]) return t;
+        // 走り出したあとは、その勢いのぶんを余裕に数えない（途中で受け方が変わらないように）
+        const on = N.c && N.c.type === 'instep' ? 0.12 : 0,
+          far = c => !c || c.slack - 0.175 * hlen(p.v) < DIG.tight + on;
+        return this.toes(p) && far(i) && far(t) && far(h) ? this.find(p, 'instep') : null;
       }
 
       // 押すのが遅すぎた：足は出るが、ボールには届かない

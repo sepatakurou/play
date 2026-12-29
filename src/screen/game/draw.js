@@ -186,10 +186,14 @@
     const spk = !!S.SPK[e.type],
       big = spk ? 3.5 : e.type === 'serve' ? 3.1 : 2.7,
       s = e.hit.z <= 0 ? 1 : -1,
-      wf = { serve: 0.75, inside: 0.8, thigh: 0.8, head: 0.6 }[e.type],
-      wo = { serve: 0.7, inside: 0.6, thigh: 0.6, head: 0.8 }[e.type];
+      wf = { serve: 0.75, inside: 0.8, instep: 0.8, thigh: 0.8, head: 0.6 }[e.type],
+      wo = { serve: 0.7, inside: 0.6, instep: 0.6, thigh: 0.6, head: 0.8 }[e.type];
     light(e.hit.x, e.hit.z, 2.6);
-    const cy = spk ? buf[1] * 0.85 + 0.3 : e.type === 'inside' || e.type === 'thigh' ? 0.9 : 1.12,
+    const cy = spk
+        ? buf[1] * 0.85 + 0.3
+        : e.type === 'inside' || e.type === 'instep' || e.type === 'thigh'
+          ? 0.9
+          : 1.12,
       hx = (e.hit.x + buf[0]) / 2,
       hz = spk ? e.hit.z : (e.hit.z + buf[2]) / 2;
     if (e.type === 'fall')
