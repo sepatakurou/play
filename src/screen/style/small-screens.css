@@ -19,6 +19,7 @@
   #menu #reel {
     left: 16px;
     right: auto;
+    top: 16px;
   }
   #wear[data-slot="man"] {
     grid-template-columns: none;

@@ -111,7 +111,7 @@
       calm = { err: 0.2, miss: 0, feint: 0, dodge: 0, quick: 0, dink: 0, block: 0 };
     p.ab = ab;
     m.lvl = side => ({ ...LEVELS[1], ...calm, ...(o.foes && (side ? { spike: 13.5 } : { block: 9 })) });
-    const S = { kind, m, p, o, k: 0, e: null };
+    const S = { kind, m, p, o, k: 0, e: null, f: 0 };
     for (const q of m.all) if (q.goal) place(q, q.goal.x, q.goal.z);
     m.t = 0.7;
     if (o.ball) {
@@ -146,7 +146,7 @@
     return S;
   }
 
-  // 1歩（1/240秒）進める。見せ場が来たら、S.k にその時刻、S.e に球の場所を入れる
+  // 1歩（1/240秒）進める。見せ場が来たら、S.k にその時刻、S.e に球の場所を入れる。S.f は、そのあと球が床に落ちた時刻
   function stepScene(S) {
     const { m, o, p } = S;
     if (o.drill === 'serve' && m.phase === 'hold' && m.t > 0.45) m.startServe(...o.aim, !!o.feint);
@@ -155,7 +155,7 @@
       if (!S.k && o.key(e, p)) {
         S.k = m.k;
         S.e = { hx: m.ball.p.x, hz: m.ball.p.z };
-      }
+      } else if (S.k && !S.f && e.t === 'floor') S.f = m.k;
   }
 
   Object.assign(Takraw, { SCENES, makeScene, stepScene });

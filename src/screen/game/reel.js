@@ -17,7 +17,7 @@
   Game.reel = null;
   const BASIC = { S: 'serve', T: 'toss', A: 'scis' };
 
-  // 映し方。live = ふつうの速さ、slow = ゆっくり。after = 当たってから何秒映すか、cut = ゆっくり見せる範囲（当たる何秒前から、何秒後まで）
+  // 映し方。live = ふつうの速さ、slow = ゆっくり。after = 当たってから何秒映すか、cut = ゆっくり見せる範囲（当たる何秒前から、何秒後まで。drop なら、床に落ちる時を中心に）
   // at = 見る所からカメラまで [ネットの向こうへ, 上へ, 右へ]、up = 見る高さ、w・h = 画面に入れる広さ（m）、lead = 見る所を選手からネットの向こうへずらす長さ
   // rate = ゆっくりの速さ、run = ゆっくり回りこむ角度、fix = 選手を追わずに、ここを見る [x, z]
   const SHOT = {
@@ -30,9 +30,10 @@
     // フェイントサーブは、ネットのすぐ向こうへ落ちる所をゆっくり見せる
     dink: {
       after: 1.35,
-      cut: [-0.4, 1.35],
+      cut: [0.45, 0.22],
+      drop: true,
       live: { at: [-4.6, 0.5, -2.9], up: 1.45, w: 3.9, h: 3.1, lead: 0.9 },
-      slow: { at: [1.5, 0.35, -3.9], up: 1.15, w: 3, h: 2.7, rate: 0.4, run: 0.12, fix: [0.45, 0.4] },
+      slow: { at: [1.5, 0.35, -3.9], up: 1.15, w: 3, h: 2.7, rate: 0.4, run: 0.12, fix: [0.7, 0.4] },
     },
     spike: {
       after: 0.95,
@@ -107,8 +108,8 @@
   }
 
   // ゆっくり見せるぶんの動きを写しておく
-  function keep(R) {
-    const { m, k } = R.S,
+  function keep(R, k) {
+    const { m } = R.S,
       [a, b] = R.shot.cut,
       k0 = k - Math.round(a * HZ),
       N = Math.round((a + b) * HZ) + 1;
@@ -141,8 +142,10 @@
       }
       if (snd.on) snd.watch(X.m, S.IDX);
       if (!X.k) continue;
-      if (X.m.k === X.k + Math.round(R.shot.cut[1] * HZ)) keep(R);
-      if (X.m.k >= X.k + R.shot.after * HZ) {
+      const k = R.shot.drop ? X.f : X.k;
+      if (k && X.m.k === k + Math.round(R.shot.cut[1] * HZ)) keep(R, k);
+      if (X.m.k >= X.k + R.shot.after * HZ && (R.clip || !k)) {
+        if (!R.clip) return next();
         Object.assign(R, { slow: true, rate: R.shot.slow.rate, q: 0 });
         X.m.bring.set(R.clip.ball);
         X.m.phase = 'rally';
