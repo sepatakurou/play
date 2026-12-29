@@ -148,7 +148,7 @@
           this.ball.w = add(
             mul(cross(A.spec.n, norm(dv)), 8),
             rightOf(norm(flat(A.vout))),
-            A.vout.dip ? -24 : A.feint ? -5 : A.K ? -30 : A.type === 'serve' ? -14 : 9
+            A.feint ? -5 - 15 * this.ball.dip : A.K ? -30 : A.type === 'serve' ? -14 : 9
           );
           this.path = null;
           this.offBlk = false;
