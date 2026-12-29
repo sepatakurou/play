@@ -141,6 +141,8 @@
           }
           if (!N.auto && this.k === A.kc && !A.done && !A.feint && A.meta.kind === 'attack')
             this.strike(p, A);
+          // まだはじいていないあいだは、足が球の手前を通る（はじいた瞬間に届く）
+          if (!N.auto && A.K && !A.done) A.short = !!A.whiff || this.waiting(A);
           if ((!N.auto || A.feint) && !A.done && A.launch && this.k < A.kb - 2 && this.k % 6 === 0) {
             A.vout = A.launch(A.B);
             A.spec = p.spec(A.type, A, A.B, A.vout);
@@ -345,7 +347,8 @@
         let go = !hum || !!this.arm;
         if (hum && !go) {
           if (K) return;
-          go = this.assist && (!N.man || N.cov);
+          // ブロックに跳んだすぐあとは味方が拾い、アタックの練習では味方がトスを上げる
+          go = N.man ? N.cov : this.assist || (T.n === 1 && this.drill === 'spike');
         }
         if (
           go &&

@@ -116,9 +116,9 @@
           if (!A || A.done || this.k !== A.kc) continue;
           A.done = true;
           const g = p.gap(A);
-          if (g > MAX_GAP || this.ball.floor) {
+          if (g > MAX_GAP || this.ball.floor || A.whiff) {
             this.stats.miss++;
-            this.events.push({ t: 'miss', gap: g, type: A.type, side: p.side });
+            this.events.push({ t: 'miss', gap: g, type: A.type, side: p.side, air: !!A.whiff });
             if (this.next?.p === p) this.next = null;
             continue;
           }

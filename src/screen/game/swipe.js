@@ -12,8 +12,8 @@
   const { scene, LITE } = Game; // screen/game/stage.js
   const { touch } = Game; // screen/game/input.js
 
-  // win = はじいたかどうかを見る時間（ミリ秒）、go = そのあいだに動いた長さ（画面の点）、fast = 速さ（点/ミリ秒）の [おそい, 速い]、rest = 指が止まったとみなす速さ、r = スティックの半径
-  const READ = { win: 80, go: 24, fast: [0.45, 2.3], rest: 0.12, r: 50 };
+  // win = はじいたかどうかを見る時間（ミリ秒）、go = そのあいだに動いた長さ（画面の点）、near = はじき始めたとみなす長さ、fast = 速さ（点/ミリ秒）の [おそい, 速い]、rest = 指が止まったとみなす速さ、r = スティックの半径
+  const READ = { win: 80, go: 24, near: 7, fast: [0.45, 2.3], rest: 0.12, r: 50 };
 
   const box = $('#touch');
   const base = $('#fstick'),
@@ -100,13 +100,16 @@
       if (n === 1 && Math.hypot(f.x - f.x0, f.y - f.y0) > 14) Game.used('toss');
       return m.fingerMove(pull(f));
     }
-    if (d < READ.go) return;
+    if (d < READ.near) return;
     const up = dy <= 0.35 * Math.abs(dx) ? 1 : -1,
-      k = m.flick({
+      o = {
         x: clamp(Math.atan2(dx, Math.abs(dy)) / 0.785, -1.35, 1.35),
         up,
         deep: clamp((v - READ.fast[0]) / (READ.fast[1] - READ.fast[0]), 0, 1),
-      });
+      };
+    if (n === 2 && up > 0) m.rising(o);
+    if (d < READ.go) return;
+    const k = m.flick(o);
     if (!k) return;
     f.fired = true;
     f.show = { t: 0.28, up };

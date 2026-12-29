@@ -609,6 +609,11 @@ body.menu #bar {
 #menu #reel.on::before {
   display: none;
 }
+#menu #reel.on::after {
+  content: "×";
+  margin-left: 9px;
+  font: 800 19px/1 Kanit, sans-serif;
+}
 
 /* ---- 操作方法 ---- */
 #menu:is([data-mode="set"], [data-mode="pause"]) .act {
@@ -730,8 +735,76 @@ body:not(.slide) #help .kb {
     right: auto;
     top: 12px;
   }
-  #menu[data-mode="shop"] header {
-    padding-top: 2px;
+  /* 選手と着せ替え：板を低くして、選手の全身が見える所を広くとる */
+  #menu[data-mode="shop"] header,
+  #menu[data-mode="shop"]:has(#card:not([hidden])) #note {
+    display: none;
+  }
+  #menu[data-mode="shop"] .in {
+    gap: 8px;
+    padding-top: 24px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  #menu[data-mode="shop"] .act {
+    grid-template-columns: 1.7fr 1fr;
+    gap: 8px;
+  }
+  #menu[data-mode="shop"] .act > button {
+    grid-column: auto !important;
+    min-height: 48px;
+    font-size: 16px;
+    padding: 4px 6px;
+  }
+  #menu[data-mode="shop"] #slot button {
+    min-height: 36px;
+  }
+  #menu #spot button {
+    min-height: 34px;
+  }
+  #slot,
+  #spot {
+    max-height: 60px;
+    flex: none;
+    transition:
+      max-height 0.25s,
+      margin 0.25s,
+      opacity 0.2s,
+      visibility 0.25s;
+  }
+  /* 技の映像が流れているあいだは、板をさらに低くする。選手のならびと下のボタンは動かさない */
+  body.reel :is(#menu #slot, #menu #spot) {
+    max-height: 0;
+    min-height: 0;
+    margin-bottom: -8px;
+    padding-block: 0;
+    opacity: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  #card {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 14px;
+    font-size: 12px;
+  }
+  #card div {
+    grid-template-columns: 4.6em 1fr 1.1em;
+    gap: 4px;
+  }
+  #card p b {
+    font-size: 19px;
+  }
+  #card i {
+    height: 7px;
+    border-radius: 4px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  #wear button {
+    min-height: 80px;
+    padding-top: 4px;
+  }
+  #wear[data-slot="man"] :is(canvas, img) {
+    width: 54px;
   }
   #wear[data-slot="man"],
   #wear[data-slot="uni"] {
@@ -779,12 +852,6 @@ body:not(.slide) #help .kb {
   }
   #menu[data-mode="title"] .act {
     row-gap: 14px;
-  }
-  #menu[data-mode="shop"]:has(#card:not([hidden])) #note {
-    display: none;
-  }
-  #menu[data-mode="shop"] h2 {
-    font-size: 22px;
   }
   #drills {
     gap: 9px 8px;

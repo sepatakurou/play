@@ -46,7 +46,7 @@
       tip: [
         'トスが上がったら、赤いボタンを押したままにします。足が球に当たる直前に離すと、いちばん強く打てます。当たるまで押しているとアウト',
         'トスが上がったら、K を押したままにします。足が球に当たる直前に離すと、いちばん強く打てます。当たるまで押しているとアウト',
-        'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいとアウト',
+        'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいと空振り',
       ],
     },
     quick: {
@@ -211,6 +211,7 @@
           ((Play.hook.ctl() ? CAUSE2 : CAUSE)[e.cause] ||
             { net: 'ネットにかかった', out: 'アウト', under: 'ネットの下を通過' }[e.why])) ||
         '';
+    if (o && o.air) return [false, '空振り！当たる瞬間に上へはじこう'];
     if (k === 'serve') return won ? [true, '入った！'] : [false, bad || '入らなかった'];
     if (k === 'dink')
       return !won
@@ -282,6 +283,7 @@
         quick: e.quick,
         h: e.h,
       };
+    if (e.t === 'miss' && e.air) Play.D.own = { air: true };
     if (e.t === 'block' && e.side < 0 && Play.D.k === 'block' && m.phase === 'rally') {
       m.finish(true, 'block');
       return '';

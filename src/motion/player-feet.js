@@ -8,6 +8,9 @@
   const { ROLLR } = Takraw; // motion/form-roll.js
   const { BLATE } = Takraw; // match/settings.js
 
+  // 空振り：当たる何歩前から足が球の手前へずれ始めるか、どれだけ手前を通るか（m）
+  const MISS = { n: 14, by: 0.2 };
+
   addMethods(
     Player,
     class {
@@ -187,6 +190,14 @@
             }
           }
         } // 振り抜き：膝を伸ばしたまま腰を中心に振る
+        if (hitter && (A.short || A.sh > 0)) {
+          // 球に合わせられなかった蹴り：当たる直前から、足が球の手前を通る
+          const go = A.short && k <= A.kc,
+            left = go ? MISS.n : k <= A.kc ? A.kc - k : 2 * MISS.n;
+          A.sh = go ? smooth((k - A.kc + MISS.n) / MISS.n) : Math.max(0, (A.sh || 0) * (1 - 1 / (left + 1)));
+          const h = add(V(this.p.x, this.pelY, this.p.z), this.fr.r, F.sg * HIPW);
+          pos = add(pos, norm(sub(h, pos)), MISS.by * A.sh);
+        }
         const l = tgt ? smooth((k - (A.kl - 34)) / 34) : 0;
         if (l > 0) pos = mix(pos, add(tgt, UP, ANK), l);
         pos.y = Math.max(ANK, pos.y);

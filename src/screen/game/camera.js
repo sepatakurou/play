@@ -34,6 +34,15 @@
       : Game.m.all.find(p => p.side === (Game.m.won ? 1 : -1) && p.act) || Game.m.all[Game.m.won ? 4 : 1];
   };
 
+  // 選手と着せ替えの画面で、板にかくれていない所（板は、横長の画面では左、縦長の画面では下にある）
+  const sheet = $('#menu .in');
+  const room = () => {
+    const r = sheet.getBoundingClientRect();
+    return r.right < Game.W * 0.85
+      ? { x: r.right, y: 0, w: Game.W - r.right, h: Game.H }
+      : { x: 0, y: 0, w: Game.W, h: Math.max(120, r.top + 8) };
+  };
+
   function camera(dt) {
     const b = Game.m.ball.p,
       r = LITE ? Game.pr : panel.getBoundingClientRect(),
@@ -90,8 +99,8 @@
       B.set(-5, wd ? 1.07 : 0.95, 0);
       cam.fov = (Math.atan(h / 10.6) * 360) / Math.PI;
     }
-    // 着せ替え：正面と背中を、順番にゆっくり見せる
-    const edge = Z && wd ? $('#slot').getBoundingClientRect().right : 0;
+    // 着せ替え：正面と背中を、順番にゆっくり見せる。板にかくれていない所のまん中に、全身が入るように写す
+    const F = Z ? room() : null;
     if (Z) {
       const s = Game.shopT / 7,
         e = Math.max(0, Math.min(1, ((s % 1) - 0.64) / 0.36)),
@@ -99,18 +108,20 @@
       Game.shopA += (Math.PI * turn - Game.shopA) * (1 - Math.exp(-dt * 5));
       const a = still.matches ? 0.2 : Game.shopA + 0.24 * Math.sin(Game.shopT * 0.8),
         one = Z === 'man' /* 選手をえらぶときは、その1人に寄る */,
-        h = one
-          ? Math.max(2.1, ((wd ? 1.7 : 1.25) * Game.H) / (Game.W - edge))
-          : Math.max(2.5, (2.8 * Game.H) / (Game.W - edge));
+        px = Math.min(F.w / (one ? 1.3 : 2.75), F.h / 2.15);
       shopC.lerp(
-        D.set(one && Wear.pos ? -5.25 : one ? -4.75 : -5.2, one ? 1.02 : 0.98, one ? SPOTZ[Wear.pos] : 0),
+        D.set(one && Wear.pos ? -5.25 : one ? -4.75 : -5.2, 0.9, one ? SPOTZ[Wear.pos] : 0),
         Game.camInit ? 1 - Math.exp(-dt * 5) : 1
       );
       A.set(shopC.x + Math.cos(a) * 4.5, 1.35, shopC.z + Math.sin(a) * 4.5);
       B.copy(shopC);
-      cam.fov = (Math.atan(h / 9) * 360) / Math.PI;
-      // 特徴の映像。縦長の画面では、上の4割だけが見えている
-      if (Game.reel) cam.fov = Game.frame(Game.reel, A, B, Game.W - edge, wd ? Game.H : Game.H * 0.42);
+      cam.fov = (Math.atan(Game.H / px / 2 / A.distanceTo(B)) * 360) / Math.PI;
+      if (Game.reel) {
+        const q = (Game.reel.view = Game.frame(Game.reel, A, B, F.w, F.h));
+        cam.fov = q.fov;
+        F.x += q.x;
+        F.y += q.y;
+      }
     }
     // 得点のあとは、決めた選手へ少し寄る
     const g = !still.matches && !M && !R && !U && !Z && Game.m.phase === 'dead' && scorer();
@@ -169,7 +180,7 @@
       Game.W,
       Game.H,
       Z
-        ? -edge / 2
+        ? Game.W / 2 - F.x - F.w / 2
         : R
           ? wd
             ? -Game.W * 0.175
@@ -182,9 +193,7 @@
               ? (Game.W - r.left) / 2
               : 0,
       Z
-        ? wd
-          ? 0
-          : Game.H * (Game.reel ? 0.29 : 0.25)
+        ? Game.H / 2 - F.y - F.h / 2
         : R || U
           ? wd
             ? 0

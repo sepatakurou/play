@@ -138,9 +138,14 @@
   const reel = () => {
     if (Play.slot === 'man') Play.hook.reel(W.now('man'), W.pos);
   };
+  // 流れているあいだは、ボタンか映像をさわると終わる
+  const playing = () => $('#reel').classList.contains('on');
   $('#reel').addEventListener('click', e => {
     e.currentTarget.blur();
-    reel();
+    playing() ? Play.hook.reel() : reel();
+  });
+  box.addEventListener('click', e => {
+    if (e.target === box && playing()) Play.hook.reel();
   });
 
   Object.assign(Play, { coin, shelf });

@@ -321,6 +321,7 @@ self.TakrawText.en = {
   '赤いボタンで打とう': 'Hit it with the red button',
   'K で打とう': 'Hit it with K',
   'もう1本': 'One more',
+  '空振り！当たる瞬間に上へはじこう': 'Missed! Flick up at contact',
   'フェイント成功！': 'Nice feint!',
   '3本目は右のボタン': 'Third touch: right button',
   '3本目は L': 'Third touch: L',
@@ -432,8 +433,8 @@ self.TakrawText.en = {
     'Tap when the ring turns green. Too early drifts forward, too late stays low. Perfect timing flashes gold',
   '投げられた球を、上へスライドして味方へトス。長くスライドするほど高く上がります':
     'Swipe up to set the thrown ball to a teammate. The longer the swipe, the higher the set',
-  'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいとアウト':
-    'After the set, flick up toward your target the moment the foot meets the ball. Too early hits the net, too late goes out',
+  'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいと空振り':
+    'After the set, flick up toward your target the moment the foot meets the ball. Too early hits the net, too late misses',
   'トスのときに、上へ短くはじきます。アタッカーが低いトスへ跳ぶので、当たる瞬間に上へはじきます':
     'Use a short flick up to set. The attacker jumps for the low ball, so flick up again at contact',
   '3本目は下へはじきます。ネットの向こうへ、ふんわり落とします':

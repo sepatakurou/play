@@ -61,14 +61,22 @@
       // 足が当たる瞬間で締め切る。離していれば本当の力で打ち、まだ押していたら、鋭いまま奥のラインを越える
       strike(p, A) {
         const a = this.arm;
-        if (!a || a.q || a.key !== 'K') return;
-        if (a.held && a.auto) {
-          // スライド操作で、はじかなかった：ただ当てただけの、ゆるい球になる
+        if (!a || a.key !== 'K') return;
+        if (a.q) {
+          A.whiff = this.flicks && a.held && !this.lastFlick();
+          return;
+        }
+        // スライド操作：はじいている途中なら、ここではじいたことにする。はじかなければ、足が球に届かない（空振り）
+        if (a.held && a.auto && !this.lastFlick()) {
           a.held = false;
-          a.soft = true;
+          if (A.K) A.whiff = true;
+          else a.soft = true;
+        }
+        if (a.soft) {
           a.pow = 0.5;
           A.vout = A.launch(A.B);
-        } else if (a.held) {
+        } else if (A.whiff) return;
+        else if (a.held) {
           a.held = false;
           a.pow = 1;
           A.vout = this.longShot(p, A);

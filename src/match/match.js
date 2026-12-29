@@ -19,7 +19,8 @@
       this.seed = o.seed || 11;
       this.level = o.level ?? 0;
       this.human = !!o.human;
-      this.assist = o.assist !== false;
+      // 押さなくても、味方がトスや返球をするか（測る道具だけが使う。遊ぶときは、自分で押したときだけ動く）
+      this.assist = !!o.assist;
       // レシーブは自分で押す（位置には自動で入る）
       this.manual = this.human && o.manual !== false;
       this.drill = o.drill || null;

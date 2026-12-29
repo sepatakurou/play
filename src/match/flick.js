@@ -11,7 +11,8 @@
 
   // side = はじいた角度がこれより小さければ、まっすぐとみなす（そのときはスティックのねらいを使う）
   // quick = トスのスライドがこれより短ければ速攻（画面の長さで 0〜1）、high = トスの高さ（0〜1）の [短い, 長い]
-  const FLICK = { side: 0.22, quick: 0.2, high: [0.12, 1] };
+  // toss = これだけすべらせたら、トスを上げる。late = 足が当たる時に、まだ指がはじいている途中なら、何秒前からの動きまで認めるか
+  const FLICK = { side: 0.22, quick: 0.2, high: [0.12, 1], toss: 0.05, late: 0.06 };
 
   addMethods(
     Match,
@@ -38,22 +39,43 @@
           if (this.arm) this.arm.held = false;
           return n === 0 ? 'recv' : 'ready';
         }
-        if (n === 1) {
-          this.tossBy(null);
-          return 'toss';
-        }
-        if (n === 2) return 'hit';
-        return '';
+        return n === 2 ? 'hit' : '';
       }
 
-      // 指が動いているあいだ。o = { x: 左右 -1〜1, up: 上が＋の長さ -1〜1 }
+      // 指が動いているあいだ。o = { x: 左右 -1〜1, up: 上が＋の長さ -1〜1 }。トスは、指をすべらせたときだけ上がる
       fingerMove(o) {
         const n = this.myTouch();
-        if (n === 1) this.tossBy(o);
+        if (n === 1 && (this.arm || Math.abs(o.up) > FLICK.toss)) this.tossBy(o);
         if (n === 0 && o.up < -0.12 && this.arm && this.arm.key === 'J') this.arm.key = 'L';
       }
 
-      // 3本目は、何もしなくてもアタックに跳ぶ。はじいた瞬間が、打つタイミングになる（this.flicks = スライド操作で遊んでいる）
+      // 指がはじき始めている（まだ短くて、はじいたとは決まっていない）。o は flick と同じ
+      rising(o) {
+        this.rise = { k: this.k, o };
+      }
+
+      // アタックに跳んだのに、まだはじいていないか
+      waiting(A) {
+        const a = this.arm,
+          r = this.rise;
+        return (
+          !!this.flicks &&
+          !A.feint &&
+          !!a &&
+          a.key === 'K' &&
+          a.held &&
+          !(r && this.k - r.k < FLICK.late * HZ)
+        );
+      }
+
+      // 足が当たる瞬間に、はじいている途中だったら、はじいたことにする
+      lastFlick() {
+        const r = this.rise;
+        this.rise = null;
+        return !!r && this.k - r.k < FLICK.late * HZ && this.flick(r.o) === 'spike';
+      }
+
+      // 3本目は、助走して跳ぶところまで自動。はじいた瞬間が打つタイミングで、はじかなければ球に当たらない（this.flicks = スライド操作で遊んでいる）
       readyToHit() {
         if (this.arm || this.myTouch() !== 2 || this.lob === 'low' || this.next.auto) return;
         const h = this.tried;
@@ -64,12 +86,9 @@
 
       // トス：上へ長いほど高い。短ければ速攻、下なら自分へ
       tossBy(o) {
-        if (!this.arm) {
-          this.press('J');
-          if (!this.arm) return;
-        }
+        if (!this.arm) this.press('J');
         const a = this.arm;
-        if (a.key === 'K') return;
+        if (!a || a.key === 'K') return;
         a.sw = true;
         a.held = !!a.q;
         const on = o && Math.abs(o.up) > 0.05,
