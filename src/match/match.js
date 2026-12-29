@@ -115,8 +115,9 @@
         const T = (this.srv = this.man(s, 'T')),
           A = this.man(s, 'A');
         this.go(this.feeder, V(sd * 4.3, 0, 0), 3.2);
-        this.go(T, V(sd * 1.95, 0, Math.sign(T.role === 1 ? -1 : 1) * 1.0), 3.2);
-        this.go(A, V(sd * 2.1, 0, Math.sign(A.role === 1 ? -1 : 1) * 1.2), 3.2);
+        const w = this.stance(A) || -sd;
+        this.go(T, V(sd * 1.95, 0, -w), 3.2);
+        this.go(A, V(sd * 2.1, 0, w * 1.2), 3.2);
         if (s === 0) this.user = A;
       }
       this.feeder.tz = { w: 0, c: 0, s: 0, r: null };
@@ -178,11 +179,14 @@
             [2.7, -1.75],
             [2.7, 1.75],
           ];
+      // ラリー中は、アタッカーとトサーがいまの左右のまま守りに戻る（すれちがわせない）
+      const A = this.man(s, 'A'),
+        turn = def && this.stance(A) && (A.p.z - this.man(s, 'T').p.z) * sd > 0 ? -1 : 1;
       this.team[s].forEach((p, i) => {
         if (p !== this.next?.p)
           this.go(
             p,
-            V(sd * (!def && p.job === 'A' ? (this.plainRun ? 2.25 : APR.x0) : P[i][0]), 0, P[i][1]),
+            V(sd * (!def && p.job === 'A' ? APR.x0 : P[i][0]), 0, turn * P[i][1]),
             p === this.srv && this.k - this.kServe < 2.4 * HZ ? 3.2 : 4.4
           );
       });
@@ -478,6 +482,14 @@
           this.k - (this.hitK || 0) < 0.12 * HZ
         )
           continue;
+        // wary = 横切る人は、近づきすぎた味方からもよける
+        if (p.goal && p.goal.wary)
+          for (const q of this.all) {
+            const d = flat(sub(p.p, q.p)),
+              l = hlen(d);
+            if (q !== p && q.side === p.side && l > 0.01 && l < 0.85)
+              p.av = add(p.av || V(), d, (3 * (0.85 - l)) / 0.4 / l);
+          }
         for (let n = 0; n < 0.75 * HZ; n += 6) {
           const b = this.predict(n);
           if (b.floor) break;

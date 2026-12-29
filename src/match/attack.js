@@ -60,12 +60,18 @@
             to: V(
               sd * clamp(Math.abs(p.p.x) - 0.7, 1.7, 4.2),
               0.88,
-              clamp(p.p.z * 0.85 + st.z * 0.9 + g2 * 0.7, -2.4, 2.4)
+              clamp(
+                (N.self ? p.p.z * 0.85 : this.aside(s > 0 ? 1 : 0, p.p.z * 0.85, 1.2)) +
+                  st.z * 0.9 +
+                  g2 * 0.7,
+                -2.4,
+                2.4
+              )
             ),
             apex: 3.2 + g3 * 0.4,
           };
         if (kind === 'pass') {
-          const q = this.setter ? clamp(this.setter.p.z * 0.6, -1.2, 1.2) : 0,
+          const q = this.setter ? this.aside(s > 0 ? 1 : 0, clamp(this.setter.p.z * 0.6, -1.2, 1.2)) : 0,
             hard = Math.min(1, len(this.ball.v) / 18) + (N.slop ? 0.55 : 0);
           return {
             to: V(

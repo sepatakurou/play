@@ -11,6 +11,7 @@
     price: 1000,
     ab: [6, 5, 4, 4, 9],
     job: 'A',
+    like: 'roll',
     show: ['block'],
     look: {
       mix: [0.2, 1.5, -0.4, 0, -0.3, 0],
