@@ -135,7 +135,8 @@
             )
               this.toFeint(p, N);
           }
-          if (!N.auto && this.k === A.kc && !A.done && !A.feint && A.meta.kind === 'attack') this.strike(A);
+          if (!N.auto && this.k === A.kc && !A.done && !A.feint && A.meta.kind === 'attack')
+            this.strike(p, A);
           if ((!N.auto || A.feint) && !A.done && A.launch && this.k < A.kb - 2 && this.k % 6 === 0) {
             A.vout = A.launch(A.B);
             A.spec = p.spec(A.type, A, A.B, A.vout);

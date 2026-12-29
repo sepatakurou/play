@@ -2,16 +2,16 @@
 (() => {
   'use strict';
   const { addMethods, Match } = Takraw;
-  const { HZ, DT, CW, R } = Takraw; // core/constants.js
+  const { HZ, DT, G, R } = Takraw; // core/constants.js
   const { V, lerp, clamp } = Takraw; // core/math.js
-  const { arcTime, solveTo } = Takraw; // core/ball.js
+  const { solveOver } = Takraw; // core/ball.js
   const { SPK } = Takraw; // motion/form-attack.js
   const { FILL, AZONE } = Takraw; // match/settings.js
 
   // bar = ゲージの端から端まで（秒）、room = 緑のあとに、少なくとも残すゲージの長さ（秒）
   // best = 当たる何秒前から、いちばん強いか（ゲージの白い帯）、form = 押しているあいだ、蹴りの形を作る力
-  // far = 離すのが間に合わなかった球が落ちる所（ネットから m。コートの奥のラインは 6.7）
-  const HIT = { bar: 1.4, room: 0.07, best: 0.07, form: 0.66, far: 9.5 };
+  // long = 離すのが間に合わなかった球が落ちる所（ネットから m。コートの奥のラインは 6.7）、wide = その横の範囲
+  const HIT = { bar: 1.4, room: 0.07, best: 0.07, form: 0.66, long: 7.6, wide: 2.8 };
 
   addMethods(
     Match,
@@ -58,27 +58,48 @@
         return lerp(AZONE.lo, AZONE.hi, Math.min(1, (g.at - g.lo) / (top - g.lo)));
       }
 
-      // 足が当たる瞬間で締め切る。離していれば本当の力で打ち、まだ押していたら、球をふかしてアウト
-      strike(A) {
+      // 足が当たる瞬間で締め切る。離していれば本当の力で打ち、まだ押していたら、鋭いまま奥のラインを越える
+      strike(p, A) {
         const a = this.arm;
         if (!a || a.q || a.key !== 'K') return;
         if (a.held) {
           a.held = false;
           a.pow = 1;
-          A.vout = this.sky(A);
+          A.vout = this.longShot(p, A);
         } else A.vout = A.launch(A.B);
       }
 
-      // ふかした球：ブロックと相手の頭の上を越えて、奥のラインの外へ落ちる
-      sky(A) {
-        const s = Math.sign(A.B.x),
-          to = V(-s * HIT.far, R, clamp(this.arm.az * 2.5, -CW, CW)),
-          q = this.wall(s);
-        let T = arcTime(A.B.y, R, A.B.y + 0.25),
-          v = solveTo(A.B, to, T);
-        for (let i = 0; i < 16 && q && this.overWall(A.B, v, q, A.kc) < 0.12; i++)
-          v = solveTo(A.B, to, (T += 0.025));
-        return v;
+      // 少しだけ長いアタック：ブロックや相手の体に当たって得点にならないよう、すき間か頭の上を通す。できるだけ速く、ねらいの近くへ
+      longShot(p, A) {
+        const s = p.side,
+          a = this.arm,
+          B = A.B,
+          { speed } = this.target(p, this.touch, this.next),
+          w = this.wall(s),
+          x = HIT.long + 0.3 * a.ax,
+          z0 = clamp(a.az * 2.5, -HIT.wide, HIT.wide);
+        let best = null;
+        for (const k of [1, 0.9, 0.8, 0.7, 0.6, 0.5])
+          for (let i = 0; i <= 36; i++) {
+            const z = z0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.15;
+            if (Math.abs(z) > HIT.wide) continue;
+            const T = Math.hypot(x + Math.abs(B.x), z - B.z) / (k * speed),
+              vy = (R - B.y + (G * T * T) / 2) / T;
+            let cost = 0.35 * Math.abs(z - z0) + 2.5 * (1 - k);
+            for (const q of this.team[s > 0 ? 0 : 1]) {
+              const u = (q.p.x - B.x) / (-s * x - B.x),
+                t = u * T,
+                K = q.act;
+              if (u <= 0 || u >= 1) continue;
+              const y = B.y + vy * t - (G * t * t) / 2 - R,
+                tk = w === q ? t + (A.kc - K.kj) * DT : 0,
+                top = w === q ? Math.max(0.92, K.y0 + K.vy * tk - (G * tk * tk) / 2) + 0.85 : 1.85,
+                near = 1 - Math.abs(lerp(B.z, z, u) - q.p.z) / (w === q ? 0.9 : 0.6);
+              if (near > 0 && y < top) cost += 4 * near + 1;
+            }
+            if (!best || cost < best.cost) best = { cost, z, v: k * speed };
+          }
+        return solveOver(B, V(-s * x, R, best.z), best.v, 0.045);
       }
     }
   );
