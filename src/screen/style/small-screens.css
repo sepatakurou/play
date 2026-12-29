@@ -89,14 +89,18 @@
   }
   #drills {
     gap: 6px;
+    grid-template-columns: repeat(3, 1fr);
   }
   #drills button {
     min-height: 46px;
-    padding: 4px 12px;
+    padding: 4px 6px 4px 10px;
     gap: 0;
   }
   #drills b {
-    font-size: 15px;
+    font-size: 13.5px;
+  }
+  #drills span {
+    font-size: 11px;
   }
   #menu[data-mode="drill"] .in {
     gap: 7px;

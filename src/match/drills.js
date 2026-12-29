@@ -55,7 +55,8 @@
       ],
     },
     feint: {
-      name: 'フェイント',
+      name: 'フェイントアタック',
+      note: '強打と見せて、手前へ',
       sim: 'spike',
       tip: [
         '3本目は右のボタン。ネットの向こうへ、ふんわり落とします',
@@ -89,10 +90,10 @@
     },
   };
   const nm = k => T(DR[k].name);
-  const TUT = ['serve', 'dig', 'toss', 'spike', 'feint', 'block', 'dink', 'recv'];
+  const TUT = ['serve', 'dig', 'toss', 'spike', 'feint', 'block', 'recv'];
   const MENU = [
-    ['tut', 'チュートリアル', '8つの操作を順番に'],
-    ...['dig', 'spike', 'quick', 'serve', 'dink', 'recv', 'block'].map(k => [
+    ['tut', 'チュートリアル', '7つの操作を順番に'],
+    ...['dig', 'spike', 'quick', 'feint', 'serve', 'dink', 'recv', 'block'].map(k => [
       k,
       DR[k].name,
       DR[k].note || '緑の範囲で離す',

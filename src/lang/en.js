@@ -262,7 +262,7 @@ self.TakrawText.en = {
   '3本連続で成功。{0}本目で達成しました': 'Three in a row, on try {0}',
   '最初から3本連続で成功しました': 'Three in a row on your first tries',
   'チュートリアル': 'Tutorial',
-  '8つの操作を順番に': '8 moves, step by step',
+  '7つの操作を順番に': '7 moves, step by step',
   'チュートリアル {0} / {1}': 'Tutorial {0} / {1}',
   '3本連続で達成': 'Make 3 in a row',
   'アタック': 'Attack',
@@ -348,6 +348,8 @@ self.TakrawText.en = {
   '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。K は、ゲージが緑のときに離す':
     'Quick attack. The spiker waits at the net and hits a low set right away. Release K when the gauge is green.',
   'あなたの番': 'Your turn',
+  'フェイントアタック': 'Drop attack',
+  '強打と見せて、手前へ': 'Fake the smash, drop it short',
   'お手本': 'Watch first',
   '押したまま': 'Hold',
   '赤へすべらせる': 'Slide to red',
