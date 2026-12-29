@@ -36,6 +36,7 @@
   const RING = 480;
   const KIND = {
     inside: 'インサイド',
+    instep: 'インステップ',
     thigh: 'もも',
     head: 'ヘディング',
     serve: 'サーブ',
@@ -47,6 +48,7 @@
   };
   const LOCK = {
     inside: 0.44,
+    instep: 0.42,
     thigh: 0.42,
     head: 0.42,
     serve: 1.12,

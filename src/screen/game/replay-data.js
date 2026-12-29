@@ -23,7 +23,18 @@
           (e.type === 'fall' ? 0.95 : e.type === 'slide' ? 0.5 : e.type === 'roll' ? 0.62 : 0.36) * HZ
         )
       : Math.round((e.type === 'serve' ? 0.75 : 0.3) * HZ);
-  const RANK = { roll: 3, slide: 3, scis: 3, fall: 3, block: 2, serve: 2, head: 1, inside: 1, thigh: 1 };
+  const RANK = {
+    roll: 3,
+    slide: 3,
+    scis: 3,
+    fall: 3,
+    block: 2,
+    serve: 2,
+    head: 1,
+    inside: 1,
+    instep: 1,
+    thigh: 1,
+  };
 
   function capture(ev) {
     const pre = preOf(ev),

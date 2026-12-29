@@ -226,7 +226,7 @@
             i1 = this.find(p, 'thigh'),
             i = i0 && i1 ? (i1.cost < i0.cost ? i1 : i0) : i0 || i1,
             h = this.find(p, 'head');
-          let c = null;
+          let c = kind === 'pass' ? this.special(p, N, i0, i1, h) : null;
           if (sp && (kind === 'attack' || kind === 'feint' || (hum && !this.arm))) c = sp;
           const hd =
             h && this.headFirst(p)
@@ -364,7 +364,9 @@
           kind = c.type === 'head' && c.B.y > 1.62 && Math.abs(c.B.x) < 2.6 ? 'attack' : 'back';
         const fake = kind === 'feint' ? this.look(p, N, c.B) : null,
           read = hum && kind === 'attack' ? this.look(p, N, c.B) : null;
+        N.lap = !!c.lap && kind === 'pass';
         p.begin(c.type, c.k - this.k, c.B, c.foot, c.yawC, this.launcher(p, N, kind, c.k), {
+          lap: N.lap,
           name: {
             pass: 'レシーブ',
             toss: N.self ? '自分へトス' : 'トス',

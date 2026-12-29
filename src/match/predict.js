@@ -3,9 +3,9 @@
   'use strict';
   const { addMethods, Match } = Takraw;
   const { HZ, DT, R, CL, CW } = Takraw; // core/constants.js
-  const { V, add, sub, mul, dot, hlen, norm, flat, dirOf, rightOf, yawOf, clamp, wrap } = Takraw; // core/math.js
+  const { V, add, sub, mul, dot, len, hlen, norm, flat, dirOf, rightOf, yawOf, clamp, wrap } = Takraw; // core/math.js
   const { copyBall, ballStep } = Takraw; // core/ball.js
-  const { LATE, FACE0, FACE } = Takraw; // match/settings.js
+  const { LATE, FACE0, FACE, DIG } = Takraw; // match/settings.js
 
   // 跳ぶ技の踏み切る所：当たる瞬間の腰の位置から、跳んでいるあいだに流れるぶんを戻す
   const takeOff = (p, K, sg, root, run) =>
@@ -78,9 +78,16 @@
           const B = b.p,
             t = n * DT;
           if (B.x * s < 0.2) continue;
-          const lo = K ? K.lo : { inside: man ? 0.22 : 0.42, thigh: 0.98, head: hs ? 1.12 : 1.42 }[type],
-            hi = K ? K.hi : { inside: 1.0, thigh: 1.24, head: 2.05 }[type];
+          // 1本目を正面の太ももで受けるなら、体の上を転がせる
+          const lap = type === 'thigh' && T0 === 0 && B.x * s > DIG.room,
+            lo = K
+              ? K.lo
+              : { inside: man ? 0.22 : 0.42, instep: 0.24, thigh: lap ? 0.92 : 0.98, head: hs ? 1.12 : 1.42 }[
+                  type
+                ],
+            hi = K ? K.hi : { inside: 1.0, instep: 0.5, thigh: lap ? 1.1 : 1.24, head: 2.05 }[type];
           if (B.y < lo || B.y > hi) continue;
+          if (type === 'instep' && ((p.p.x - B.x) * s < DIG.front || len(b.v) > DIG.soft)) continue;
           if (K && (Math.abs(B.x) > 2.3 || Math.abs(B.x) < 0.7 || b.v.y > 0.5)) continue;
           for (const o of type !== 'head' && this.touch.n === 1 ? FACE : FACE0)
             for (const foot of type === 'head' ? [1] : K ? [p.dom] : [1, 0]) {
@@ -105,9 +112,13 @@
                     ? T0 === 1
                       ? add(add(flat(B), f, -0.8), out, -0.21)
                       : add(add(flat(B), f, -0.32), out, -0.29)
-                    : type === 'thigh'
-                      ? add(add(flat(B), f, -0.27), out, -0.21)
-                      : add(flat(B), f, -0.2);
+                    : type === 'instep'
+                      ? add(add(flat(B), f, -0.68), out, -0.11)
+                      : type === 'thigh'
+                        ? lap
+                          ? add(add(flat(B), f, -0.27), out, -0.06)
+                          : add(add(flat(B), f, -0.27), out, -0.21)
+                        : add(flat(B), f, -0.2);
               }
               if (rootC.x * s < 0.24) {
                 if (K) continue;
@@ -125,13 +136,15 @@
               const pref =
                   type === 'inside'
                     ? Math.abs(B.y - (this.touch.n === 1 ? 0.88 : 0.74)) * 0.9
-                    : type === 'thigh'
-                      ? 0.12 + Math.abs(B.y - 1.1) * 0.9 + (this.touch.n ? 0.4 : 0)
-                      : type === 'head'
-                        ? hs
-                          ? 0.2 + Math.abs(B.y - 1.42) * 0.3
-                          : 0.35 + Math.abs(B.y - 1.62) * 1.2
-                        : Math.abs(B.y - K.y) * 1.6,
+                    : type === 'instep'
+                      ? 0.9 + Math.abs(B.y - 0.36) * 0.9
+                      : type === 'thigh'
+                        ? 0.12 + Math.abs(B.y - (lap ? 0.98 : 1.1)) * 0.9 + (this.touch.n ? 0.4 : 0)
+                        : type === 'head'
+                          ? hs
+                            ? 0.2 + Math.abs(B.y - 1.42) * 0.3
+                            : 0.35 + Math.abs(B.y - 1.62) * 1.2
+                          : Math.abs(B.y - K.y) * 1.6,
                 turn = this.touch.n === 1 && !K ? Math.abs(wrap(yawC - p.yaw)) : 0,
                 cost =
                   pref +
@@ -149,6 +162,7 @@
               if (!best || cost < best.cost)
                 best = {
                   type,
+                  lap,
                   n,
                   o,
                   k: this.k + n,

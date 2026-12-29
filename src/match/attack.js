@@ -3,10 +3,10 @@
   'use strict';
   const { addMethods, Match } = Takraw;
   const { HZ, DT, G, R, CL, CW, netTop } = Takraw; // core/constants.js
-  const { V, len, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
+  const { V, sub, hlen, len, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { ballStep, solveTo, arcTime, solveOver } = Takraw; // core/ball.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, LUCK, RAD, TOPW, FILL, AZONE } = Takraw; // match/settings.js
+  const { LOWT, LUCK, RAD, TOPW, FILL, AZONE, DIG } = Takraw; // match/settings.js
   const { HIT } = Takraw; // match/strike.js
 
   addMethods(
@@ -314,6 +314,9 @@
         N.do = kind;
         return B => {
           const q = this.target(p, this.touch, N);
+          // 太ももから体の上を転がした球は、低めに浮く
+          if (N.lap && !(Math.abs(N.u) > 0.02))
+            q.apex = Math.min(q.apex, DIG.apex + 0.16 * hlen(sub(q.to, B)));
           if (kind === 'feint') {
             let T = arcTime(B.y, R, B.y + 0.06),
               v = solveTo(B, q.to, T);

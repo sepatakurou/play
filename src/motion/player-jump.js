@@ -90,6 +90,21 @@
         const { f, out, sg } = A,
           dv = norm(sub(vout, A.ready ? add(add(mul(f, -2.45), out, -1.6), UP, -4.9) : this.m.velAt(A.kc)));
 
+        // 正面の太もも：少し前へ下がった太ももの、まん中より少しお腹寄りにのせる
+        if (type === 'thigh' && A.G === GF.lap) {
+          const d = norm(add(add(f, out, -0.12), UP, clamp((B.y - 1.08) / 0.32, -0.42, 0.1))),
+            n = perp(add(UP, f, -0.1), d),
+            hip = add(add(B, n, -(TH + R)), d, -0.56 * THIGH),
+            s = norm(add(add(mul(out, 0.08), f, -0.72), UP, -0.69));
+          return { n, d, hip, ank: add(add(hip, d, THIGH), s, SHIN), hit: add(B, n, -R) };
+        }
+
+        // 足の甲：つま先を少し起こし、甲の上に球をのせる
+        if (type === 'instep') {
+          const n = norm(add(UP, f, -0.2));
+          return footSpec(B, n, perp(add(add(f, UP, 0.3), out, 0.05), n), 0.115, n);
+        }
+
         // 太もも：ひざを上げ、ももの上でボールをはね上げる
         if (type === 'thigh') {
           const n0 = norm(V(dv.x, Math.max(1.1, dv.y), dv.z)),

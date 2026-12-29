@@ -53,7 +53,7 @@
 
       // 受けきれずに体へ当たったボール：通り抜けずに跳ね返り、1回触ったことになる
       bodies() {
-        if (this.phase !== 'rally' && this.phase !== 'dead') return;
+        if ((this.phase !== 'rally' && this.phase !== 'dead') || this.ball.ride) return;
         const live = this.phase === 'rally',
           b = this.ball;
         for (const p of this.all) {
@@ -150,6 +150,7 @@
             rightOf(norm(flat(A.vout))),
             A.feint ? -5 - 15 * this.ball.dip : A.K ? -30 : A.type === 'serve' ? -14 : 9
           );
+          if (A.G && A.G.roll) p.rollUp(A, this.ball);
           this.path = null;
           this.offBlk = false;
           this.hitBy = p;
