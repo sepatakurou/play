@@ -115,8 +115,8 @@
         x.clip();
         ART[o.art](x, a, b);
         x.restore();
-        if (o.art === 'sleeve') {
-          x.fillStyle = css(o.a);
+        if (o.arm || o.art === 'sleeve') {
+          x.fillStyle = css(o.arm ?? o.a);
           poly(x, [
             [50, 0],
             [44, 44],

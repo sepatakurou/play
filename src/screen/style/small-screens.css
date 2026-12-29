@@ -21,7 +21,8 @@
     right: auto;
     top: 16px;
   }
-  #wear[data-slot="man"] {
+  #wear[data-slot="man"],
+  #wear[data-slot="uni"] {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: 84px;
@@ -29,6 +30,10 @@
     margin: 0 -16px;
     padding: 0 16px 2px;
     scrollbar-width: none;
+  }
+  /* ユニフォームは数が多いので2段にして、着た姿がかくれないようにする */
+  #wear[data-slot="uni"] {
+    grid-template-rows: auto auto;
   }
   #menu .in {
     width: 100%;
@@ -200,6 +205,14 @@
     scrollbar-width: none;
     margin: 0 -4px;
     padding: 0 4px;
+  }
+  #wear[data-slot="uni"] {
+    grid-template-columns: none;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    grid-auto-columns: 113px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   #wear[data-slot="man"] button {
     display: grid;

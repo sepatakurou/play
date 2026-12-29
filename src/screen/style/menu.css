@@ -122,6 +122,9 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
+#wear[data-slot="uni"] {
+  grid-template-columns: repeat(5, 1fr);
+}
 #wear button {
   display: grid;
   justify-items: center;
