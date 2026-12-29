@@ -53,7 +53,7 @@
       judgeRecv(N, k) {
         const w = this.recvWin(N.p),
           t = (N.ik - k) * DT;
-        N.ac = Math.min(1, Math.abs(t - w.at) / 0.16);
+        N.ac = Math.min(1, Math.abs(t - w.at) / (0.16 * this.lvl(1).grip));
         N.u =
           t > w.hi ? Math.min(1, (t - w.hi) / 0.25) : t < w.lo ? -clamp((w.lo - t) / 0.05 + 0.15, 0, 1) : 0;
         this.rq = { res: N.u > 0 ? 'early' : t < 0.03 ? 'none' : t < w.lo ? 'late' : 'good', t };

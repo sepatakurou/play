@@ -31,10 +31,14 @@
         return (X && X.play) || PLAIN;
       }
 
-      // うまい選手ほど、受けるタイミングの幅が広い
+      // うまい選手ほど、受けるタイミングの幅が広い。相手が強いほど、球が鋭くて幅がせまい（やさしいは RWIN のまま）
       recvWin(p = this.next && this.next.p) {
-        const r = p ? p.ab.rec : 0;
-        return r ? { lo: RWIN.lo - 0.03 * r, hi: RWIN.hi + 0.08 * r, at: RWIN.at } : RWIN;
+        const r = p ? p.ab.rec : 0,
+          g = this.lvl(1).grip,
+          a = RWIN.at;
+        return r || g < 1
+          ? { lo: a - (a - RWIN.lo + 0.03 * r) * g, hi: a + (RWIN.hi - a + 0.08 * r) * g, at: a }
+          : RWIN;
       }
 
       // サーブのうまい選手は、低く、深く打つ。そのぶん速い球が入る（ネットを越えて中に落ちる速さには限りがある）
