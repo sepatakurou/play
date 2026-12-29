@@ -4,6 +4,7 @@
   const $ = q => document.querySelector(q);
   const S = self.Takraw;
   const { HZ, DT, RING, FRAME, SCENES, makeScene, stepScene } = self.Takraw;
+  const { smooth, lerp } = self.Takraw; // core/math.js
   const { T } = self;
   const flow = self.TakrawFlow;
   const Wear = self.TakrawWear;
@@ -19,7 +20,7 @@
 
   // 映し方。live = ふつうの速さ、slow = ゆっくり。after = 当たってから何秒映すか、cut = ゆっくり見せる範囲（当たる何秒前から、何秒後まで。drop なら、床に落ちる時を中心に）
   // at = 見る所からカメラまで [ネットの向こうへ, 上へ, 右へ]、up = 見る高さ、w・h = 画面に入れる広さ（m）、lead = 見る所を選手からネットの向こうへずらす長さ
-  // rate = ゆっくりの速さ、run = ゆっくり回りこむ角度、fix = 選手を追わずに、ここを見る [x, z]
+  // rate = ゆっくりの速さ、run = ゆっくり回りこむ角度、fix = 選手を追わずに、ここを見る [x, z]、pan = 始まって0.5秒から1.4秒かけて、見る所をここへ動かす [x, z]
   const SHOT = {
     serve: {
       after: 1.15,
@@ -41,11 +42,11 @@
       live: { at: [-4.3, 0.7, 3.5], up: 1.4, w: 3.6, h: 3, lead: 0.3 },
       slow: { at: [-2.6, 0.2, 3.1], up: 1.27, w: 2.9, h: 3.1, rate: 0.3, run: 0.3 },
     },
-    // 速攻は、低いトスが上がってから打つまでを、ひとつづきで見せる
+    // 速攻は、レシーブから打つまでをひとつづきで見せ、ゆっくりのほうはトスから見せる
     quick: {
       after: 0.95,
       cut: [1.05, 0.42],
-      live: { at: [-4.3, 0.7, 3.1], up: 1.35, w: 4.1, h: 3.2, fix: [-1.5, 0.15] },
+      live: { at: [-4.3, 0.6, 3.1], up: 1.55, w: 4.3, h: 3.6, fix: [-3.3, 0.35], pan: [-1.6, 0.1] },
       slow: { at: [-3.6, 0.25, 2.6], up: 1.3, w: 3.7, h: 3.2, rate: 0.4, run: 0.2, fix: [-1.3, 0.3] },
     },
     block: {
@@ -199,7 +200,10 @@
     const s = R.slow ? R.shot.slow : R.shot.live,
       p = R.S.p.cur,
       e = R.S.e,
-      [x, z] = s.fix || (R.slow ? [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2] : [p[0], p[2]]),
+      g = s.pan ? smooth((R.t - 0.5) / 1.4) : 0,
+      [x, z] = s.pan
+        ? s.fix.map((v, i) => lerp(v, s.pan[i], g))
+        : s.fix || (R.slow ? [(p[0] + e.hx) / 2, (p[2] + e.hz) / 2] : [p[0], p[2]]),
       a = R.slow && !Game.still.matches ? s.run * (R.q / R.clip.N - 0.5) * 2 : 0,
       [dx, dy, dz] = s.at;
     B.set(x + (s.lead || 0), s.up, z);
