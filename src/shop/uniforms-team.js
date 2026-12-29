@@ -96,8 +96,8 @@
       cuff(c, b, 46, 30);
       cuff(c, a, 58, 6);
     },
-    // あいぞめ：すそにいくほど大きくなる、和柄の波がさね
-    indigo: (c, a, b) => {
+    // まっちゃ：すそにいくほど大きくなる、和柄の波がさね
+    matcha: (c, a, b) => {
       const row = (j, f) => {
         for (let i = -1; i < 13; i++) f(i * 58 + (j % 2) * 29, 296 + j * 27);
       };
@@ -306,19 +306,19 @@
       sock: 0x17191c,
     },
     {
-      id: 'uniform_indigo',
-      name: 'あいぞめ',
+      id: 'uniform_matcha',
+      name: 'まっちゃ',
       price: 300,
-      art: 'indigo',
-      base: 0x182448,
-      a: 0x5d78b8,
-      b: 0xd3283a,
-      trim: 0xd3283a,
-      num: 0xffffff,
-      low: 0x182448,
-      hem: 0xd3283a,
-      shoe: 0xf4f1e8,
-      sock: 0x182448,
+      art: 'matcha',
+      base: 0x8ed12e,
+      a: 0x2f7d22,
+      b: 0xf6f8ee,
+      trim: 0xf6f8ee,
+      num: 0x14200f,
+      low: 0x8ed12e,
+      hem: 0x2f7d22,
+      shoe: 0xf6f8ee,
+      sock: 0x2f7d22,
     },
     {
       id: 'uniform_peaks',

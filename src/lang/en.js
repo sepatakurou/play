@@ -106,7 +106,7 @@ self.TakrawText.en = {
   'あかつき': 'Dawn',
   'さざなみ': 'Ripples',
   'きらぼし': 'Starlight',
-  'あいぞめ': 'Indigo',
+  'まっちゃ': 'Matcha',
   'いわやま': 'Rocky Peaks',
   'かがり火': 'Embers',
   'まちあかり': 'City Lights',
