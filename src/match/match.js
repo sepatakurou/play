@@ -93,6 +93,7 @@
       this.fast = false;
       this.topY = null;
       this.netK = 0;
+      this.lateHit = null;
       this.rollThrow();
       this.stats.rally = 0;
       const s = this.server,
@@ -259,6 +260,7 @@
         p.step();
       }
       this.contacts();
+      this.tickLate();
       if (this.phase === 'set' || this.phase === 'hold' || (this.phase === 'throw' && !this.released))
         b.p = this.held();
       if (b.floor && !f0) {

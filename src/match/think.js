@@ -7,7 +7,7 @@
   const { ballStep } = Takraw; // core/ball.js
   const { KIND, LOCK } = Takraw; // motion/skeleton.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { FILL, aimStep, LATE, snug, APR, WIDE } = Takraw; // match/settings.js
+  const { aimStep, LATE, snug, APR, WIDE } = Takraw; // match/settings.js
   const { takeOff } = Takraw; // match/predict.js
 
   addMethods(
@@ -43,14 +43,13 @@
           this.blk.p.faceT = yawOf(V(-this.blk.p.side * 0.25, 0, this.blk.face));
         if (this.blk && this.blk.far && this.touch.n === 2) this.runIn();
         if (this.arm && this.arm.held) {
-          const Q = this.quickGauge();
-          this.arm.pow = Q ? Q.at : Math.min(1, this.arm.pow + DT / FILL);
-          this.arm.h += DT;
+          this.tickArm();
         }
         // rt = 同じ方向をねらい続けている時間
         if (this.arm && this.arm.key === 'K') {
-          const a = this.arm;
-          aimStep(a, this.stick, DT);
+          const a = this.arm,
+            A = N && N.p.act;
+          if (!A || !A.K || A.feint || this.k < A.kb - 2) aimStep(a, this.stick, DT);
           if (Math.abs(a.az - (a.rz || 0)) > 0.3) {
             a.rz = a.az;
             a.rt = 0;
@@ -136,6 +135,8 @@
             )
               this.toFeint(p, N);
           }
+          if (!N.auto && this.k === A.kc && !A.done && !A.feint && A.meta.kind === 'attack')
+            this.strike(p, A);
           if ((!N.auto || A.feint) && !A.done && A.launch && this.k < A.kb - 2 && this.k % 6 === 0) {
             A.vout = A.launch(A.B);
             A.spec = p.spec(A.type, A, A.B, A.vout);

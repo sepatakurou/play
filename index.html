@@ -37,7 +37,7 @@
   </div>
 </aside>
 <footer>
-  <p id="keys"><span><kbd>矢印</kbd>移動・ねらい</span><span><kbd>J</kbd>味方へレシーブ・トス（長押しで高く）</span><span><kbd>K</kbd>サーブ・スパイク（ためて緑で離す）・ブロック</span><span><kbd>L</kbd>1・2本目は自分へ、3本目とサーブはフェイント</span></p>
+  <p id="keys"><span><kbd>矢印</kbd>移動・ねらい</span><span><kbd>J</kbd>味方へレシーブ・トス（長押しで高く）</span><span><kbd>K</kbd>サーブ・スパイク（押して、緑で離す）・ブロック</span><span><kbd>L</kbd>1・2本目は自分へ、3本目とサーブはフェイント</span></p>
   <div id="bar">
     <div class="seg" id="cam">
       <button data-v="back" aria-pressed="true">後方</button>
@@ -110,7 +110,7 @@
       <dt>丸いスティック</dt>
       <dd>移動。サーブとスパイクでは、ねらう場所</dd>
       <dt>赤いボタン</dt>
-      <dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd>
+      <dd>サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる瞬間がいちばん強い。守りではブロック</dd>
       <dt>左のボタン</dt>
       <dd>レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）</dd>
       <dt>サーブの緑</dt>
@@ -120,7 +120,7 @@
       <dt>左から赤へすべらせる</dt>
       <dd>速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。指は、ゲージが緑のときに離す</dd>
       <dt>右のボタン</dt>
-      <dd>自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd>
+      <dd>自分へのトス。3本目ではフェイント（赤いボタンからすべらせてもよい）。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）</dd>
       <dt>相手のフェイントサーブ</dt>
       <dd>ゲージが緑に入ったら左のボタン</dd>
     </dl>
@@ -128,7 +128,7 @@
       <dt>矢印</dt>
       <dd>移動。サーブとスパイクでは、ねらう場所</dd>
       <dt>K</dt>
-      <dd>サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック</dd>
+      <dd>サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる瞬間がいちばん強い。守りではブロック</dd>
       <dt>J</dt>
       <dd>レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）</dd>
       <dt>サーブの緑</dt>
@@ -213,6 +213,7 @@ addEventListener('error', function (e) {
 <script src="src/match/serve.js?v=11"></script>
 <script src="src/match/roles.js?v=11"></script>
 <script src="src/match/receive.js?v=11"></script>
+<script src="src/match/strike.js?v=11"></script>
 <script src="src/match/attack.js?v=11"></script>
 <script src="src/match/block.js?v=11"></script>
 <script src="src/match/quick.js?v=11"></script>

@@ -36,8 +36,8 @@ self.TakrawText.en = {
   '丸いスティック': 'Round stick',
   '移動。サーブとスパイクでは、ねらう場所': 'Move. When serving or spiking, it aims.',
   '赤いボタン': 'Red button',
-  'サーブ・スパイク（長押しでためて、緑の範囲で離す）。守りではブロック':
-    'Serve and spike (hold to charge, release in the green). Block on defence.',
+  'サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる瞬間がいちばん強い。守りではブロック':
+    'Serve and spike (hold, release in the green). A spike is strongest when you release as the foot hits the ball. Block on defence.',
   '左のボタン': 'Left button',
   'レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）':
     'Receive (when the ring at your feet is green), and set to a teammate (hold longer for a higher ball).',
@@ -48,8 +48,8 @@ self.TakrawText.en = {
   'アタックの緑は、少し高めのトスがいちばん広い。低すぎても、高すぎてもせまくなる':
     'A slightly high set gives the widest green for the spike. Too low or too high makes it narrow',
   '右のボタン': 'Right button',
-  '自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
-    'Set to yourself. On the third touch, a feint. Before a serve, a drop serve that falls just over the net (pull the stick back to land it closer; it always fails outside the green).',
+  '自分へのトス。3本目ではフェイント（赤いボタンからすべらせてもよい）。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
+    'Set to yourself. On the third touch, a feint (you can also slide here from the red button). Before a serve, a drop serve that falls just over the net (pull the stick back to land it closer; it always fails outside the green).',
   '自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
     'Set to yourself. On the third touch, a feint. Before a serve, a drop serve that falls just over the net (aim back toward yourself to land it closer; it always fails outside the green).',
   '相手のフェイントサーブ': 'Opponent’s drop serve',
@@ -127,7 +127,7 @@ self.TakrawText.en = {
     '{0} touches in 30 points (including {1} rolls and {2} sunbacks). Gap within 3 cm: {3}, largest {4} cm. Misses: {5}. Longest rally: {6} touches.',
   '移動・ねらい': 'Move / aim',
   '味方へレシーブ・トス（長押しで高く）': 'Receive / set to teammate (hold = higher)',
-  'サーブ・スパイク（ためて緑で離す）・ブロック': 'Serve / spike (hold, release in green) / block',
+  'サーブ・スパイク（押して、緑で離す）・ブロック': 'Serve / spike (hold, release in green) / block',
   '1・2本目は自分へ、3本目とサーブはフェイント': 'Touch 1–2: to yourself. Touch 3 and serve: feint',
   '後方': 'Behind',
   '中継': 'TV',
@@ -198,9 +198,7 @@ self.TakrawText.en = {
   'トス 高め': 'Set: high',
   'ブロック準備': 'Get ready to block',
   '球を見て…': 'Watch the ball…',
-  'ためて…': 'Charge…',
   'いま離す！': 'Release!',
-  'ためすぎ！': 'Too much!',
   '右のボタンで打ちます': 'Use the right button',
   'L で打ちます': 'Use L',
   '赤いボタンで打ちます': 'Use the red button',
@@ -285,10 +283,10 @@ self.TakrawText.en = {
     'Set the thrown ball to a teammate with the left button. Hold longer for a higher set.',
   '投げられた球を、J で味方へトス。長く押すほど高く上がります':
     'Set the thrown ball to a teammate with J. Hold longer for a higher set.',
-  'トスが上がったら赤いボタンを長押し。緑で離すと決まります':
-    'When the set goes up, hold the red button and release in the green.',
-  'トスが上がったら K を長押し。緑で離すと決まります':
-    'When the set goes up, hold K and release in the green.',
+  'トスが上がったら、赤いボタンを押したままにします。足が球に当たる瞬間に離すと、いちばん強く打てます':
+    'When the set goes up, hold the red button. Release as the foot hits the ball for the strongest spike.',
+  'トスが上がったら、K を押したままにします。足が球に当たる瞬間に離すと、いちばん強く打てます':
+    'When the set goes up, hold K. Release as the foot hits the ball for the strongest spike.',
   '3本目は右のボタン。ネットの向こうへ、ふんわり落とします':
     'On the third touch, press the right button to drop the ball softly over the net.',
   '3本目は L。ネットの向こうへ、ふんわり落とします':
@@ -303,8 +301,8 @@ self.TakrawText.en = {
     'Press the left button when the gauge turns green. Too early or too late and the ball goes wild.',
   'ゲージが緑に入ったら、J を押します。早くても、おそくても乱れます':
     'Press J when the gauge turns green. Too early or too late and the ball goes wild.',
-  'ため不足でネット': 'Not enough charge: net',
-  'ためすぎで奥へアウト': 'Too much charge: long',
+  '離すのが早くてネット': 'Released too early: net',
+  '離すのがおそくてアウト': 'Released too late: out',
   '端をねらいすぎてアウト': 'Aimed too wide: out',
   'ネットにかかった': 'Into the net',
   '入った！': 'It’s in!',
