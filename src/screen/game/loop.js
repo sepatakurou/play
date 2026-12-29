@@ -31,6 +31,14 @@
     }
   }
 
+  // 強く当たった瞬間だけ、ほんの少し時間をゆっくりにして、重さを出す（Game.bite = 残り秒）
+  Game.bite = 0;
+  const bite = dt => {
+    if (Game.bite <= 0) return 1;
+    Game.bite -= dt;
+    return 0.14;
+  };
+
   function tick(now) {
     Game.going = true;
     requestAnimationFrame(tick);
@@ -41,8 +49,9 @@
     if (Game.msgT > 0 && (Game.msgT -= dt) <= 0) $('#msg').style.opacity = 0;
     const a = axis();
     if (!st.demo) Game.m.stick = a;
-    flow.tick(dt);
-    if (!st.hold && !flow.paused) advance(dt * st.speed * Game.coach(dt));
+    if (!Game.film) flow.tick(dt);
+    const film = Game.project(dt);
+    if (!st.hold && !flow.paused && !film) advance(dt * st.speed * Game.coach(dt) * bite(dt));
     Game.roll(dt);
     Game.shown += dt;
     Game.cheer *= 1 - dt * 0.55;

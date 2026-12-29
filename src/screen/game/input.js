@@ -84,7 +84,7 @@
       flow.skip();
       return;
     }
-    if (Game.skip()) return;
+    if (Game.skip() || Game.cut()) return;
     if (Game.m.phase === 'hold' && Game.m.server === 0) {
       const o = flow.only();
       if (Game.m.feed) return;

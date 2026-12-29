@@ -72,19 +72,23 @@
     gl.setViewport(0, 0, Game.W, Game.H);
     gl.clear();
     const M = Game.reel /* 選手の特徴の映像 */,
-      sd = M ? dt * M.rate : st.hold ? dt : dt * st.speed;
+      V = Game.film /* 得点のリプレイ */,
+      sd = V ? dt * V.rate : M ? dt * M.rate : st.hold ? dt : dt * st.speed;
     men.forEach((f, i) => {
       const p = Game.m.all[i],
-        F = mixTo(p.old, 0, p.cur, 0, t, bufs[i]),
+        F = V ? Game.filmPose(i, bufs[i]) : mixTo(p.old, 0, p.cur, 0, t, bufs[i]),
         L = lives[i];
-      if (!st.plain && !(M && M.slow)) {
+      if (V) L.hov = null;
+      else if (!st.plain && !(M && M.slow)) {
         L.tick(Game.m, p, sd);
         L.apply(F);
       } else L.hov = null;
-      if (p.tz) hold(p, F, L);
+      if (p.tz && !V) hold(p, F, L);
     });
-    circle(sd);
-    stack(sd);
+    if (!V) {
+      circle(sd);
+      stack(sd);
+    }
     men.forEach((f, i) => {
       const p = Game.m.all[i],
         F = bufs[i],
@@ -94,45 +98,54 @@
       if (!f.g.visible) return;
       s.tick(F, sd);
       s.hands(F, sd, {
-        type: p.act?.type,
-        sp: Math.hypot(p.v.x, p.v.z),
-        cheer: p.cheer,
+        type: V ? (i === V.man ? V.e.type : undefined) : p.act?.type,
+        sp: V ? 0 : Math.hypot(p.v.x, p.v.z),
+        cheer: V ? 0 : p.cheer,
         id: i,
         hov: L.hov,
-        grip: !!p.tz && !Game.m.released,
+        grip: !V && !!p.tz && !Game.m.released,
         q: st.plain ? 0 : L.q,
       });
       f.rig.hov = L.hov;
       f.rig.flop = st.plain ? null : L.flop;
-      f.rig.eyeAt = L.eye;
+      f.rig.eyeAt = V ? Game.filmSpot(V.q) : L.eye;
       f.feel(F, s, L.br);
       f.pose(F);
     });
-    ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
+    if (V) {
+      const i = Math.floor(V.q);
+      ballAt(V.ball, i * 7, V.ball, (i + 1) * 7, V.q - i);
+    } else ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
     const Z = flow.shop();
     if (Z && !M) {
       Game.shopT += dt;
       ball.position.set(...(Z === 'trail' ? orbit(Game.shopT) : [-4.35, S.R, 0.42]));
     }
     marker.visible = false;
-    light(0, 0, 8);
+    if (V) light(V.cut ? V.line.x : V.e.hit.x, V.cut ? V.line.z : V.e.hit.z, V.cut ? 3 : 5);
+    else light(0, 0, 8);
     camera(dt);
     cam.updateMatrixWorld();
-    trail.visible = Z && !M ? Z === 'trail' : Game.m.phase === 'rally' || Game.m.phase === 'dead';
-    if (trail.visible) trail.side(Z && !M ? true : Game.m.lastSide === 0, Game.m.k);
+    trail.visible =
+      Z && !M ? Z === 'trail' : V ? !V.cut : Game.m.phase === 'rally' || Game.m.phase === 'dead';
+    if (trail.visible)
+      trail.side(V ? V.side < 0 : Z && !M ? true : Game.m.lastSide === 0, V ? Math.round(V.q) : Game.m.k);
     if (trail.visible)
       trail.update(
         Z && !M
           ? i => orbit(Game.shopT - i * 0.014)
-          : i => {
-              const k = (Math.max(0, Game.m.k - i * 2) % S.RING) * 7;
-              return i
-                ? [Game.m.bring[k], Game.m.bring[k + 1], Game.m.bring[k + 2]]
-                : ball.position.toArray();
-            },
+          : V
+            ? i => Game.filmSpot(Math.max(0, V.q - i * 2))
+            : i => {
+                const k = (Math.max(0, Game.m.k - i * 2) % S.RING) * 7;
+                return i
+                  ? [Game.m.bring[k], Game.m.bring[k + 1], Game.m.bring[k + 2]]
+                  : ball.position.toArray();
+              },
         cam.position
       );
-    hud();
+    if (V) for (const o of [land, land2, who, aimR, aimD]) o.visible = false;
+    else hud();
     contact.set(men, ball);
     Look.FL.uOn.value = 0;
     gl.shadowMap.autoUpdate = true;
@@ -149,7 +162,7 @@
     gl.shadowMap.autoUpdate = true;
     Look.FL.uOn.value = 0;
     const r = LITE ? Game.qr : pip.getBoundingClientRect();
-    if (!Game.replay || !r.width) return;
+    if (V || !Game.replay || !r.width) return;
     const N = Game.replay.N,
       due = !sheet || !small.t || --small.n <= 0 || small.of !== Game.replay || Game.hand > 0;
     land.visible = land2.visible = who.visible = trail.visible = aimR.visible = aimD.visible = false;

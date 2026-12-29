@@ -150,3 +150,86 @@ body.menu #ring {
     --rw: 0px;
   }
 }
+
+/* 得点のリプレイ（screen/game/film.js） */
+#film {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+body.film:not(.menu) #film {
+  display: block;
+}
+#film > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: clamp(28px, 7vh, 64px);
+  background: #05070f;
+  animation: bar 0.22s both;
+}
+#film > i:last-child {
+  top: auto;
+  bottom: 0;
+}
+@keyframes bar {
+  from {
+    height: 0;
+  }
+}
+body.film #ring,
+body.film #cue,
+body.film #gauge,
+body.film #msg,
+body.film #score,
+body.film #panel,
+body.film footer,
+body.film #pad,
+body.film #ban,
+body.film #tip {
+  opacity: 0 !important;
+}
+body.film:not(.menu) #stage {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+#film b {
+  position: absolute;
+  left: 18px;
+  top: calc(clamp(28px, 7vh, 64px) + 14px);
+  padding: 3px 12px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: #e2231a;
+  transform: skewX(-10deg);
+}
+#film:is(.in, .out) b {
+  left: 50%;
+  top: 17%;
+  padding: 0 0.32em;
+  font-size: clamp(64px, 17vw, 120px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  translate: -50% 0;
+  animation: stamp 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#film.in b {
+  background: #0fae5b;
+}
+@keyframes stamp {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #film *,
+  #film:is(.in, .out) b {
+    animation: none;
+  }
+}

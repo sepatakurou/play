@@ -75,7 +75,7 @@
     begin(f);
     if (flow.open) return;
     if (Game.m.over) return flow.skip();
-    if (Game.skip() || Game.cut?.()) return;
+    if (Game.skip() || Game.cut()) return;
     const k = Game.m.fingerDown();
     if (k) Game.used(k);
     if (k === 'throw') f.ctx = 'serve';

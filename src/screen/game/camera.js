@@ -16,6 +16,11 @@
   const NEAR = { x: -8.9, y: 3.2 };
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // 打つ瞬間の寄り：from = 当たる何秒前から、stay = 打ってから何秒そのままか、in・look = 近づく割合と、そちらを見る割合
+  const PUNCH = { from: 0.24, stay: 0.2, in: 0.17, look: 0.42 };
+  const spot = new T3.Vector3();
+  let punch = 0;
+  Game.near = 0;
   let zoom = 0;
   Game.kick = 0;
   Game.glide = 0;
@@ -105,12 +110,37 @@
       A.lerp(hero, 0.3 * zoom);
       B.lerp(hero, 0.62 * zoom);
     }
+    // 自分のサーブとアタック：当たる少し前から、打つ人へぐっと寄り、打ったらもどる
+    const N = Game.m.next,
+      p = Game.m.phase === 'throw' ? Game.m.srv : N && N.p,
+      act = p && p.side < 0 && p.act && (p.act.K || p.act.type === 'serve') && !p.act.ready ? p.act : null;
+    if (act && !act.done && (act.kc - Game.m.k) / 240 < PUNCH.from) {
+      Game.near = 1;
+      spot.set(act.B.x, act.B.y * 0.8, act.B.z);
+    }
+    if (Game.near > 0) Game.near = Math.max(0, Game.near - dt / PUNCH.stay);
+    const pull = Game.near > 0 && !still.matches && !st.demo && !flow.open;
+    punch += ((pull ? 1 : 0) - punch) * (1 - Math.exp(-dt * (pull ? 13 : 3.6)));
+    if (punch > 0.002) {
+      const w = st.cam === 'back' ? 1 : 0.7;
+      A.lerp(spot, PUNCH.in * punch * w);
+      B.lerp(spot, PUNCH.look * punch * w);
+    }
+
+    // 得点のリプレイ：カメラはその場で切りかわる
+    const V = Game.film;
+    if (V) {
+      cam.fov = Game.lens(A, B);
+      if (V.cut !== V.was) Game.camInit = false;
+      V.was = V.cut;
+    }
     Game.glide = Math.max(0, Game.glide - dt);
     const k = Game.camInit
-      ? 1 - Math.exp(-dt * (Z ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4))
+      ? 1 -
+        Math.exp(-dt * (V ? 12 : Z ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4))
       : 1;
-    cPos.lerp(A, k);
-    cLook.lerp(B, k);
+    cPos.lerp(A, Math.max(k, punch * 0.35));
+    cLook.lerp(B, Math.max(k, punch * 0.35));
     Game.camInit = true;
     Game.kick *= Math.exp(-dt * 7);
     cam.fov -= Game.kick * 0.9;
@@ -123,7 +153,7 @@
     cam.setViewOffset(
       Game.W,
       Game.H,
-      Z ? -edge / 2 : M || U ? (wd ? -Game.W * 0.17 : 0) : wide ? (Game.W - r.left) / 2 : 0,
+      Z ? -edge / 2 : M || U ? (wd ? -Game.W * 0.17 : 0) : wide && !V ? (Game.W - r.left) / 2 : 0,
       Z
         ? wd
           ? 0
@@ -132,7 +162,7 @@
           ? wd
             ? 0
             : Game.H * 0.2
-          : Game.cnr || wide || !r.width
+          : V || Game.cnr || wide || !r.width
             ? 0
             : -(r.bottom - 150) / 2,
       Game.W,

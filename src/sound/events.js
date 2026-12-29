@@ -17,6 +17,12 @@
       else if (strong && e.type !== 'head') {
         Sound.play('spike', 0.4 + 0.75 * v ** 1.3, at, { rate: 1.06 - 0.12 * v });
         if (e.type !== 'serve' && v > 0.45) Sound.play('boom', cl((v - 0.3) * 1.35), at);
+        // うまく合わせた一打ほど、太く響く（fit = 0 外した、1 緑、2 ぴったり）
+        const fit = e.fit ?? 1;
+        if (v > 0.3 && fit)
+          Sound.play('smash', cl((e.type === 'serve' ? 0.34 : 0.5) + 0.35 * v + 0.15 * (fit - 1)), at, {
+            rate: (fit > 1 ? 0.92 : 1) * (1.05 - 0.1 * v),
+          });
       } else
         Sound.play(e.type === 'thigh' ? 'thigh' : e.type === 'head' ? 'head' : 'inside', 0.5 + 0.5 * v, at, {
           rate: 0.96 + 0.1 * v,
@@ -28,6 +34,7 @@
         ooh(0.22 + 0.22 * Sound.heat);
     } else if (e.t === 'block') {
       Sound.play('body', 0.95, m.ball.p);
+      Sound.play('smash', 0.42, m.ball.p, { rate: 1.12 });
       ooh(0.42);
       Sound.heat = Math.min(1, Sound.heat + 0.15);
     } else if (e.t === 'body') Sound.play('body', cl(0.2 + e.v / 22, 0.2, 0.8), m.ball.p);

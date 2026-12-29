@@ -90,8 +90,15 @@
     const les = flow.event(e, Game.m);
     snd.event(e, Game.m, st.demo);
     Game.judged(e);
+    Game.watch(e);
     if (e.t === 'hit') {
-      if (S.SPK[e.type] && !e.feint && !Game.still.matches) Game.kick = Math.min(1, e.speed / 20);
+      if (S.SPK[e.type] && !e.feint && !Game.still.matches) {
+        Game.kick = Math.min(1, e.speed / 20);
+        if (e.side < 0 && e.fit && !st.demo) {
+          Game.kick = e.fit > 1 ? 1.9 : 1.2;
+          Game.bite = e.fit > 1 ? 0.085 : 0.05;
+        }
+      }
       if (!Game.pend && (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5))
         Game.pend = e;
     } else if (e.t === 'net') net.hit(e.p, e.v);

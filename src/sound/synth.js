@@ -187,6 +187,28 @@
     return norm(d);
   };
 
+  // 強く蹴った瞬間の「バァン！」：打球の芯に、スマホでも聞こえる高さの胴鳴りを重ね、歪ませて太くする
+  const SMASH = {
+    len: 0.46,
+    n: [
+      [260, -2, 34],
+      [430, 0, 30],
+      [760, -3, 20],
+      [1400, -5, 11],
+      [2900, -6, 6],
+      [6500, -8, 4],
+    ],
+    t: [
+      [330, 118, 1, 34],
+      [120, 52, 2, 85],
+    ],
+  };
+  const smash = r => {
+    const d = bang(SMASH, r);
+    for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * 3.2);
+    return norm(d);
+  };
+
   // 笛：玉がころがって細かくふるえる「ピッ」
   const whistle = (r, L) => {
     const d = new Float32Array(((L + 0.06) * SR) | 0);
@@ -268,6 +290,7 @@
   };
   const MAKE = {
     ...Object.fromEntries(Object.entries(BANG).map(([k, o]) => [k, [o.v, r => bang(o, r)]])),
+    smash: [3, smash],
     net: [3, cord],
     tape: [2, tape],
     whoosh: [3, whoosh],

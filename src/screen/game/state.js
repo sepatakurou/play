@@ -26,6 +26,7 @@
   Game.cheer = 0;
 
   function fresh(human, goal = 15, drill = null, steady = 0) {
+    Game.endFilm?.();
     Game.m = new S.Match({
       seed: (Date.now() & 0xffff) + 3,
       level: human ? st.level : 1,
