@@ -1,0 +1,110 @@
+// 頭と髪：もとの顔を混ぜて、別の人の頭を作る
+(() => {
+  'use strict';
+  const T3 = self.THREE;
+  const I = self.Takraw.IDX;
+  const Human = self.Human;
+  if (!T3) return;
+  const { V, BONES } = Human; // screen/body/bones.js
+  const { Rig } = Human; // screen/body/rig.js
+  const { D, arr, posOf, shared, geo, skinGeo } = Human; // screen/body/model.js
+
+  // 6 つの顔を混ぜた、別の人の頭。髪は k の髪を、頭の形のちがう分だけずらして合わせる
+  const FP = [0, 1, 2, 3, 4, 5].map(k => posOf(`face${k}.p`));
+  const HEADS = {};
+
+  function head(o) {
+    const k = o.hair,
+      a = new Float32Array(FP[0].length),
+      b = new Int8Array((a.length / 3) * 4),
+      Ns = o.mix.map((w, j) => (w ? arr(`face${j}.n`) : null));
+    for (let i = 0; i < a.length; i++) {
+      let v = 0;
+      o.mix.forEach((w, j) => {
+        if (w) v += w * FP[j][i];
+      });
+      a[i] = v;
+    }
+    for (let i = 0; i < b.length; i++) {
+      let v = 0;
+      o.mix.forEach((w, j) => {
+        if (w) v += w * Ns[j][i];
+      });
+      b[i] = Math.max(-127, Math.min(127, Math.round(v)));
+    }
+    const hp = posOf(`hair${k}.p`),
+      F = FP[k];
+    for (let i = 0; i < hp.length; i += 3) {
+      let best = 1e9,
+        at = 0;
+      for (let j = 0; j < F.length; j += 3) {
+        const e = (F[j] - hp[i]) ** 2 + (F[j + 1] - hp[i + 1]) ** 2 + (F[j + 2] - hp[i + 2]) ** 2;
+        if (e < best) {
+          best = e;
+          at = j;
+        }
+      }
+      for (let j = 0; j < 3; j++) hp[i + j] += a[at + j] - F[at + j];
+    }
+
+    // 坊主：眉とまつげはそのまま、髪を頭のすぐ上まで寝かせる
+    const hn = arr(`hair${k}.n`).slice();
+    if (o.buzz)
+      for (let i = 0; i < hp.length; i += 3) {
+        if (Math.abs(hp[i]) < 0.064 && hp[i + 1] > 1.622 && hp[i + 1] < 1.668 && hp[i + 2] > 0.085) continue;
+        let W = 0;
+        const q = [0, 0, 0],
+          m = [0, 0, 0];
+        for (let j = 0, v = 0; j < a.length; j += 3, v += 4) {
+          const d = (a[j] - hp[i]) ** 2 + (a[j + 1] - hp[i + 1]) ** 2 + (a[j + 2] - hp[i + 2]) ** 2;
+          if (d > 0.0025) continue;
+          const w = 1 / (d + 2e-5) ** 3;
+          W += w;
+          for (let t = 0; t < 3; t++) {
+            q[t] += w * a[j + t];
+            m[t] += w * b[v + t];
+          }
+        }
+        if (!W) continue;
+        const l = Math.hypot(...m) || 1,
+          h = m.reduce((s, v, t) => s + (v / l) * (hp[i + t] - q[t] / W), 0) - 0.0035;
+        for (let t = 0; t < 3; t++) {
+          if (h > 0) hp[i + t] -= (m[t] / l) * h;
+          hn[(i / 3) * 4 + t] = Math.round((127 * m[t]) / l);
+        }
+      }
+    return {
+      skin: skinGeo(k, a, b, o.wrap),
+      hair: geo(shared('hair' + k), hp, hn),
+      eyes: [0, 1].map(e => [0, 1, 2].map(c => o.mix.reduce((v, w, j) => v + w * D.eyes[j][e][c], 0))),
+    };
+  }
+
+  const TONE = [
+    [0.8, 0.66, 0.56],
+    [0.62, 0.49, 0.41],
+    [0.9, 0.76, 0.66],
+    [0.5, 0.385, 0.32],
+    [0.77, 0.635, 0.54],
+    [0.68, 0.545, 0.46],
+  ];
+  const HAIRC = [0x4a4038, 0x3a3430, 0x54463a, 0x332e2b, 0x453b34, 0x3d3631];
+  for (const s of ['L', 'R']) for (const k in D.axes[s]) D.axes[s][k] = V(...D.axes[s][k]);
+  const HEA0 = V(...D.rest.slice(I.hea, I.hea + 3));
+  const eyeC = k => D.eyes[k].map(e => V(...e).sub(HEA0));
+  const manes = D.hair.map(l =>
+    l.map((g, i) => {
+      const d = V(...g.d),
+        o = V(...g.o),
+        h = V(...g.h),
+        P = g.p < 0 ? null : l[g.p];
+      return { ...g, d, o, h, s: V().crossVectors(d, o).normalize(), off: P ? h.clone().sub(V(...P.h)) : h };
+    })
+  );
+  const rest0 = new Rig();
+  rest0.eyeC = eyeC(0);
+  rest0.solve(D.rest, D.axes);
+  const INV = BONES.map((_, i) => new T3.Matrix4().compose(rest0.p[i], rest0.q[i], V(1, 1, 1)).invert());
+
+  Object.assign(Human, { HEADS, head, TONE, HAIRC, HEA0, manes, INV });
+})();

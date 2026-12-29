@@ -1,0 +1,54 @@
+// 能力が試合にどう効くか：受けやすさ、球の重さ、ブロックで落とせる強さ
+(() => {
+  'use strict';
+  const { addMethods, Match } = Takraw;
+  const { G, R, CL, CW, netTop } = Takraw; // core/constants.js
+  const { V, clamp } = Takraw; // core/math.js
+  const { SPK } = Takraw; // motion/form-attack.js
+  const { RWIN } = Takraw; // match/settings.js
+
+  addMethods(
+    Match,
+    class {
+      // 打った人の能力ぶんの、受けにくさ（基本の選手なら 0）
+      heavy() {
+        const p = this.hitBy;
+        return p ? (this.lastHit === 'serve' ? p.ab.srv : SPK[this.lastHit] ? p.ab.atk : 1) - 1 : 0;
+      }
+
+      // うまい選手ほど、受けるタイミングの幅が広い
+      recvWin(p = this.next && this.next.p) {
+        const r = p ? p.ab.rec : 0;
+        return r ? { lo: RWIN.lo - 0.03 * r, hi: RWIN.hi + 0.08 * r, at: RWIN.at } : RWIN;
+      }
+
+      // サーブのうまい選手は、低く、深く打つ。そのぶん速い球が入る（ネットを越えて中に落ちる速さには限りがある）
+      deep() {
+        const p = this.srv;
+        return p ? Math.max(0, p.ab.srv - 1) * 6.2 : 0;
+      }
+
+      // ブロックのうまい選手：当てる面を相手コートへ向けて、跳ね返りをコートの中へ落とす（うまいほど、うまくいく割合が高い）
+      steer(p) {
+        const b = this.ball,
+          s = -p.side,
+          fall = y => (y + Math.sqrt(y * y + 2 * G * Math.max(0, b.p.y - R))) / G;
+        if (this.rnd() >= p.ab.blk) return;
+        let vy = clamp(b.v.y, -1, 2.5),
+          t = fall(vy),
+          x = s * clamp(s * (b.p.x + b.v.x * t), 1.3, CL - 1.2),
+          z = clamp(b.p.z + b.v.z * t, 0.7 - CW, CW - 0.7),
+          vx = 0;
+        for (let i = 0; i < 16; i++) {
+          t = fall(vy);
+          vx = (x - b.p.x) / t;
+          const n = Math.max(0, -b.p.x / vx);
+          if (b.p.y + vy * n - (G * n * n) / 2 > netTop(b.p.z) + R + 0.06) break;
+          vy += 0.25;
+        }
+        b.v = V(vx, vy, (z - b.p.z) / t);
+        this.path = null;
+      }
+    }
+  );
+})();

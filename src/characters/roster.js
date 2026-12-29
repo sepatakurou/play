@@ -1,0 +1,25 @@
+// キャラの名簿。キャラは1人1ファイルで、このフォルダに置く。画面に並ぶ順は index.html で読む順
+//
+// id    保存に使う名前（あとから変えない）
+// name / type  名前と、ひとことの説明（日本語。ほかの言葉は src/lang/）
+// price コインの数（0 は、はじめから使える）
+// ab    能力 [アタック, サーブ, レシーブ, スピード, ブロック]（1〜10、5 がはじめからいる選手）
+// look  見た目：mix = 6つの顔をどう混ぜるか、hair = 髪の形（buzz = 坊主、shine = 髪の明るさ）、tone = 肌の色、hairc = 髪の色、
+//       fit = 体つき [胸, うで, もも, ふくらはぎ]（m）、wrap = サポーター [場所, 左右, どこから, どこまで]
+// form / motion  専用の動きの名前と、その表。無ければ基本の動き（src/motion/form-*.js）を使う
+// face  選ぶ画面の小さな顔（1枚、またはポジションごとに3枚）
+(() => {
+  'use strict';
+  const CHARACTERS = [];
+  const STYLE = {};
+  const addCharacter = ({ motion, ...character }) => {
+    if (motion) STYLE[character.form] = motion;
+    if (character.look) character.look.id = character.id;
+    CHARACTERS.push(character);
+  };
+
+  // サポーターを左右の両方につける
+  const both = (place, from, to) => ['L', 'R'].map(side => [place, side, from, to]);
+
+  Object.assign(Takraw, { CHARACTERS, STYLE, addCharacter, both });
+})();

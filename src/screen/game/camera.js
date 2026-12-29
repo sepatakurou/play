@@ -1,0 +1,135 @@
+// カメラ：後方・中継・コート際、開始画面、着せ替え、得点のあとの寄り
+(() => {
+  'use strict';
+  const T3 = self.THREE;
+  const flow = self.TakrawFlow;
+  const $ = q => document.querySelector(q);
+  const Wear = self.TakrawWear;
+  const Game = self.TakrawGame;
+  if (!Game.gl) return;
+  const { panel, LITE, cam } = Game; // screen/game/stage.js
+  const { st } = Game; // screen/game/state.js
+  const { SPOTZ, shopC } = Game; // screen/game/dressing.js
+  const { A, B, cPos, cLook } = Game; // screen/game/draw-parts.js
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let zoom = 0;
+  Game.kick = 0;
+  Game.glide = 0;
+  const hero = new T3.Vector3();
+  const D = new T3.Vector3();
+  const scorer = () => {
+    const l = Game.m.touch?.last;
+    return l && l.side === (Game.m.won ? 1 : -1)
+      ? l
+      : Game.m.all.find(p => p.side === (Game.m.won ? 1 : -1) && p.act) || Game.m.all[Game.m.won ? 4 : 1];
+  };
+
+  function camera(dt) {
+    const b = Game.m.ball.p,
+      r = LITE ? Game.pr : panel.getBoundingClientRect(),
+      wide = !Game.cnr && r.width > 0 && r.width < Game.W * 0.7,
+      asp = (wide ? r.left : Game.W) / Game.H,
+      far = Math.max(Game.cnr ? 1.17 : 1, 1.12 / asp) /* スマホでは少し引いて、足もとまで写す */,
+      z = Math.max(-1, Math.min(1, b.z / 4));
+    cam.fov = 38;
+
+    // 縦長の画面：下がりすぎると客席の裏に入るので、客席の上から球を追う
+    if (st.cam === 'side' && asp < 0.9) {
+      const x = Math.max(-2.6, Math.min(2.6, b.x * 0.62));
+      A.set(x, 5.7, 14.4);
+      B.set(x, 1.3, 0);
+      cam.fov = Math.min(58, (Math.atan(0.325 / asp) * 360) / Math.PI);
+    } else if (st.cam === 'side') {
+      const d = 9.3 * Math.max(1, 1.42 / asp);
+      A.set(b.x * 0.12, 2.5 + d * 0.1, d);
+      B.set(b.x * 0.16, 1.55, 0);
+    } else if (st.cam === 'low') {
+      const u = Game.m.user.p;
+      A.set(-7.7, 1.15, 4.1 * Math.max(1, 0.8 / asp));
+      B.set(0.2, 1.65 + Math.max(0, b.y - 2.4) * 0.16, -0.3 + z * 0.4);
+      cam.fov = 44;
+    } else {
+      A.set(-10.4 - (far - 1) * 5.2, 3.7 + (far - 1) * 2.4, z * 0.55);
+      B.set(0.7, 1.12 + Math.max(0, b.y - 3) * 0.1, z * 0.3);
+    }
+    // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
+    const Z = flow.shop(),
+      M = !Z && flow.open && flow.mode === 'title',
+      U = flow.huddle(),
+      wd = Game.W > 700 && Game.W > Game.H;
+    if (M || U) {
+      const a = still.matches ? 0.5 : Game.clock * (M ? 0.05 : 0.09) + 0.5,
+        c = U ? -2.6 : 0;
+      A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, Math.sin(a) * (M ? 5.7 : 4.4));
+      B.set(c, M ? 1.25 : 1.05, 0);
+      cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / Game.H)));
+    }
+    // 着せ替え：正面と背中を、順番にゆっくり見せる
+    const edge = Z && wd ? $('#slot').getBoundingClientRect().right : 0;
+    if (Z) {
+      const s = Game.shopT / 7,
+        e = Math.max(0, Math.min(1, ((s % 1) - 0.64) / 0.36)),
+        turn = Z === 'trail' ? 2 * Math.round(Game.shopA / 2 / Math.PI) : Math.floor(s) + e * e * (3 - 2 * e);
+      Game.shopA += (Math.PI * turn - Game.shopA) * (1 - Math.exp(-dt * 5));
+      const a = still.matches ? 0.2 : Game.shopA + 0.24 * Math.sin(Game.shopT * 0.8),
+        one = Z === 'man' /* 選手をえらぶときは、その1人に寄る */,
+        h = one
+          ? Math.max(2.1, ((wd ? 1.7 : 1.25) * Game.H) / (Game.W - edge))
+          : Math.max(2.5, (2.8 * Game.H) / (Game.W - edge));
+      shopC.lerp(
+        D.set(one && Wear.pos ? -5.25 : one ? -4.75 : -5.2, one ? 1.02 : 0.98, one ? SPOTZ[Wear.pos] : 0),
+        Game.camInit ? 1 - Math.exp(-dt * 5) : 1
+      );
+      A.set(shopC.x + Math.cos(a) * 4.5, 1.35, shopC.z + Math.sin(a) * 4.5);
+      B.copy(shopC);
+      cam.fov = (Math.atan(h / 9) * 360) / Math.PI;
+    }
+    // 得点のあとは、決めた選手へ少し寄る
+    const g = !still.matches && !M && !U && !Z && Game.m.phase === 'dead' && scorer();
+    zoom += ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5)));
+    if (g) {
+      D.set(g.p.x, 1.05, g.p.z);
+      hero.lerp(D, zoom < 0.05 ? 1 : 1 - Math.exp(-dt * 5));
+    }
+    if (zoom > 0.002) {
+      A.lerp(hero, 0.3 * zoom);
+      B.lerp(hero, 0.62 * zoom);
+    }
+    Game.glide = Math.max(0, Game.glide - dt);
+    const k = Game.camInit
+      ? 1 - Math.exp(-dt * (Z ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4))
+      : 1;
+    cPos.lerp(A, k);
+    cLook.lerp(B, k);
+    Game.camInit = true;
+    Game.kick *= Math.exp(-dt * 7);
+    cam.fov -= Game.kick * 0.9;
+    const w = Game.clock * 47;
+    cam.position.copy(cPos);
+    cam.position.y += Math.sin(w) * 0.02 * Game.kick;
+    cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * Game.kick;
+    cam.lookAt(cLook);
+    cam.aspect = Game.W / Game.H;
+    cam.setViewOffset(
+      Game.W,
+      Game.H,
+      Z ? -edge / 2 : M || U ? (wd ? -Game.W * 0.17 : 0) : wide ? (Game.W - r.left) / 2 : 0,
+      Z
+        ? wd
+          ? 0
+          : Game.H * 0.25
+        : M || U
+          ? wd
+            ? 0
+            : Game.H * 0.2
+          : Game.cnr || wide || !r.width
+            ? 0
+            : -(r.bottom - 150) / 2,
+      Game.W,
+      Game.H
+    );
+  }
+
+  Object.assign(Game, { still, camera });
+})();

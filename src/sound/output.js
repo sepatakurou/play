@@ -1,0 +1,176 @@
+// 音を鳴らす土台：大きさ、左右、体育館の響き、客席の声
+(() => {
+  'use strict';
+  const Sound = self.TakrawSound;
+  const { SR, db, cl, rng, bank, prepare } = Sound; // sound/synth.js
+
+  // 大きさ（音ごとの基準、dB）と、体育館の響きへ送る量
+  const LEVEL = {
+    spike: [-0.5, 0.3],
+    inside: [-3.5, 0.26],
+    thigh: [-5, 0.22],
+    head: [-4, 0.24],
+    sole: [-9, 0.22],
+    body: [-4, 0.26],
+    floor: [-6, 0.3],
+    step: [-23, 0.16],
+    land: [-13, 0.24],
+    palm: [-15, 0.24],
+    boom: [-7, 0.2],
+    net: [-17, 0.16],
+    tape: [-12, 0.24],
+    whoosh: [-21, 0.1],
+    pip: [-22, 0.5],
+    peep: [-19, 0.5],
+    fweet: [-18, 0.55],
+  };
+  let out;
+  let room;
+  let seats;
+  Sound.calm = undefined;
+  Sound.wild = undefined;
+  let clips = {};
+  let ear = { x: -10, y: 3.7, z: 0, rx: 0, rz: 1 };
+  let busy = 0;
+  let lastV = {};
+  const toBuf = (ac, d) => {
+    const b = ac.createBuffer(1, d.length, SR);
+    b.copyToChannel(d, 0);
+    return b;
+  };
+
+  // ac：音の出口。ふつうは AudioContext、点検では OfflineAudioContext
+  Sound.open = (ac, lite) => {
+    prepare();
+    Sound.ac = ac;
+    Sound.lite = lite;
+    Sound.now = () => ac.currentTime;
+    const g = (v, to) => {
+      const n = ac.createGain();
+      n.gain.value = v;
+      n.connect(to);
+      return n;
+    };
+    const lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -9;
+    lim.knee.value = 6;
+    lim.ratio.value = 10;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.14;
+    lim.connect(ac.destination);
+    out = g(Sound.vol ?? 1, lim);
+    const Z = ac.sampleRate /* 響きは端末の音の細かさに合わせる（違うと受け付けられない） */,
+      n = ((lite ? 1 : 1.5) * Z) | 0,
+      ch = lite ? 1 : 2,
+      h = ac.createBuffer(ch, n, Z),
+      r = rng(5);
+    for (let c = 0; c < ch; c++) {
+      const d = h.getChannelData(c);
+      let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / Z;
+        lp += (r() * 2 - 1 - lp) * (0.75 * Math.exp(-t * 2.6) + 0.1);
+        d[i] = t < 0.009 ? 0 : lp * Math.exp(-t * 4.6) * Math.min(1, (t - 0.009) / 0.02) * (1 - i / n);
+      }
+      for (let i = 0; i < 9; i++)
+        d[((0.009 + r() * 0.05) * Z) | 0] += (r() < 0.5 ? -1 : 1) * (1.6 - i * 0.13);
+    }
+    room = ac.createConvolver();
+    room.buffer = h;
+    room.connect(g(1, out));
+    seats = g(1, out);
+    for (const k in bank) clips[k] = bank[k].map(d => (d.getChannelData ? d : toBuf(ac, d)));
+    return Promise.all(
+      Object.entries(self.TakrawCrowd || {}).map(async ([k, c]) => {
+        const s = atob(c.d),
+          u = new Uint8Array(s.length);
+        for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i);
+        clips[k] = [await ac.decodeAudioData(u.buffer)];
+        if (c.b) {
+          const q = ac.createBufferSource(),
+            v = g(0, seats);
+          q.buffer = clips[k][0];
+          q.loop = true;
+          q.loopStart = c.a;
+          q.loopEnd = c.b;
+          q.connect(v);
+          q.start(0, c.a + Math.random() * (c.b - c.a));
+          if (k === 'murmur') Sound.calm = v;
+          else Sound.wild = v;
+        }
+      })
+    )
+      .then(() => {
+        Sound.feel.set = null;
+      })
+      .catch(() => {});
+  };
+
+  // k：音の種類、v：強さ 0..1、p：鳴る場所、o：{rate, wait}
+  Sound.play = (k, v = 1, p, o = {}) => {
+    if (Sound.log) Sound.log.push([k, +v.toFixed(2)]);
+    if (
+      !Sound.on ||
+      !Sound.ac ||
+      !clips[k]?.length ||
+      (busy > 28 && !Sound.test) ||
+      v <= 0.01 ||
+      (Sound.ac.state !== 'running' && !Sound.test)
+    )
+      return;
+    const ac = Sound.ac,
+      L = clips[k];
+    let i = (Math.random() * L.length) | 0;
+    if (L.length > 1 && i === lastV[k]) i = (i + 1) % L.length;
+    lastV[k] = i;
+    const n = ac.createBufferSource(),
+      g = ac.createGain(),
+      [lev, send] = LEVEL[k] || [0, 0];
+    let a = db(lev) * v,
+      w = send,
+      last = g,
+      pan = 0;
+    n.buffer = L[i];
+    n.playbackRate.value = (o.rate || 1) * (0.96 + Math.random() * 0.08);
+    if (p) {
+      const x = p.x - ear.x,
+        z = p.z - ear.z,
+        y = (p.y || 0) - ear.y,
+        d = Math.hypot(x, y, z);
+      a *= cl(9 / (d + 2), 0.45, 1.5);
+      w *= cl(d / 9, 0.6, 1.6);
+      pan = cl((x * ear.rx + z * ear.rz) / (d + 3), -1, 1) * 0.75;
+    }
+    g.gain.value = a;
+    n.connect(g);
+    if (ac.createStereoPanner && pan) {
+      last = ac.createStereoPanner();
+      last.pan.value = pan;
+      g.connect(last);
+    }
+    last.connect(LEVEL[k] ? out : seats);
+    if (w) {
+      const q = ac.createGain();
+      q.gain.value = w;
+      g.connect(q);
+      q.connect(room);
+    }
+    busy++;
+    n.onended = () => {
+      busy--;
+    };
+    n.start(Sound.now() + (o.wait || 0));
+  };
+  Sound.volume = v => {
+    Sound.vol = v;
+    if (out) out.gain.setTargetAtTime(v, Sound.now(), 0.12);
+  };
+  Sound.listen = (cam, V) => {
+    V.setFromMatrixColumn(cam.matrixWorld, 0);
+    ear.rx = V.x;
+    ear.rz = V.z;
+    ear.x = cam.position.x;
+    ear.y = cam.position.y;
+    ear.z = cam.position.z;
+  };
+})();

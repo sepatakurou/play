@@ -1,0 +1,696 @@
+/* スマホ、横向き、小さな画面での並べ方。上の2つを上書きするので、最後に読む */
+@media (max-width: 700px) and (orientation: portrait) {
+  #lang {
+    left: 16px;
+    right: auto;
+    top: 16px;
+  }
+  #menu[data-mode="title"] {
+    padding-top: 78px !important;
+  }
+  #menu {
+    align-items: end;
+    padding: 16px 16px 22px;
+    background: linear-gradient(180deg, #0c1d1a00 14%, #0c1d1ac7 46%, #0c1d1af2 72%);
+  }
+  #menu[data-mode="shop"] {
+    background: linear-gradient(180deg, #0c1d1a00 28%, #0c1d1ad9 46%, #0c1d1af2 60%);
+  }
+  #wear[data-slot="man"] {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84px;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+    scrollbar-width: none;
+  }
+  #menu .in {
+    width: 100%;
+    gap: 16px;
+  }
+  #load {
+    right: auto;
+    left: 16px;
+    top: 16px;
+    bottom: auto;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #menu {
+    padding: 10px 16px;
+    background: linear-gradient(90deg, #0c1d1af0, #0c1d1ad1 48%, #0c1d1a00 84%);
+  }
+  #menu .in {
+    width: min(470px, 66%);
+    gap: 9px;
+  }
+  #menu h2 {
+    font-size: 34px;
+  }
+  #ms {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  #opt {
+    gap: 7px;
+  }
+  #menu h3 {
+    margin-bottom: 3px;
+  }
+  .act button {
+    min-height: 46px;
+  }
+  #tally {
+    font-size: 13px;
+  }
+  #tally td,
+  #tally th {
+    padding: 1px 4px;
+  }
+  #tally tbody td {
+    font-size: 14px;
+  }
+  #sets b {
+    font-size: 26px;
+  }
+  #note {
+    margin: 0;
+    font-size: 13px;
+  }
+  #ban {
+    top: 26%;
+  }
+  #drills {
+    gap: 6px;
+  }
+  #drills button {
+    min-height: 46px;
+    padding: 4px 12px;
+    gap: 0;
+  }
+  #drills b {
+    font-size: 15px;
+  }
+  #menu[data-mode="drill"] .in {
+    gap: 7px;
+  }
+  #menu:is([data-mode="drill"], [data-mode="shop"]) h2 {
+    font-size: 26px;
+  }
+  #menu[data-mode="title"] #go {
+    flex-basis: 112px;
+    padding: 0 12px;
+  }
+  #menu[data-mode="title"] .act .sub {
+    flex: none;
+    padding: 0 16px;
+  }
+  #menu[data-mode="shop"] .in {
+    gap: 6px;
+  }
+  #purse {
+    font-size: 18px;
+  }
+  #wear {
+    gap: 6px;
+  }
+  #wear button {
+    min-height: 44px;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: 4px;
+    align-content: center;
+    align-items: center;
+    padding: 5px 3px;
+    text-align: left;
+    justify-items: start;
+  }
+  #wear canvas {
+    width: 36px;
+    grid-row: 1/3;
+  }
+  #wear b {
+    letter-spacing: -0.02em;
+  }
+  #wear button {
+    line-height: 1.2;
+  }
+  #wear b {
+    line-height: 1.2;
+  }
+  #gain b {
+    font-size: 20px;
+  }
+}
+@media (max-width: 860px) {
+  #ban {
+    right: 262px;
+  }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  #ban {
+    right: 0;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #menu[data-mode="shop"]:has(#card:not([hidden])) #note {
+    display: none;
+  }
+  #menu #slot button {
+    min-height: 36px;
+  }
+  #menu #spot button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  #card {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px 14px;
+  }
+  #card p b {
+    font-size: 17px;
+  }
+  #card p span {
+    font-size: 13px;
+  }
+  #card div {
+    grid-template-columns: 4.6em 1fr 1.1em;
+    gap: 4px;
+  }
+  #wear[data-slot="man"] {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -4px;
+    padding: 0 4px;
+  }
+  #wear[data-slot="man"] button {
+    display: grid;
+    grid-template-columns: none;
+    justify-items: center;
+    text-align: center;
+    padding: 5px 2px 4px;
+    gap: 0;
+  }
+  #wear[data-slot="man"] button > * {
+    grid-area: auto;
+    justify-self: center;
+  }
+  #wear[data-slot="man"] img {
+    width: 44px;
+    margin: 0;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  #menu[data-mode="shop"]:has(#card:not([hidden])) #note {
+    display: none;
+  }
+  #menu #spot button {
+    font-size: 12.5px;
+  }
+  #menu[data-mode="shop"] h2 {
+    font-size: 22px;
+  }
+  #menu[data-mode="shop"] .in > div:has(#purse) {
+    padding-right: 56px;
+  }
+  #purse {
+    font-size: 17px;
+  }
+}
+@media (max-width: 700px) and (max-height: 500px) and (orientation: landscape) {
+  #menu[data-mode="title"] #dress {
+    padding: 0 8px;
+    font-size: 13.5px;
+  }
+  #dress span {
+    margin-right: 0.4em;
+  }
+}
+@media (min-width: 701px) and (min-height: 501px) {
+  #wear[data-slot="man"] {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  #wear[data-slot="man"] button {
+    padding: 6px 2px 7px;
+  }
+  #wear[data-slot="man"] b {
+    font-size: 12px;
+  }
+}
+@media (max-height: 680px) and (min-width: 701px) and (min-height: 501px) {
+  #wear[data-slot="man"] img {
+    width: 46px;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #ban {
+    top: 120px;
+    padding: 9px 16px 10px;
+  }
+}
+@media (min-width: 701px) {
+  #menu:is([data-mode="result"], [data-mode="break"]) {
+    background: linear-gradient(90deg, #0c1d1af2, #0c1d1ae0 min(500px, 50%), #0c1d1a00 84%);
+  }
+}
+@media (max-height: 680px) and (min-width: 701px) and (min-height: 501px) {
+  #menu .in {
+    gap: 13px;
+  }
+  #menu h2 {
+    font-size: 44px;
+  }
+  #ms {
+    margin-top: 4px;
+  }
+  #tally td,
+  #tally th {
+    padding: 3px 4px;
+  }
+  .act button {
+    min-height: 48px;
+  }
+}
+@media (pointer: coarse) {
+  #help .tp {
+    display: grid;
+  }
+  #help .kb {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ban {
+    transition: none;
+    transform: none;
+  }
+  #gain b {
+    animation: none;
+  }
+}
+@media (max-width: 860px) {
+  aside {
+    width: 250px;
+    right: 12px;
+    top: 12px;
+  }
+  #pip {
+    height: 180px;
+  }
+  footer {
+    max-width: calc(100% - 290px);
+    left: 14px;
+  }
+  #score {
+    left: 14px;
+    top: 12px;
+  }
+  dd {
+    font-size: 17px;
+  }
+  dl div:first-child dd {
+    font-size: 24px;
+  }
+  dl {
+    gap: 4px 6px;
+  }
+  #msg {
+    left: calc(50% - 130px);
+  }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  /* 操作する所とコートの絵を分ける：ボタンは下の帯（横向きは左右の柱）に置き、コートには重ねない */
+  body {
+    --dk: 158px;
+    background: #0f2b27;
+  }
+  body:not(.menu) #stage {
+    bottom: var(--dk);
+  }
+  #keys {
+    display: none;
+  }
+  #pad {
+    display: block;
+  }
+  #stick {
+    position: fixed;
+    left: 18px;
+    bottom: 17px;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: #ffffff1f;
+    box-shadow: inset 0 0 0 2px #ffffff80;
+    touch-action: none;
+  }
+  #stick::before {
+    content: "";
+    position: absolute;
+    inset: -16px -14px -17px -18px;
+  }
+  #stick i {
+    position: absolute;
+    left: 36px;
+    top: 36px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--paper);
+    pointer-events: none;
+  }
+  #btns {
+    position: fixed;
+    right: 14px;
+    bottom: 12px;
+    width: min(196px, calc(100% - 172px));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #btns button {
+    height: 62px;
+    border-radius: 31px;
+    padding: 0;
+    white-space: nowrap;
+    touch-action: none;
+    font-size: 14px;
+    opacity: 0.42;
+    transition:
+      opacity 0.12s,
+      box-shadow 0.12s;
+  }
+  #btns [data-k="K"] {
+    background: var(--hit);
+    color: #fff;
+    grid-column: 1/-1;
+    font-size: 17px;
+  }
+  #btns .on {
+    opacity: 1;
+  }
+  #btns .now {
+    opacity: 1;
+    box-shadow: 0 0 0 4px var(--sun);
+  }
+  footer {
+    left: 160px;
+    right: 222px;
+    bottom: 20px;
+    max-width: none;
+  }
+  #bar {
+    justify-content: center;
+  }
+}
+@media (max-width: 600px) {
+  #tip {
+    left: 8px;
+    top: 120px;
+    max-width: calc(100% - 68px);
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  #data,
+  #speed,
+  #fps {
+    display: none;
+  }
+  #bar #sound {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    right: 8px;
+    top: 118px;
+  }
+  #sound span {
+    display: none;
+  }
+  footer {
+    left: 8px;
+    right: auto;
+    top: 68px;
+    bottom: auto;
+  }
+  aside {
+    right: 8px;
+    top: 8px;
+    width: var(--pw);
+    --pw: clamp(104px, 33vw, 150px);
+  }
+  #pip {
+    height: 102px;
+    border-radius: 12px;
+  }
+  #pip span {
+    left: 8px;
+    top: 8px;
+    padding: 1px 5px;
+    max-width: calc(100% - 14px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #score {
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - clamp(104px, 33vw, 150px) - 24px);
+  }
+  #score div {
+    white-space: nowrap;
+  }
+  #score div:has(em:not([hidden])) {
+    gap: 4px;
+    padding: 2px 6px;
+  }
+  #score b {
+    font-size: 24px;
+  }
+  #score div {
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+  #score h1 {
+    font-size: 13px;
+    padding: 3px 10px;
+  }
+  #msg {
+    left: 50%;
+    top: 36%;
+    font-size: 18px;
+  }
+  #tip:not([hidden]) ~ #msg {
+    top: max(36%, 226px);
+  }
+  #bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #bar button,
+  #bar select {
+    padding: 0 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  #cam {
+    background: none;
+    padding: 0;
+  }
+  #cam button {
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 44px;
+    box-shadow: none;
+  }
+  #cam [aria-pressed="false"] {
+    display: none;
+  }
+  #cam button::before {
+    content: "視点：";
+  }
+  :lang(en) #cam button::before {
+    content: "View: ";
+  }
+  :lang(th) #cam button::before {
+    content: "มุม: ";
+  }
+}
+@media (max-width: 350px) {
+  #btns button:not([data-k="K"]) {
+    font-size: 13px;
+  }
+  #score div,
+  #score div:has(em:not([hidden])) {
+    gap: 3px;
+    padding: 2px 5px;
+  }
+  #menu h2 {
+    font-size: 36px;
+  }
+  #ms {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  :is(:lang(th), :lang(en)) #score div {
+    gap: 5px;
+    padding: 2px 6px;
+  }
+  #score div:has(em:not([hidden])) {
+    gap: 3px;
+    padding: 2px 4px;
+  }
+  #score div:has(em:not([hidden])) b {
+    font-size: 20px;
+  }
+  #score div:has(em:not([hidden])) em {
+    min-width: 17px;
+  }
+}
+@media (pointer: coarse) and (min-width: 601px) and (max-height: 500px) {
+  body {
+    --lw: 150px;
+    --rw: 180px;
+  }
+  body:not(.menu) #stage {
+    left: var(--lw);
+    right: var(--rw);
+    bottom: 0;
+  }
+  #stick {
+    left: 13px;
+    bottom: 16px;
+  }
+  #btns {
+    right: 12px;
+    bottom: 16px;
+    width: 156px;
+  }
+  #tip {
+    left: calc(var(--lw) + 8px);
+    right: calc(var(--rw) + 142px);
+    top: 8px;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 6px 10px;
+  }
+  #data,
+  #speed,
+  #fps {
+    display: none;
+  }
+  #score {
+    left: 8px;
+    top: 8px;
+    width: 134px;
+    grid-template-columns: 1fr;
+  }
+  #score h1 {
+    font-size: 13px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #score div:has(em:not([hidden])) {
+    gap: 6px;
+  }
+  #score div {
+    padding: 1px 10px;
+    font-size: 13px;
+  }
+  #score div + div {
+    border-left: 0;
+    border-top: 1px solid #ddd6c4;
+  }
+  #score b {
+    font-size: 22px;
+    margin-left: auto;
+  }
+  #s1 b {
+    order: 3;
+  }
+  #s1 em {
+    order: 2;
+  }
+  #s1 i {
+    order: -1;
+  }
+  #bar #sound {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    left: 98px;
+    top: 112px;
+  }
+  #sound span {
+    display: none;
+  }
+  aside {
+    width: 126px;
+    right: calc(var(--rw) + 8px);
+    top: 8px;
+  }
+  #pip {
+    height: 92px;
+    border-radius: 12px;
+  }
+  #pip span {
+    left: 8px;
+    top: 8px;
+    padding: 1px 5px;
+    max-width: calc(100% - 14px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  footer {
+    left: 8px;
+    right: auto;
+    bottom: auto;
+    top: 112px;
+  }
+  #bar button {
+    padding: 0 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #cam {
+    position: fixed;
+    right: 12px;
+    top: 8px;
+    width: 156px;
+  }
+  #ban {
+    left: var(--lw);
+    right: var(--rw);
+    top: 50px;
+    padding: 7px 12px 9px;
+  }
+  #btns button {
+    font-size: 13px;
+  }
+  #btns [data-k="K"] {
+    font-size: 16px;
+  }
+  #msg {
+    left: calc(50% + (var(--lw) - var(--rw)) / 2);
+    top: 32%;
+    font-size: 18px;
+  }
+}

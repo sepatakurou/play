@@ -1,0 +1,46 @@
+// いまの試合と練習の様子（セット、集計、待ち時間）。ほかのファイルからは Play.… で読み書きする
+(() => {
+  'use strict';
+  const Play = (self.TakrawPlay = {});
+  if (!self.TakrawGame.gl) return;
+
+  Play.hook = null;
+  const $ = q => document.querySelector(q);
+  const LEN = [
+    { goal: 5, need: 1, name: '5点の短い試合' },
+    { goal: 15, need: 1, name: '15点の1セット' },
+    { goal: 15, need: 2, name: '2セット先取（1セット15点）' },
+  ];
+  const NUM = ['1', '7', '10', '1', '4', '9'];
+  const soft = matchMedia('(pointer:coarse)').matches;
+  const box = $('#menu');
+  const go = $('#go');
+  const alt = $('#alt');
+  const ban = $('#ban');
+  const tip = $('#tip');
+  const flow = (self.TakrawFlow = { mode: 'title', open: true, paused: false, len: 1, ready: false });
+  // sets = 終わったセットの点、won = 取ったセット数、tal = 得点の集計、gain = もらったコイン、slot = 着せ替えのどの棚か、
+  // wait = 次の画面までの秒、age = 画面を出してからの秒、banT = 大きな文字の残り秒、said = 最後に知らせた場面、hurry = ボタンで先へ進めるか
+  Play.sets = [];
+  Play.won = [0, 0];
+  Play.tal = null;
+  Play.gain = 0;
+  Play.slot = 'man';
+  Play.wait = 0;
+  Play.age = 0;
+  Play.banT = 0;
+  Play.said = '';
+  Play.hurry = false;
+
+  // いまの練習 { id, k, step, n, ok, run, own, end }
+  Play.D = null;
+  const blank = () => ({ by: [{}, {}], man: [0, 0, 0, 0, 0, 0], fast: [0, 0], rally: 0, last: null });
+  const rule = () => LEN[flow.len];
+  const text = (q, t) => {
+    const e = $(q);
+    e.textContent = t;
+    e.hidden = !t;
+  };
+
+  Object.assign(Play, { $, NUM, soft, box, go, alt, ban, tip, blank, rule, text });
+})();
