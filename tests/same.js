@@ -19,7 +19,10 @@ function start(S, team) {
 
 function different(a, b) {
   if (['x', 'y', 'z'].some(k => a.ball.p[k] !== b.ball.p[k])) return '球';
-  const i = a.all.findIndex((p, n) => p.cur.some((v, j) => !Object.is(v, b.all[n].cur[j])));
+  // 片方の版にしかない骨は比べない（骨は、並びの最後に足す）
+  const i = a.all.findIndex((p, n) =>
+    b.all[n].cur.some((v, j) => j < p.cur.length && !Object.is(v, p.cur[j]))
+  );
   return i < 0 ? '' : `選手${i}`;
 }
 

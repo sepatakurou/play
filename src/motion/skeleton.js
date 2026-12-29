@@ -28,6 +28,7 @@
     'heaF',
     'heaU',
     'palR',
+    'palL',
   ];
   const IDX = {};
   J.forEach((n, i) => (IDX[n] = i * 3));

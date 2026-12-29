@@ -507,6 +507,8 @@
             d = norm(sub(e[2], e[1]));
           put('palR', zw > 0 ? mix(cf, cross(d, palm(d, this.yaw)), smooth(zw * 2)) : cf);
         }
+        // 床につく左手の、指先の向き（長さは強さ。0 なら腕の流れにまかせる）
+        put('palL', A && A.X && A.X.palm && A.sg > 0 ? this.wayKey(A.X.palm, k) : V());
         ['L', 'R'].forEach((c, i) => {
           const F = this.feet[i],
             o = this.footOut(F),

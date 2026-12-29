@@ -444,12 +444,22 @@
             a = soft(a) * smooth(0.12, 0.5, l);
           }
           th.copy(nt).applyAxisAngle(fa, a);
+          // 指先の向きが決まっている左手：床につく前から、手のひらをその向きへ回しておく
+          const to = t[23].set(0, 0, 0),
+            tl = s === 'L' ? Math.min(1, g('palL', to).length()) : 0;
+          if (tl > 0) {
+            to.normalize();
+            const f = t[20].set(-to.z, 0, to.x);
+            f.addScaledVector(fa, -f.dot(fa)).normalize();
+            th.applyAxisAngle(fa, Math.atan2(t[22].crossVectors(th, f).dot(fa), th.dot(f)) * tl);
+          }
           const low = ha.y + hd.y * HANDL,
-            k = 1 - smooth(0.0, 0.16, low - 0.012);
+            k = 1 - smooth(0.0, 0.16 + 0.12 * tl, low - 0.012);
           if (k > 0) {
             const h = t[21].set(hd.x, 0, hd.z);
             h.addScaledVector(cz, 0.5 * (1 - smooth(0.1, 0.6, h.length()))).setY(0);
             h.normalize();
+            if (tl > 0) h.lerp(to, tl).setY(0).normalize();
             const vy = clamp((0.02 - ha.y) / HANDL, -0.95, 0.2),
               c = Math.sqrt(1 - vy * vy);
             h.multiplyScalar(c).setY(vy);
