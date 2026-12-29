@@ -240,7 +240,7 @@
             smooth((k - A.kj) / 34)
           );
         }
-        if (A.X && k > A.kc) this.kneeUp(F, A, k);
+        if (A.X && !A.X.free && k > A.kc) this.kneeUp(F, A, k);
         // 踏み切った脚は、ひざをネットから離れる側へ曲げてたたむ
         if (A.hi && !kick)
           F.pole = add(
@@ -304,6 +304,14 @@
                 s0 = this.shinDir(F);
               F.hold = false;
               F.pos = add(mix(A.at(...keyAt(q.p, t)), to, z), UP, ANK);
+              // 上げたまま着地した足は、宙にあった場所と速さから続ける
+              if (!q.t[0]) {
+                w.o ||= [
+                  sub(F.prev, F.pos),
+                  sub(F.vel, mul(sub(A.at(...keyAt(q.p, DT)), A.at(...keyAt(q.p, 0))), HZ)),
+                ];
+                F.pos = add(F.pos, herm(w.o[0], w.o[1], V(), V(), 0.2, Math.min(1, t / 0.2)));
+              }
               const a = norm(mix(norm(add(mul(B.f, 0.6), s0, -0.6)), d, z));
               F.a = norm(mix(F.a, a, 0.12));
               F.u = perp(mix(F.u, mix(s0, UP, z), 0.16), F.a);
@@ -311,7 +319,7 @@
             F.heel = q.h ? q.h * smooth((t - q.t[1]) / 0.08) : 0;
           }
           this.airPole(F, 0.2);
-          this.kneeUp(F, A, this.k);
+          if (!A.X.free) this.kneeUp(F, A, this.k);
           this.kneeOff(F);
           return;
         }

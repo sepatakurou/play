@@ -237,7 +237,9 @@
         const tuck =
           A && A.kind === 'back' && air
             ? 0.75 * smooth((k - A.kj) / 40) * (1 - smooth((k - A.kc - 40) / 30))
-            : 0;
+            : A && A.X && A.X.N
+              ? keyAt(A.X.N, (k - A.kl) * DT)[0]
+              : 0;
         let hf =
           tilt > 0.5 || tuck > 0.3
             ? norm(add(add(mul(cf, 0.7), lk, 0.6 * (1 - tuck)), up, -0.7 * tuck))

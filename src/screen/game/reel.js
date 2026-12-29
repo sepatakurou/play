@@ -68,6 +68,9 @@
       slow: { at: [-2.4, 0.1, -2.5], up: 1.15, w: 2.8, h: 2.7, rate: 0.5, run: 0.3 },
     },
   };
+
+  // ローリングのゆっくりは、味方の背中がかぶらない側から見せる
+  SHOT.roll = { ...SHOT.spike, slow: { ...SHOT.spike.slow, at: [-3.7, 0.25, -1.3] } };
   const shotOf = k => SHOT[k] || (SCENES[k].drill === 'serve' ? SHOT.serve : SHOT.spike);
 
   const label = t => {

@@ -239,7 +239,7 @@
             A.fg = norm(inWay(A.wf, V(-0.88, 0, -0.47)));
             const Z = M.Z || FALLZ;
             A.at = at;
-            A.leadG = at(...Z.lead);
+            A.leadG = Z.lead ? at(...Z.lead) : null; // 書いていなければ、逆の足は宙に上げたまま着地する
             A.kickG = at(...Z.kick);
             A.hands = [-1, 1].map(s => (s === sg ? at(...Z.h1) : at(...Z.h0)));
             A.PS = at(...Z.ps);
