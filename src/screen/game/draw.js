@@ -71,12 +71,13 @@
     gl.setScissorTest(false);
     gl.setViewport(0, 0, Game.W, Game.H);
     gl.clear();
-    const sd = st.hold ? dt : dt * st.speed;
+    const M = Game.reel /* 選手の特徴の映像 */,
+      sd = M ? dt * M.rate : st.hold ? dt : dt * st.speed;
     men.forEach((f, i) => {
       const p = Game.m.all[i],
         F = mixTo(p.old, 0, p.cur, 0, t, bufs[i]),
         L = lives[i];
-      if (!st.plain) {
+      if (!st.plain && !(M && M.slow)) {
         L.tick(Game.m, p, sd);
         L.apply(F);
       } else L.hov = null;
@@ -88,7 +89,8 @@
         F = bufs[i],
         L = lives[i],
         s = softs[i];
-      f.g.visible = true;
+      f.g.visible = i < 3 || !M || M.foes;
+      if (!f.g.visible) return;
       s.tick(F, sd);
       s.hands(F, sd, {
         type: p.act?.type,
@@ -107,7 +109,7 @@
     });
     ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
     const Z = flow.shop();
-    if (Z) {
+    if (Z && !M) {
       Game.shopT += dt;
       ball.position.set(...(Z === 'trail' ? orbit(Game.shopT) : [-4.35, S.R, 0.42]));
     }
@@ -115,11 +117,11 @@
     light(0, 0, 8);
     camera(dt);
     cam.updateMatrixWorld();
-    trail.visible = Z ? Z === 'trail' : Game.m.phase === 'rally' || Game.m.phase === 'dead';
-    if (trail.visible) trail.side(Z ? true : Game.m.lastSide === 0, Game.m.k);
+    trail.visible = Z && !M ? Z === 'trail' : Game.m.phase === 'rally' || Game.m.phase === 'dead';
+    if (trail.visible) trail.side(Z && !M ? true : Game.m.lastSide === 0, Game.m.k);
     if (trail.visible)
       trail.update(
-        Z
+        Z && !M
           ? i => orbit(Game.shopT - i * 0.014)
           : i => {
               const k = (Math.max(0, Game.m.k - i * 2) % S.RING) * 7;

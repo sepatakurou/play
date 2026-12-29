@@ -42,6 +42,7 @@
     if (!st.demo) Game.m.stick = a;
     flow.tick(dt);
     if (!st.hold && !flow.paused) advance(dt * st.speed);
+    Game.roll(dt);
     Game.shown += dt;
     Game.cheer *= 1 - dt * 0.55;
     hall.t.value = Game.clock;

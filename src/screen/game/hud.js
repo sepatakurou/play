@@ -226,7 +226,7 @@
         ? Math.min(y + 18, Game.H - 66) + 'px'
         : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 5 + 'px';
     }
-    const L = Game.m.phase === 'rally' && Game.m.land;
+    const L = Game.m.phase === 'rally' && !Game.reel && Game.m.land;
     land.visible = land2.visible = !!L;
     // 自分のレシーブでは、受ける選手の足もとへ輪が閉じていき、押してよいあいだは緑になる
     if (L) {

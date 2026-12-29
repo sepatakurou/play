@@ -71,6 +71,7 @@ self.TakrawText.en = {
     'Win: {0} coins (5 points), {1} (1 set), {2} (3 sets)\nYou still get half if you lose',
   '選手と着せ替え': 'Players & style',
   '選手': 'Players',
+  '技を見る': 'Watch the move',
   'サーバー': 'Server',
   'トサー': 'Feeder',
   'アタッカー': 'Striker',
@@ -161,6 +162,8 @@ self.TakrawText.en = {
   '自分へトス': 'Set to self',
   'ヘディングアタック': 'Header attack',
   'フェイントサーブ': 'Drop serve',
+  'インサイドサーブ': 'Inside-foot serve',
+  '走ってトス': 'Running set',
   // 合図（キーボード）
   'K 長押しでサーブ／L フェイント': 'Hold K to serve / L drop serve',
   'K 長押しでサーブ': 'Hold K to serve',

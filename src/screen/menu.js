@@ -92,7 +92,7 @@
     else text('#note', '');
     const shop = mode === 'shop';
     for (const q of ['#slot', '#wear', '#purse']) $(q).hidden = !shop;
-    $('#spot').hidden = $('#card').hidden = true;
+    $('#spot').hidden = $('#card').hidden = $('#reel').hidden = true;
     $('#gain').hidden = mode !== 'result' || !Play.gain;
     $('#gain').innerHTML = `<b>${Play.coin('+' + Play.gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
     $('#dress').hidden = mode !== 'title' && mode !== 'result';

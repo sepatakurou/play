@@ -16,6 +16,10 @@
   #menu[data-mode="shop"] {
     background: linear-gradient(180deg, #0c1d1a00 28%, #0c1d1ad9 46%, #0c1d1af2 60%);
   }
+  #menu #reel {
+    left: 16px;
+    right: auto;
+  }
   #wear[data-slot="man"] {
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -160,6 +164,10 @@
   }
   #menu #slot button {
     min-height: 36px;
+  }
+  #menu #reel {
+    right: 76px;
+    top: 16px;
   }
   #menu #spot button {
     min-height: 36px;

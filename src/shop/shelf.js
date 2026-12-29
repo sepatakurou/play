@@ -22,6 +22,14 @@
         : T('{0}コインでもらう', o.price);
   };
   const SPOT = ['サーバー', 'トサー', 'アタッカー'];
+  // 棚に並べる物。選手は、そのポジションの選手だけ。もう持っているほかの選手は後ろに並べ、今までどおり、どのポジションでも使える
+  const JOB = 'STA';
+  const stock = () => {
+    const l = W.LIST[Play.slot];
+    if (Play.slot !== 'man') return l;
+    const mine = o => !o.job || o.job === JOB[W.pos];
+    return [...l.filter(mine), ...l.filter(o => !mine(o) && W.owns(o))];
+  };
   const ABLE = ['アタック', 'サーブ', 'レシーブ', 'スピード', 'ブロック'];
 
   function shelf() {
@@ -34,8 +42,9 @@
       box = $('#wear'),
       key = Play.slot + W.pos + T('せぱたくろう'),
       man = Play.slot === 'man';
-    $('#spot').hidden = $('#card').hidden = !man;
+    $('#spot').hidden = $('#card').hidden = $('#reel').hidden = !man;
     box.dataset.slot = Play.slot;
+    if (!$('#reel').classList.contains('on')) $('#reel').textContent = T('技を見る');
     {
       const how = T(
         '勝つと 5点で{0}・1セットで{1}・3セットで{2}コイン\n負けても半分もらえます',
@@ -58,9 +67,10 @@
       box.scrollLeft = 0;
       box.dataset.key = key;
       box.replaceChildren(
-        ...W.LIST[Play.slot].map(o => {
+        ...stock().map(o => {
           const b = document.createElement('button');
           b.dataset.id = o.id;
+          if (man && o.job && o.job !== JOB[W.pos]) b.className = 'away';
           b.append(W.thumb(Play.slot, o));
           b.insertAdjacentHTML('beforeend', `<b>${T(o.name)}</b><span></span>`);
           return b;
@@ -112,6 +122,7 @@
   $('#spot').addEventListener('click', e => {
     const i = [...e.currentTarget.children].indexOf(e.target.closest('button'));
     if (i >= 0 && i !== W.pos) {
+      Play.hook.reel();
       W.pos = i;
       Play.hook.dress('man');
       shelf();
@@ -123,6 +134,15 @@
     W.try(Play.slot, b.dataset.id);
     Play.hook.dress(Play.slot);
     shelf();
+    reel();
+  });
+  // 選手を押すと、その人の技の映像が流れる
+  const reel = () => {
+    if (Play.slot === 'man') Play.hook.reel(W.now('man'), W.pos);
+  };
+  $('#reel').addEventListener('click', e => {
+    e.currentTarget.blur();
+    reel();
   });
 
   Object.assign(Play, { coin, shelf });

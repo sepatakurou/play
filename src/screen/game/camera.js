@@ -84,6 +84,8 @@
       A.set(shopC.x + Math.cos(a) * 4.5, 1.35, shopC.z + Math.sin(a) * 4.5);
       B.copy(shopC);
       cam.fov = (Math.atan(h / 9) * 360) / Math.PI;
+      // 特徴の映像。縦長の画面では、上の4割だけが見えている
+      if (Game.reel) cam.fov = Game.frame(Game.reel, A, B, Game.W - edge, wd ? Game.H : Game.H * 0.42);
     }
     // 得点のあとは、決めた選手へ少し寄る
     const g = !still.matches && !M && !U && !Z && Game.m.phase === 'dead' && scorer();
@@ -118,7 +120,7 @@
       Z
         ? wd
           ? 0
-          : Game.H * 0.25
+          : Game.H * (Game.reel ? 0.29 : 0.25)
         : M || U
           ? wd
             ? 0

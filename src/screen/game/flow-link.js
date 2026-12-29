@@ -50,6 +50,7 @@
       Game.glide = 1.6;
     },
     demo: () => {
+      Game.halt();
       st.demo = true;
       fresh(false);
     },
@@ -66,6 +67,8 @@
       if (!s || s === 'uni') Game.dress();
       if (!s || s === 'trail') tint();
     },
+    // 選手の特徴の映像（o が無ければ、やめる）
+    reel: (o, pos) => (o ? Game.play(o, pos) : Game.halt()),
     got: () => Game.snd.play('clap', 0.5),
     quiet: k => {
       Game.drop();

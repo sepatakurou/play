@@ -11,6 +11,8 @@
     type: 'どんな球もやわらかく受ける',
     price: 800,
     ab: [4, 4, 9, 7, 4],
+    job: 'S',
+    show: ['inside', 'dink'],
     look: {
       mix: [-0.2, 0.1, 1.1, 0, 0, 0],
       hair: 3,
