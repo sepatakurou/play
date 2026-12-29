@@ -11,7 +11,7 @@
 
   const st = { cam: 'back', speed: 1, level: 0, demo: true };
   // みんなで使う状態。m = いまの試合、acc = まだ計算していない時間、replay = 小窓に出す一打、pend = 記録を待っている一打、
-  // rt = 小窓の再生位置、hand = 手で止めている残り秒、shown = 小窓に出してからの秒、charge = ためているサーブ、
+  // rt = 小窓の再生位置、hand = 手で止めている残り秒、shown = 小窓に出してからの秒、
   // W・H = 絵の大きさ、msgT = 短い文字の残り秒、cheer = 客席の盛り上がり
   Game.m = undefined;
   Game.acc = 0;
@@ -20,16 +20,21 @@
   Game.rt = 0;
   Game.hand = 0;
   Game.shown = 0;
-  Game.charge = null;
   Game.W = 1;
   Game.H = 1;
   Game.msgT = 0;
   Game.cheer = 0;
 
-  function fresh(human, goal = 15, drill = null) {
-    Game.m = new S.Match({ seed: (Date.now() & 0xffff) + 3, level: human ? st.level : 1, human, drill });
+  function fresh(human, goal = 15, drill = null, steady = 0) {
+    Game.m = new S.Match({
+      seed: (Date.now() & 0xffff) + 3,
+      level: human ? st.level : 1,
+      human,
+      drill,
+      steady,
+    });
     Game.acc = 0;
-    Game.charge = Game.pend = null;
+    Game.pend = null;
     Game.m.goalPts = human ? goal : 1e9;
     if (human) Game.m.team[0].forEach((p, i) => (p.ab = Wear.power(i)));
     paint();

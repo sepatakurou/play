@@ -40,6 +40,8 @@
       }
 
       velAt(k) {
+        // サーブの球がまだ手にあるうちは、投げの予定から
+        if (this.phase === 'throw' && !this.released && this.fall) return this.fall;
         return this.predict(k - this.k).v;
       }
 

@@ -39,12 +39,7 @@
     Game.clock += dt;
     if (Game.msgT > 0 && (Game.msgT -= dt) <= 0) $('#msg').style.opacity = 0;
     const a = axis();
-    if (Game.charge && !flow.open) {
-      Game.charge.t += dt;
-      S.aimStep(Game.charge, a, dt);
-    }
     if (!st.demo) Game.m.stick = a;
-    Game.m.wind = !!Game.charge;
     flow.tick(dt);
     if (!st.hold && !flow.paused) advance(dt * st.speed);
     Game.shown += dt;

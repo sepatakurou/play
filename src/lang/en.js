@@ -41,6 +41,12 @@ self.TakrawText.en = {
   '左のボタン': 'Left button',
   'レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）':
     'Receive (when the ring at your feet is green), and set to a teammate (hold longer for a higher ball).',
+  'サーブの緑': 'Green zone on serves',
+  '押すと投げ、そのぶれで緑の場所と幅が変わる。球が高いとおそめ、低いとはやめ。せまい緑で決めるほど、強いサーブになる':
+    'Pressing starts the throw, and the throw shifts the green. High ball: later. Low ball: earlier. The narrower the green, the stronger the serve',
+  'トスの高さ': 'Set height',
+  'アタックの緑は、少し高めのトスがいちばん広い。低すぎても、高すぎてもせまくなる':
+    'A slightly high set gives the widest green for the spike. Too low or too high makes it narrow',
   '右のボタン': 'Right button',
   '自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
     'Set to yourself. On the third touch, a feint. Before a serve, a drop serve that falls just over the net (pull the stick back to land it closer; it always fails outside the green).',
@@ -191,6 +197,7 @@ self.TakrawText.en = {
   'トス ふつう': 'Set: medium',
   'トス 高め': 'Set: high',
   'ブロック準備': 'Get ready to block',
+  '球を見て…': 'Watch the ball…',
   'ためて…': 'Charge…',
   'いま離す！': 'Release!',
   'ためすぎ！': 'Too much!',
@@ -266,10 +273,10 @@ self.TakrawText.en = {
   '合図に合わせて跳ぶ': 'Jump on the cue',
   '成功': 'Made',
   '連続': 'Streak',
-  '赤いボタンを長押し。ゲージが緑のときに離すと入ります。スティックで、ねらう場所が変わります':
-    'Hold the red button and release while the gauge is green. The stick changes your aim.',
-  'K を長押し。ゲージが緑のときに離すと入ります。矢印で、ねらう場所が変わります':
-    'Hold K and release while the gauge is green. The arrows change your aim.',
+  '赤いボタンを押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。スティックで、ねらう場所が変わります':
+    'Hold the red button and the ball is thrown. Release when the gauge is green to land it. Use the stick to aim',
+  'K を押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。矢印で、ねらう場所が変わります':
+    'Hold K and the ball is thrown. Release when the gauge is green to land it. Use the arrows to aim',
   '足もとの輪が緑になったら、左のボタンで受けます。早いと前へ流れ、おそいと低くそれます':
     'Press the left button when the ring at your feet turns green. Too early and the ball drifts forward; too late and it goes low and wide.',
   '足もとの輪が緑になったら、Jで受けます。早いと前へ流れ、おそいと低くそれます':

@@ -7,8 +7,11 @@
   const { IDX, RING, LOCK } = Takraw; // motion/skeleton.js
   const { cup, TH0 } = Takraw; // motion/form-throw.js
   const { LEVELS } = Takraw; // ability/levels.js
-  const { SZONE, APR } = Takraw; // match/settings.js
+  const { SZONE, SERVE, APR } = Takraw; // match/settings.js
   const { Player } = Takraw; // motion/player.js
+
+  // 投げの高さが変わっても、蹴りの準備は当たる何秒前から始めるか（ぶれなしの投げの長さ）
+  const LEAD = arcTime(SERVE.hand.y, 1.93, 3);
 
   class Match {
     constructor(o = {}) {
@@ -20,6 +23,8 @@
       // レシーブは自分で押す（位置には自動で入る）
       this.manual = this.human && o.manual !== false;
       this.drill = o.drill || null;
+      // サーブ練習で、あと何本成功するまで投げをぶれさせないか
+      this.steady = o.steady || 0;
       // 相手があなたの攻め方を覚える（練習では覚えない）。diary = あなたのアタック、hops = あなたのブロック。fast = いま上がっているのは速攻のトス、hz = アタッカーがトスを待つ横の位置
       this.reads = this.human && !this.drill && o.reads !== false;
       this.diary = [];
@@ -86,6 +91,9 @@
       this.charge = 0;
       this.offBlk = false;
       this.fast = false;
+      this.topY = null;
+      this.netK = 0;
+      this.rollThrow();
       this.stats.rally = 0;
       const s = this.server,
         sd = s ? 1 : -1;
@@ -106,7 +114,6 @@
         if (s === 0) this.user = A;
       }
       this.feeder.tz = { w: 0, c: 0, s: 0, r: null };
-      this.wind = false;
       this.ball = newBall(this.held());
       this.path = null;
     }
@@ -323,7 +330,7 @@
         const go =
           this.phase === 'throw'
             ? 1 / 0.34
-            : this.phase === 'hold' && (this.human && S === 0 && !this.feed ? this.wind : this.t > 0.12)
+            : this.phase === 'hold' && !(this.human && S === 0 && !this.feed) && this.t > 0.12
               ? 1 / 0.6
               : z.c > 0
                 ? -1 / 0.6
@@ -332,7 +339,10 @@
         z.s += (go - z.s) * 14 * DT;
         if (z.r === null) {
           z.c = clamp(z.c + z.s * DT, 0, 1);
-          if (z.c === 1 && this.phase === 'throw') z.r = TH0;
+          if (z.c === 1 && this.phase === 'throw') {
+            z.r = TH0;
+            if (!this.feed && (this.sway || this.sv.live)) this.planThrow(-TH0);
+          }
         } else z.r += DT;
         if (z.r > 0.5 && z.w <= 0) F.tz = null;
       }
@@ -380,12 +390,18 @@
             to = this.feed ? V(this.srv.p.x + sd * 0.15, 0.85, this.srv.p.z * 0.9) : this.serveSpot();
           this.ball.p = from;
           this.ball.floor = null;
-          // 高い所で打つ選手には、そのぶん高く投げる（打つまでの時間は同じ）
-          const T = arcTime(from.y, to.y, 3 + 0.58 * Math.max(0, to.y - 1.93));
+          const T = this.due === null ? this.throwTime(from.y, to.y) : (this.due - this.k) * DT;
           this.ball.v = solveTo(from, to, T);
           this.ball.w = V(3, 0, 2);
           this.path = null;
           this.kServe = this.k + Math.round(T * HZ);
+
+          // もう構えに入っているので、決めた場所にぴったり落とす
+          if (this.due !== null)
+            for (let i = 0; i < 3; i++) {
+              this.ball.v = add(this.ball.v, sub(to, this.predict(this.kServe - this.k).p), 1 / T);
+              this.path = null;
+            }
 
           // 練習：2本目（トス）から始める
           if (this.feed) {
@@ -406,13 +422,13 @@
       if (
         this.phase === 'throw' &&
         !this.feed &&
-        this.released &&
+        (this.released || this.due !== null) &&
         (!this.srv.act || this.srv.act.ready) &&
-        this.kServe - this.k <= LOCK.serve * HZ
+        (this.due ?? this.kServe) - this.k <= (this.due === null ? LOCK.serve : LEAD) * HZ
       ) {
         const s = this.srv,
-          n = this.kServe - this.k,
-          B = this.predict(n).p,
+          n = (this.due ?? this.kServe) - this.k,
+          B = this.released ? this.predict(n).p : this.serveSpot(),
           f = V(-sd, 0, 0),
           hum = this.human && S === 0,
           L = this.lvl(S),
@@ -435,8 +451,8 @@
                 solveOver(
                   P,
                   V(-sd * q.x, R, q.z),
-                  (12.5 + v.power * 6.5) * s.ab.srv,
-                  0.08 - 0.05 * this.deep()
+                  (12.5 + v.power * 6.5) * this.srvOf(s, v),
+                  0.08 - 0.05 * this.deep(v)
                 ),
                 v.power,
                 SZONE
@@ -459,6 +475,7 @@
           { name: this.sv.feint ? 'フェイントサーブ' : 'サーブ', kind: 'serve', dink: this.sv.feint }
         );
       }
+      this.serveTick();
       if (this.phase === 'dead' && this.t > (this.drill ? 1.5 : 2.3) && !this.over && !this.stop) {
         this.released = false;
         this.newPoint();
@@ -532,6 +549,7 @@
                 : '';
       this.shot = false;
       this.score[w]++;
+      if (!w && this.steady) this.steady--;
       this.won = w;
       this.phase = 'dead';
       this.t = 0;

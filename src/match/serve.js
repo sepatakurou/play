@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   const { addMethods, Match } = Takraw;
-  const { R, CL, CW, SERVE_X, netTop } = Takraw; // core/constants.js
+  const { HZ, DT, R, CL, CW, SERVE_X, netTop } = Takraw; // core/constants.js
   const { V, add, UP, rightOf, clamp, lerp, smooth } = Takraw; // core/math.js
-  const { solveTo, arcTime } = Takraw; // core/ball.js
-  const { DZONE } = Takraw; // match/settings.js
+  const { ballStep, solveTo, arcTime } = Takraw; // core/ball.js
+  const { SZONE, DZONE, SERVE, aimStep } = Takraw; // match/settings.js
 
   addMethods(
     Match,
@@ -16,7 +16,9 @@
           b = clamp(-(o.ax || 0) / 0.75, 0, 1),
           over = clamp((p - DZONE.hi) / (1 - DZONE.hi), 0, 1),
           x =
-            p > DZONE.hi ? CL + 0.55 + over * 0.9 : lerp(3.3, 1.12, smooth(b)) + Math.max(0, o.ax || 0) * 1.6,
+            p > DZONE.hi
+              ? CL + 0.55 + over * 0.9
+              : lerp(3.3, 1.12, smooth(b)) + Math.max(0, o.ax || 0) * 1.6 - SERVE.near * (o.got || 0),
           z = (o.az || 0) * 2;
         return { x, z, out: x > CL + R || Math.abs(z) > CW + R, short: x < 1.75 };
       }
@@ -64,6 +66,101 @@
         return add(add(add(c, f, a[0]), out, a[1]), UP, X && X.fy && this.sv && this.sv.feint ? X.fy : a[2]);
       }
 
+      // 1本ごとに、投げのぶれ（h = 山の高さ -1〜1、w = 緑の広さ 0〜1）を決める。試合の乱数は進めない
+      // 開始画面の自動対戦と、チュートリアルと、サーブ練習の最初は、ぶれなし
+      rollThrow() {
+        const r = n => {
+          let t = Math.imul(this.seed + n * 0x9e3779b1, 0x85ebca6b);
+          t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35);
+          return ((t ^ (t >>> 16)) >>> 0) / 4294967296;
+        };
+        const on = this.human && (!this.drill || (this.drill === 'serve' && !this.steady));
+        this.sway = on ? { h: r(1) * 2 - 1, w: r(2) } : null;
+        this.due = this.fall = null;
+      }
+
+      // 手を離れてから、足に来るまでの秒数。高い所で打つ選手には、そのぶん高く投げる（打つまでの時間は同じ）
+      throwTime(from, to) {
+        const h = this.sway ? this.sway.h : 0;
+        return arcTime(from, to, 3 + 0.58 * Math.max(0, to - 1.93) + h * (h < 0 ? SERVE.down : SERVE.up));
+      }
+
+      // 投げの腕が動き出した：球が足に来る時刻（due）と、そのときの球の速さ（fall）を先に決める。低い球では、手を離れる前から蹴る準備に入る
+      planThrow(wait) {
+        const sd = this.server ? 1 : -1,
+          from = V(sd * SERVE.hand.x, SERVE.hand.y, -sd * SERVE.hand.z),
+          to = this.serveSpot(),
+          n = Math.round((this.throwTime(from.y, to.y) + wait) * HZ),
+          fly = n - Math.round(wait * HZ),
+          b = { p: from, v: solveTo(from, to, fly * DT) };
+        for (let i = 0; i < fly; i++) ballStep(b, true);
+        this.due = this.k + n;
+        this.fall = b.v;
+      }
+
+      // サーブのボタンを押した：投げ始め、緑の場所と幅が見える
+      callServe(key) {
+        if (this.phase !== 'hold') return;
+        this.startServe(0.54, 0, 0, key === 'L');
+        const T = this.throwTime(SERVE.hand.y, this.serveSpot().y),
+          w = this.sway ? lerp(SERVE[key][0], SERVE[key][1], this.sway.w) : SERVE.easy[key],
+          at = T - SERVE.mid;
+        Object.assign(this.sv, {
+          key,
+          live: true,
+          held: true,
+          p: 0,
+          T,
+          z: { lo: (at - w / 2) / SERVE.bar, hi: (at + w / 2) / SERVE.bar },
+          thin: this.sway ? 1 - this.sway.w : 0,
+        });
+      }
+
+      // 投げている途中でやめる（一時停止など）：もう一度、球を持つところから
+      cancelServe() {
+        if (this.phase !== 'throw' || !this.sv.live || !this.sv.held) return;
+        this.srv.act = null;
+        this.released = false;
+        this.newPoint();
+      }
+
+      // いま離したら、どんなサーブになるか。緑の外は、外した時間の長さで決まる。got = 狭い緑で決めたごほうび（0〜1）
+      serveNow() {
+        const v = this.sv,
+          { lo, hi } = v.z,
+          o = v.feint ? DZONE : SZONE,
+          s = SERVE.bar / SERVE.full,
+          p = v.p;
+        const power =
+          p < lo
+            ? Math.max(0, o.lo - (lo - p) * s)
+            : p > hi
+              ? Math.min(1, o.hi + (p - hi) * s)
+              : lerp(o.lo, o.hi, (p - lo) / (hi - lo));
+        return { ...v, power, got: p < lo || p > hi ? 0 : v.thin };
+      }
+
+      // 押しているあいだ、ゲージを進めてねらいを動かす。蹴りの形はまん中の力で作り、当たる瞬間に本当の力を使う
+      serveTick() {
+        const v = this.sv,
+          A = this.srv.act;
+        if (this.phase !== 'throw' || !v.live) return;
+        if (v.held) {
+          aimStep(v, this.stick, DT);
+          v.p = this.due === null ? 0 : clamp(((this.k - this.due) * DT + v.T) / SERVE.bar, 0, 1);
+        }
+        if (!A || A.type !== 'serve' || A.ready || A.done) return;
+        if (this.k === A.kc) {
+          v.held = false;
+          this.sv = this.serveNow();
+          A.vout = A.launch(A.B);
+        } else if (v.held && this.k < A.kb - 2 && this.k % 6 === 0) {
+          A.vout = A.launch(A.B);
+          A.spec = this.srv.spec(A.type, A, A.B, A.vout);
+        }
+      }
+
+      // power = 打つ力（緑は SZONE、フェイントは DZONE）。相手のサーブはここから始まる
       startServe(power, ax, az, feint) {
         if (this.phase !== 'hold') return;
         this.phase = 'throw';

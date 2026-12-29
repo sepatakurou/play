@@ -97,6 +97,8 @@
 
       // キーボードの速攻では、J を離しても K を押しているあいだは続く
       release(key) {
+        const v = this.sv;
+        if (this.phase === 'throw' && v.live && (!key || key === v.key)) v.held = false;
         if (this.arm && !(key === 'J' && (this.arm.q || this.arm.nx))) this.arm.held = false;
       }
     }

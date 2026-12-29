@@ -5,7 +5,7 @@
   const { G, R, CL, CW, netTop } = Takraw; // core/constants.js
   const { V, clamp } = Takraw; // core/math.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { RWIN } = Takraw; // match/settings.js
+  const { RWIN, SERVE } = Takraw; // match/settings.js
 
   addMethods(
     Match,
@@ -13,7 +13,14 @@
       // 打った人の能力ぶんの、受けにくさ（基本の選手なら 0）
       heavy() {
         const p = this.hitBy;
-        return p ? (this.lastHit === 'serve' ? p.ab.srv : SPK[this.lastHit] ? p.ab.atk : 1) - 1 : 0;
+        return p
+          ? (this.lastHit === 'serve' ? this.srvOf(p, this.sv) : SPK[this.lastHit] ? p.ab.atk : 1) - 1
+          : 0;
+      }
+
+      // サーブの強さ：選手の能力に、狭い緑で決めたごほうび（v.got）を足す
+      srvOf(p, v) {
+        return p.ab.srv + SERVE.plus * ((v && v.got) || 0);
       }
 
       // うまい選手ほど、受けるタイミングの幅が広い
@@ -23,9 +30,9 @@
       }
 
       // サーブのうまい選手は、低く、深く打つ。そのぶん速い球が入る（ネットを越えて中に落ちる速さには限りがある）
-      deep() {
+      deep(o) {
         const p = this.srv;
-        return p ? Math.max(0, p.ab.srv - 1) * 6.2 : 0;
+        return p ? Math.max(0, this.srvOf(p, o) - 1) * 6.2 : 0;
       }
 
       // ブロックのうまい選手：当てる面を相手コートへ向けて、跳ね返りをコートの中へ落とす（うまいほど、うまくいく割合が高い）

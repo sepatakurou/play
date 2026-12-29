@@ -6,7 +6,7 @@
   const { V, len, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { ballStep, solveTo, arcTime, solveOver } = Takraw; // core/ball.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, LUCK, RAD } = Takraw; // match/settings.js
+  const { LOWT, LUCK, RAD, TOPW } = Takraw; // match/settings.js
 
   addMethods(
     Match,
@@ -202,7 +202,7 @@
         return this.arm ? this.arm.pow : 0.5;
       }
 
-      // アタックで「ちょうどいい」ための範囲。ネットから近すぎ・遠すぎるトスや、走りこんで打つときは狭くなる
+      // アタックで「ちょうどいい」ための範囲。ネットから近すぎ・遠すぎるトスや、走りこんで打つとき、低すぎ・高すぎるトスでは狭くなる
       zone(N) {
         const Q = this.quickGauge();
         if (Q) return { lo: Q.lo, hi: Q.hi };
@@ -216,7 +216,20 @@
                   1
                 )
               : 0;
-        return { lo: 0.3 + 0.1 * q, hi: 0.78 - 0.16 * q };
+        const mid = 0.54 - 0.03 * q,
+          w = Math.max(0.14, (0.48 - 0.26 * q) * this.topWide());
+        return { lo: mid - w / 2, hi: mid + w / 2 };
+      }
+
+      // トスの高さによる、緑の幅の倍率：高いほど広く、高すぎると狭い
+      topWide() {
+        const y = this.topY;
+        if (y === null) return 1;
+        const i = TOPW.findIndex(p => y < p[0]);
+        if (i < 0) return TOPW[TOPW.length - 1][1];
+        if (!i) return TOPW[0][1];
+        const [a, b] = [TOPW[i - 1], TOPW[i]];
+        return lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));
       }
 
       // いまの押し方で落ちる所（ネットからの距離と横の位置）
@@ -224,7 +237,7 @@
         const p = o ? (o.power ?? o.pow) : 0.5,
           ax = (o && o.ax) || 0,
           az = (o && o.az) || 0,
-          d = srv ? Math.max(4.7 + ax * 1.4, Math.min(6.1, 4.7 + ax * 1.4 + this.deep())) : 4.5 + ax * 1.7,
+          d = srv ? Math.max(4.7 + ax * 1.4, Math.min(6.1, 4.7 + ax * 1.4 + this.deep(o))) : 4.5 + ax * 1.7,
           v = clamp((p - z.hi) / (1 - z.hi), 0, 1),
           x = d + (7.05 - d) * Math.min(1, v / 0.2) + Math.max(0, v - 0.2) * 2.2;
         return { x, z: az * 2.5, out: x > CL + R || Math.abs(az * 2.5) > CW + R };

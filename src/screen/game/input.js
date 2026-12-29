@@ -63,7 +63,7 @@
 
   function drop() {
     slid = false;
-    Game.charge = null;
+    Game.m.cancelServe();
     held.clear();
     touch.x = touch.y = 0;
     nub.style.transform = '';
@@ -95,20 +95,11 @@
           ),
           1
         );
-      else if (!Game.charge) Game.charge = { k, t: 0, ax: 0, az: 0 };
+      else Game.m.callServe(k);
     } else Game.m.press(k);
   }
 
   function up(k) {
-    if (Game.charge && Game.charge.k === k) {
-      Game.m.startServe(
-        Math.min(1, Game.charge.t / 0.9),
-        Game.charge.ax,
-        Game.charge.az,
-        Game.charge.k === 'L'
-      );
-      Game.charge = null;
-    }
     Game.m.release(k);
   }
 
@@ -139,7 +130,7 @@
   });
   addEventListener('blur', () => {
     held.clear();
-    Game.charge = null;
+    Game.m.cancelServe();
   });
   const stick = $('#stick');
   const nub = $('#stick i');

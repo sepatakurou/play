@@ -12,24 +12,17 @@
   const { st } = Game; // screen/game/state.js
   const { A } = Game; // screen/game/draw-parts.js
 
-  // いま、ためているサーブかアタック：ためた量、ちょうどいい範囲、ねらいの位置
+  // いま打とうとしているサーブかアタック：ゲージの位置、ちょうどいい範囲、ねらいの位置
 
   function shotNow() {
     if (st.demo) return null;
-    if (Game.charge) {
-      const p = Math.min(1, Game.charge.t / 0.9);
-      if (Game.charge.k === 'L')
-        return {
-          p,
-          z: S.DZONE,
-          held: true,
-          aim: Game.m.dinkSpot({ power: p, ax: Game.charge.ax, az: Game.charge.az }),
-        };
+    if (Game.m.phase === 'throw' && Game.m.sv.live) {
+      const v = Game.m.serveNow();
       return {
-        p,
-        z: S.SZONE,
-        held: true,
-        aim: Game.m.aimSpot({ pow: p, ax: Game.charge.ax, az: Game.charge.az }, S.SZONE, true),
+        p: v.p,
+        z: v.z,
+        held: v.held,
+        aim: v.feint ? Game.m.dinkSpot(v) : Game.m.aimSpot(v, S.SZONE, true),
       };
     }
     const N = Game.m.next,
@@ -64,9 +57,13 @@
   };
 
   function hud() {
+    // 中継とコート際の画角では、頭の上に出すと打つ動きが隠れるので、足もとの下に出す
+    const under = st.cam !== 'back';
+
     // サーブでは、ねらいの輪を隠さないように表示を横へずらす
     const sh = shotNow(),
-      sx = Game.charge ? Math.min(150, Game.W * 0.28) : 0;
+      srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
+      sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,
       R = Game.m.phase === 'rally',
       mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
@@ -79,10 +76,9 @@
     let t = '';
     if (!st.demo) {
       if (Game.m.phase === 'hold' && Game.m.server === 0)
-        t =
-          Game.charge || Game.m.feed
-            ? ''
-            : { K: 'K 長押しでサーブ', L: 'L 長押しで打つ' }[flow.only()] || 'K 長押しでサーブ／L フェイント';
+        t = Game.m.feed
+          ? ''
+          : { K: 'K 長押しでサーブ', L: 'L 長押しで打つ' }[flow.only()] || 'K 長押しでサーブ／L フェイント';
       else if (Q && R && Game.m.touch.n === 0)
         t = tq === null ? '' : tq < Q.lo ? 'フェイントサーブ！' : tq <= Q.hi ? 'いま J！' : 'おそい！';
       else if (
@@ -138,7 +134,8 @@
         const a = Game.m.next?.p.act;
         t = a && a.K && a.kc - Game.m.k < 0.44 * HZ && a.kc > Game.m.k - 8 ? 'いま K！' : 'ブロック準備';
       }
-      if (sh && !t && sh.held) t = sh.p < sh.z.lo ? 'ためて…' : sh.p <= sh.z.hi ? 'いま離す！' : 'ためすぎ！';
+      if (sh && !t && sh.held)
+        t = sh.p < sh.z.lo ? (srv ? '球を見て…' : 'ためて…') : sh.p <= sh.z.hi ? 'いま離す！' : 'ためすぎ！';
     }
 
     // トスのボタンを押しているあいだは、赤いボタンが「速攻」になる
@@ -148,8 +145,8 @@
     if (coarse.matches) {
       const on = st.demo
           ? ''
-          : Game.charge
-            ? Game.charge.k
+          : srv && srv.held
+            ? srv.key
             : Game.m.arm && Game.m.arm.held
               ? tossing
                 ? 'JK'
@@ -172,16 +169,18 @@
         .replace(/いま [JK]！/, 'いまだ！');
     }
     // 試合では、タイミングの声かけは出さない（ためぐあいはゲージの色で分かる）
-    if (!teach && /^(いま|ため|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
+    if (!teach && /^(いま|ため|球を|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
     cue.style.opacity = t ? 1 : 0;
     if (t) {
       // t は日本語のまま判定に使い、出すときだけ訳す
       cue.textContent = T(t);
-      const [x, y] = scr({ x: u.p.x, y: 2.05, z: u.p.z });
+      const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       const hw = cue.offsetWidth / 2 + 8;
       cue.style.left = Game.ox + Math.max(hw, Math.min(Game.W - hw, x - sx)) + 'px';
       // 練習の説明文に隠れないように
-      cue.style.top = Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 'px';
+      cue.style.top = under
+        ? Math.min(y + 44 + cue.offsetHeight, Game.H - 8) + 'px'
+        : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 'px';
     }
     const lab =
       Game.m.phase !== 'rally'
@@ -221,9 +220,11 @@
       gauge.firstElementChild.style.width = p * 100 + '%';
       gauge.firstElementChild.style.background =
         !Z || p < Z.lo ? '#f6c12f' : p > Z.hi ? '#e2512a' : '#2fbf71';
-      const [x, y] = scr({ x: u.p.x, y: 2.05, z: u.p.z });
+      const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       gauge.style.left = Game.ox + Math.max(88, Math.min(Game.W - 88, x - sx)) + 'px';
-      gauge.style.top = Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 5 + 'px';
+      gauge.style.top = under
+        ? Math.min(y + 18, Game.H - 66) + 'px'
+        : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 5 + 'px';
     }
     const L = Game.m.phase === 'rally' && Game.m.land;
     land.visible = land2.visible = !!L;

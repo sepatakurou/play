@@ -15,8 +15,8 @@
       sim: 'serve',
       only: 'K',
       tip: [
-        '赤いボタンを長押し。ゲージが緑のときに離すと入ります。スティックで、ねらう場所が変わります',
-        'K を長押し。ゲージが緑のときに離すと入ります。矢印で、ねらう場所が変わります',
+        '赤いボタンを押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。スティックで、ねらう場所が変わります',
+        'K を押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。矢印で、ねらう場所が変わります',
       ],
     },
     dig: {
@@ -113,7 +113,8 @@
     Object.assign(Play.D, { k, n: 0, ok: 0, run: 0, own: null, end: 0 });
     flow.mode = 'drill';
     hide();
-    Play.hook.drill(DR[k].sim);
+    // チュートリアルではずっと、サーブ練習では2本成功するまで、投げはぶれない
+    Play.hook.drill(DR[k].sim, Play.D.id === 'tut' ? Infinity : 2);
     tip.innerHTML = '<span></span>';
     tip.style.setProperty('--sx', $('#score').getBoundingClientRect().right + 'px');
     flow.tip();

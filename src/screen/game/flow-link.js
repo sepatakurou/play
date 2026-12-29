@@ -54,10 +54,10 @@
       fresh(false);
     },
     back: () => (st.cam === 'back' ? '↓' : '←'),
-    drill: k => {
+    drill: (k, steady) => {
       st.demo = false;
       if (!Game.snd.on && !Game.pref.off) Game.sound(true);
-      fresh(true, 1e9, k);
+      fresh(true, 1e9, k, steady);
       Game.glide = 1.6;
     },
     shop: lineup,

@@ -4,6 +4,7 @@
   const { addMethods, Match } = Takraw;
   const { HZ, R, MAX_GAP } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, cross, len, hlen, norm, flat, rightOf, clamp } = Takraw; // core/math.js
+  const { ballStep } = Takraw; // core/ball.js
   const { LOWT, LUCK } = Takraw; // match/settings.js
 
   addMethods(
@@ -154,6 +155,14 @@
           this.lastSide = p.side > 0 ? 1 : 0;
           this.over0 = A.vout.x * p.side < 0 && A.meta.kind !== 'pass' && A.meta.kind !== 'toss';
           this.cord = 0;
+
+          // トスの山の高さ（次のアタックの緑の幅が決まる）
+          this.topY = null;
+          if (A.meta.kind === 'toss') {
+            const b = { p: { ...A.B }, v: { ...A.vout } };
+            for (let i = 0; i < 400 && b.v.y > 0; i++) ballStep(b, true);
+            this.topY = b.p.y;
+          }
           if (this.phase === 'throw') {
             this.phase = 'rally';
             this.t = 0;
