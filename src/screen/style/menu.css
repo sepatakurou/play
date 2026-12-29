@@ -206,8 +206,11 @@ body.menu #bar {
   text-shadow: var(--edge);
 }
 #menu[data-mode="title"] #opt {
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px 10px;
+}
+#menu[data-mode="title"] #opt .row:first-child {
+  grid-column: 1/-1;
 }
 #menu[data-mode="title"] .seg button {
   padding: 3px 1px;

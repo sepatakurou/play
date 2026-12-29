@@ -12,6 +12,7 @@
     uMark: { value: 0 },
     uLin: { value: 0 },
     uSky: { value: new T3.Vector3(2.1, 2.1, 2.05) },
+    uGlow: { value: new T3.Vector3(0.045, 0.198, 0.171) } /* 看板の光が床にうつる色 */,
     uRefl: { value: null },
     uOn: { value: 0 },
     uRes: { value: new T3.Vector2(1, 1) },
@@ -31,7 +32,7 @@
         s,
         'fragmentShader',
         '#include <common>',
-        `#include <common>\nvarying vec3 vWp; uniform sampler2D uRefl; uniform float uOn; uniform vec2 uRes; ${FALL}`
+        `#include <common>\nvarying vec3 vWp; uniform sampler2D uRefl; uniform float uOn; uniform vec2 uRes; uniform vec3 uGlow; ${FALL}`
       );
       put(
         s,
@@ -40,7 +41,7 @@
         `{ float fa = fall( vWp ); vec2 e = max( 1. - abs( abs( vWp.xz ) - vec2( 10.72, 6.52 ) ) / vec2( 2.4 ), 0. ); vec2 on = step( abs( vWp.zx ), vec2( 5.9, 8.7 ) ); float glow = dot( e * e * on, vec2( 1. ) );
  vec3 look = normalize( cameraPosition - vWp ); float fr = .07 + .62 * pow( 1. - look.y, 4.2 ); vec3 mir = reflectedLight.indirectSpecular * .3;
  if ( uOn > .5 ) { vec2 q = vec2( 1. - gl_FragCoord.x / uRes.x, gl_FragCoord.y / uRes.y ); vec3 c = vec3( 0. ); float w = 0.; for ( int i = -5; i <= 5; i ++ ) { float n = float( i ), g = 1. / ( 1. + n * n * .13 ); c += g * textureLod( uRefl, q + vec2( float( i & 1 ) * .002, n * ( .004 + abs( n ) * .0021 ) ) * ${blur.toFixed(2)}, ${(1.5 + blur).toFixed(2)} + abs( n ) * .22 ).rgb; w += g; } mir = min( c / w, vec3( 3. ) ) * fr * ${gloss.toFixed(2)}; }
- outgoingLight = ( totalDiffuse + reflectedLight.directSpecular ) * fa + mir + diffuseColor.rgb * vec3( .05, .22, .19 ) * glow * .9; }\n#include <opaque_fragment>`
+ outgoingLight = ( totalDiffuse + reflectedLight.directSpecular ) * fa + mir + diffuseColor.rgb * uGlow * glow; }\n#include <opaque_fragment>`
       );
     };
     m.customProgramCacheKey = () => 'mirror' + gloss + blur;
@@ -65,13 +66,14 @@
         '#include <lights_fragment_maps>',
         '#include <lights_fragment_maps>\nirradiance += uSky;'
       );
-      put(s, 'fragmentShader', 'varying vec3 vWp;', 'varying vec3 vWp; uniform vec3 uSky;');
+      put(s, 'fragmentShader', 'varying vec3 vWp;', 'varying vec3 vWp; uniform vec3 uSky, uGlow;');
       s.uniforms.uSky = FL.uSky;
+      s.uniforms.uGlow = FL.uGlow;
       put(
         s,
         'fragmentShader',
         '#include <opaque_fragment>',
-        `{ vec3 look = normalize( cameraPosition - vWp ); float fr = .045 + .62 * pow( 1. - look.y, 4.6 ); vec2 hit = vWp.xz - look.xz * ( 7. / max( look.y, .08 ) ), a = .5 + .5 * cos( ( hit - vec2( 2.5, 0. ) ) * 1.2566 ), b = smoothstep( vec2( 13., 9. ), vec2( 8., 5. ), abs( hit ) ); a *= a; vec2 e = max( 1. - abs( abs( vWp.xz ) - vec2( 10.72, 6.52 ) ) / 2.4, 0. ); outgoingLight = outgoingLight * fall( vWp ) + vec3( .16 + 2.1 * a.x * a.y * b.x * b.y ) * fr * ${(gloss * 0.5).toFixed(2)} + diffuseColor.rgb * vec3( .045, .2, .17 ) * dot( e * e, vec2( 1. ) ); }\n#include <opaque_fragment>`
+        `{ vec3 look = normalize( cameraPosition - vWp ); float fr = .045 + .62 * pow( 1. - look.y, 4.6 ); vec2 hit = vWp.xz - look.xz * ( 7. / max( look.y, .08 ) ), a = .5 + .5 * cos( ( hit - vec2( 2.5, 0. ) ) * 1.2566 ), b = smoothstep( vec2( 13., 9. ), vec2( 8., 5. ), abs( hit ) ); a *= a; vec2 e = max( 1. - abs( abs( vWp.xz ) - vec2( 10.72, 6.52 ) ) / 2.4, 0. ); outgoingLight = outgoingLight * fall( vWp ) + vec3( .16 + 2.1 * a.x * a.y * b.x * b.y ) * fr * ${(gloss * 0.5).toFixed(2)} + diffuseColor.rgb * uGlow * dot( e * e, vec2( 1. ) ); }\n#include <opaque_fragment>`
       );
     };
     m.customProgramCacheKey = () => 'floor' + gloss;

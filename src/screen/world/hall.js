@@ -1,12 +1,12 @@
-// 体育館：床、壁、客席、看板、照明
+// 体育館：木の床、壁、客席、看板、照明
 (() => {
   'use strict';
-  const S = self.Takraw;
   const T3 = self.THREE;
   const View = self.TakrawView;
   if (!T3) return;
-  const { V3, mat, rnd, SIGN, canvasTex } = View; // screen/world/parts.js
+  const { V3, rnd, SIGN, canvasTex } = View; // screen/world/parts.js
   const { bake, seated } = View; // screen/world/crowd.js
+  const { makeCourt } = View; // screen/world/court.js
 
   // ---- 体育館：照明はコートに集め、客席は暗く落とす ----
 
@@ -25,7 +25,6 @@
         };
         return Look.farMat(m);
       },
-      lines = [],
       boards = [],
       steps = [],
       walls = [],
@@ -50,128 +49,36 @@
     const pm = new T3.PMREMGenerator(gl);
     root.environment = pm.fromScene(es, 0.025).texture;
     pm.dispose();
-    const flat = o => {
-      o.userData.flat = true;
-      return o;
-    };
-    // コートの表面：こまかなざらつき、うすいムラ、こすれた跡
-    const grain = canvasTex(1024, 1024, (c, w) => {
-      c.fillStyle = '#f2f2f2';
-      c.fillRect(0, 0, w, w);
-      for (let i = 0; i < 90; i++) {
-        const x = rnd() * w,
-          y = rnd() * w,
-          r = 60 + rnd() * 190,
-          g = c.createRadialGradient(x, y, 0, x, y, r),
-          v = rnd() < 0.5 ? '0,0,0' : '255,255,255';
-        g.addColorStop(0, `rgba(${v},.022)`);
-        g.addColorStop(1, `rgba(${v},0)`);
-        c.fillStyle = g;
-        c.fillRect(x - r, y - r, r * 2, r * 2);
-      }
-      for (let i = 0; i < 26000; i++) {
-        const v = rnd() < 0.5 ? 0 : 255;
-        c.fillStyle = `rgba(${v},${v},${v},.07)`;
-        c.fillRect(rnd() * w, rnd() * w, 1.6, 1.6);
-      }
-      c.lineCap = 'round';
-      for (let i = 0; i < 70; i++) {
-        const x = rnd() * w,
-          y = rnd() * w,
-          a = rnd() * 7,
-          l = 8 + rnd() * 34;
-        c.strokeStyle = `rgba(30,24,22,${0.03 + rnd() * 0.07})`;
-        c.lineWidth = 1 + rnd() * 2.2;
-        c.beginPath();
-        c.moveTo(x, y);
-        c.quadraticCurveTo(
-          x + Math.cos(a) * l * 0.5 + rnd() * 6,
-          y + Math.sin(a) * l * 0.5,
-          x + Math.cos(a) * l,
-          y + Math.sin(a) * l
-        );
-        c.stroke();
-      }
-    });
-    grain.wrapS = grain.wrapT = T3.RepeatWrapping;
-    let w = null;
-    const plane = (x0, x1, z0, z1, m, y) => {
-      const o = flat(new T3.Mesh(new T3.PlaneGeometry(x1 - x0, z1 - z0), m));
-      o.rotation.x = -Math.PI / 2;
-      o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-      o.receiveShadow = true;
-      scene.add(o);
-      if (m === w) lines.push(o);
-      return o;
-    };
-    const tm = (c, r, a, b, gloss, blur) => {
-        const t = grain.clone();
-        t.repeat.set(a, b);
-        t.needsUpdate = true;
-        return lite
-          ? Look.floorLite(new T3.MeshLambertMaterial({ color: c, map: t }), gloss)
+    // 床は木、コートは赤と緑
+    makeCourt(scene, lite, { out: 0x1a5a50, inner: 0xa85034, shine: 0.9 }, plane => {
+      const wood = canvasTex(1024, 1024, (c, w) => {
+        for (let i = 0; i < 16; i++)
+          for (let j = -1; j < 5; j++) {
+            const l = 53 + rnd() * 9;
+            c.fillStyle = `hsl(${28 + rnd() * 5},${40 + rnd() * 8}%,${l}%)`;
+            c.fillRect(j * 256 + ((i * 97) % 256), i * 64, 255, 63);
+            c.fillStyle = 'rgba(80,44,18,.07)';
+            for (let q = 0; q < 7; q++)
+              c.fillRect(j * 256 + ((i * 97) % 256), i * 64 + rnd() * 62, 255, 1 + rnd() * 2);
+          }
+      });
+      wood.wrapS = wood.wrapT = T3.RepeatWrapping;
+      wood.repeat.set(14, 12);
+      plane(
+        -28,
+        28,
+        -24,
+        24,
+        lite
+          ? Look.floorLite(new T3.MeshLambertMaterial({ map: wood }), 1.5)
           : Look.floorMat(
-              new T3.MeshStandardMaterial({ color: c, map: t, roughness: r, envMapIntensity: 0.8 }),
-              gloss,
-              blur
-            );
-      },
-      { CL, CW } = S;
-    const wood = canvasTex(1024, 1024, (c, w) => {
-      for (let i = 0; i < 16; i++)
-        for (let j = -1; j < 5; j++) {
-          const l = 53 + rnd() * 9;
-          c.fillStyle = `hsl(${28 + rnd() * 5},${40 + rnd() * 8}%,${l}%)`;
-          c.fillRect(j * 256 + ((i * 97) % 256), i * 64, 255, 63);
-          c.fillStyle = 'rgba(80,44,18,.07)';
-          for (let q = 0; q < 7; q++)
-            c.fillRect(j * 256 + ((i * 97) % 256), i * 64 + rnd() * 62, 255, 1 + rnd() * 2);
-        }
+              new T3.MeshStandardMaterial({ map: wood, roughness: 0.34, envMapIntensity: 0.9 }),
+              1.5,
+              1
+            ),
+        -0.012
+      );
     });
-    wood.wrapS = wood.wrapT = T3.RepeatWrapping;
-    wood.repeat.set(14, 12);
-    plane(
-      -28,
-      28,
-      -24,
-      24,
-      lite
-        ? Look.floorLite(new T3.MeshLambertMaterial({ map: wood }), 1.5)
-        : Look.floorMat(
-            new T3.MeshStandardMaterial({ map: wood, roughness: 0.34, envMapIntensity: 0.9 }),
-            1.5,
-            1
-          ),
-      -0.012
-    );
-    plane(-CL - 3, CL + 3, -CW - 2.6, CW + 2.6, tm(0x1a5a50, 0.5, 3.2, 2, 0.9, 1.7), -0.006);
-    plane(-CL, CL, -CW, CW, tm(0xa85034, 0.48, 2.4, 1.1, 0.9, 1.7), 0);
-    w = lite
-      ? Look.floorLite(
-          new T3.MeshLambertMaterial({ color: 0xf3f0e8, polygonOffset: true, polygonOffsetFactor: -2 }),
-          0.8
-        )
-      : Look.floorMat(mat(0xf3f0e8, 0.5, { polygonOffset: true, polygonOffsetFactor: -2 }), 0.8, 1.7);
-    const ln = (x0, x1, z0, z1) => plane(x0, x1, z0, z1, w, 0.002),
-      t = 0.04;
-    ln(-CL, CL, -CW, -CW + t);
-    ln(-CL, CL, CW - t, CW);
-    ln(-CL, -CL + t, -CW, CW);
-    ln(CL - t, CL, -CW, CW);
-    ln(-0.01, 0.01, -CW, CW);
-    const ring = (x, z, r, s, l) => {
-      const o = flat(new T3.Mesh(new T3.RingGeometry(r - t, r, 48, 1, s, l), w));
-      o.rotation.x = -Math.PI / 2;
-      o.position.set(x, 0.002, z);
-      o.receiveShadow = true;
-      scene.add(o);
-      lines.push(o);
-    };
-    for (const s of [-1, 1]) {
-      ring(s * S.SERVE_X, 0, 0.34, 0, 6.2832);
-      for (const q of [-1, 1])
-        ring(0, q * CW, 0.9, s > 0 ? (q > 0 ? 0 : -Math.PI / 2) : q > 0 ? Math.PI / 2 : Math.PI, Math.PI / 2);
-    }
     // 光る看板
     const glow = (m, k) => {
       m.color.setScalar(k);
@@ -397,7 +304,7 @@
     }
     dots.frustumCulled = lamps.frustumCulled = false;
     scene.add(dots);
-    for (const l of [lines, boards, steps, aisles, rails, walls, ribs, beams]) bake(scene, l);
+    for (const l of [boards, steps, aisles, rails, walls, ribs, beams]) bake(scene, l);
     u.rib = ribT;
     u.group = scene;
     return u;

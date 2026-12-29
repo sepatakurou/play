@@ -107,7 +107,7 @@
     $('#opt').hidden = big || shop || mode === 'done';
     $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
-    $('#prac').hidden = $('#conf').hidden = $('#len').hidden = !home;
+    $('#prac').hidden = $('#conf').hidden = $('#len').hidden = $('#place').hidden = !home;
     go.hidden = mode === 'drill' || set;
     tip.hidden = true;
     $('#ctl').hidden = mode !== 'pause' && !set;
@@ -173,6 +173,7 @@
     for (const [id, v] of [
       ['#lv', Play.hook.level()],
       ['#ln', flow.len],
+      ['#place', Play.hook.venue()],
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
     // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
@@ -245,6 +246,13 @@
       flow.len = i;
       pick();
       Play.hook.keep();
+    }
+  });
+  $('#place').addEventListener('click', e => {
+    const i = [...$('#place .seg').children].indexOf(e.target);
+    if (i >= 0) {
+      Play.hook.venue(i);
+      pick();
     }
   });
   flow.boot = () => {

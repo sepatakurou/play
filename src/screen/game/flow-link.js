@@ -20,13 +20,17 @@
     },
     set() {
       try {
-        localStorage.setItem('takraw-set', JSON.stringify({ level: st.level, len: flow.len }));
+        localStorage.setItem(
+          'takraw-set',
+          JSON.stringify({ level: st.level, len: flow.len, venue: Game.venue })
+        );
       } catch (x) {}
     },
   };
   {
     const o = store.get();
     if ([0, 1, 2].includes(o.level)) st.level = o.level;
+    if (o.venue === 'out') Game.venue = 'out';
   }
   Play.hook = {
     level: i => {
@@ -38,6 +42,14 @@
       return st.level;
     },
     keep: () => store.set(),
+    // 会場：0 = 体育館、1 = 屋外
+    venue: i => {
+      if (i !== undefined) {
+        Game.venue = ['hall', 'out'][i];
+        store.set();
+      }
+      return Game.venue === 'out' ? 1 : 0;
+    },
     begin: g => {
       st.demo = false;
       if (!Game.snd.on && !Game.pref.off) Game.sound(true);
