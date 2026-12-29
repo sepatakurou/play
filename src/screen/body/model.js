@@ -160,7 +160,7 @@
   }
 
   // 6 人で 1 つの体を使い、頭だけ差しかえる
-  const skinGeo = (k, a = posOf(`face${k}.p`), b = arr(`face${k}.n`), wrap) => {
+  const skinGeo = (k, a = posOf(`face${k}.p`), b = arr(`face${k}.n`), wrap, c = arr(`face${k}.h`)) => {
     const p = skinP.slice(),
       n = skinN.slice();
     faceIdx.forEach((v, i) => {
@@ -169,8 +169,7 @@
         n[v * 4 + j] = b[i * 4 + j];
       }
     });
-    const h = wrap ? new Float32Array(p.length / 3) : new Uint8Array(p.length / 3),
-      c = arr(`face${k}.h`);
+    const h = wrap ? new Float32Array(p.length / 3) : new Uint8Array(p.length / 3);
     faceIdx.forEach((v, i) => (h[v] = wrap ? c[i] / 255 : c[i]));
     if (wrap) sleeves(h, wrap);
     return geo({ ...SKIN, hl: new T3.BufferAttribute(h, 1, !wrap) }, p, n);

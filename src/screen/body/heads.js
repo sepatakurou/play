@@ -49,9 +49,12 @@
 
     // 坊主：眉とまつげはそのまま、髪を頭のすぐ上まで寝かせる
     const hn = arr(`hair${k}.n`).slice();
-    if (o.buzz)
+    const brow = i => Math.abs(hp[i]) < 0.064 && hp[i + 1] > 1.622 && hp[i + 1] < 1.668 && hp[i + 2] > 0.085;
+    const cap = [];
+    if (o.buzz || o.shave)
       for (let i = 0; i < hp.length; i += 3) {
-        if (Math.abs(hp[i]) < 0.064 && hp[i + 1] > 1.622 && hp[i + 1] < 1.668 && hp[i + 2] > 0.085) continue;
+        if (brow(i)) continue;
+        cap.push(i);
         let W = 0;
         const q = [0, 0, 0],
           m = [0, 0, 0];
@@ -74,10 +77,31 @@
         }
       }
     return {
-      skin: skinGeo(k, a, b, o.wrap),
+      skin: skinGeo(k, a, b, o.wrap, o.shave ? shaved(a, hp, cap, o.shave) : undefined),
       hair: geo(shared('hair' + k), hp, hn),
       eyes: [0, 1].map(e => [0, 1, 2].map(c => o.mix.reduce((v, w, j) => v + w * D.eyes[j][e][c], 0))),
     };
+  }
+
+  // 剃った坊主：髪が生えていた所の肌を、そりあとの色にして（濃さ d。もみあげは残さない）、髪は頭の中へしまう
+  function shaved(a, hp, cap, d) {
+    const h = new Uint8Array(a.length / 3),
+      on = cap.filter(j => hp[j + 1] > 1.645 || hp[j + 2] < 0.03),
+      far = 0.017 ** 2;
+    for (let i = 0; i < h.length; i++) {
+      const x = a[i * 3],
+        y = a[i * 3 + 1],
+        z = a[i * 3 + 2];
+      let m = far;
+      for (const j of on) {
+        const e = hp[j + 1] - y;
+        if (e * e < m) m = Math.min(m, (hp[j] - x) ** 2 + e * e + (hp[j + 2] - z) ** 2);
+      }
+      const t = Math.min(1, (0.017 - Math.sqrt(m)) / 0.011);
+      h[i] = Math.round(255 * d * t * t * (3 - 2 * t));
+    }
+    for (const j of cap) hp.set([0, 1.62, 0], j);
+    return h;
   }
 
   const TONE = [
