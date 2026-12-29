@@ -100,7 +100,11 @@
           c = V(sd * SERVE_X, 0, -0.1),
           X = this.srv && this.srv.sty('sv'),
           a = X ? X.at : [0.54, 0.18, 1.93];
-        return add(add(add(c, f, a[0]), out, a[1]), UP, X && X.fy && this.sv && this.sv.feint ? X.fy : a[2]);
+        return add(
+          add(add(c, f, a[0]), out, a[1]),
+          UP,
+          X && X.fy && this.sv && this.sv.feint && !this.sv.late ? X.fy : a[2]
+        );
       }
 
       // 1本ごとに、投げのぶれ（h = 山の高さ -1〜1、w = 緑の広さ 0〜1）を決める。試合の乱数は進めない

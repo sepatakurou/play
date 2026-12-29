@@ -35,6 +35,7 @@
     });
     Game.acc = 0;
     Game.pend = null;
+    Game.m.flicks = human && !!Game.slide;
     Game.m.goalPts = human ? goal : 1e9;
     if (human) Game.m.team[0].forEach((p, i) => (p.ab = Wear.power(i)));
     paint();

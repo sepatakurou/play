@@ -12,6 +12,9 @@
   const { SPOTZ, shopC } = Game; // screen/game/dressing.js
   const { A, B, cPos, cLook } = Game; // screen/game/draw-parts.js
 
+  // 横長の画面で、後方のカメラを置く所
+  const NEAR = { x: -8.9, y: 3.2 };
+
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let zoom = 0;
   Game.kick = 0;
@@ -50,8 +53,12 @@
       B.set(0.2, 1.65 + Math.max(0, b.y - 2.4) * 0.16, -0.3 + z * 0.4);
       cam.fov = 44;
     } else {
-      A.set(-10.4 - (far - 1) * 5.2, 3.7 + (far - 1) * 2.4, z * 0.55);
-      B.set(0.7, 1.12 + Math.max(0, b.y - 3) * 0.1, z * 0.3);
+      // 横長の画面では、左右が広く写るぶん近づいて、選手を大きく見せる
+      const w = Math.max(0, Math.min(1, (asp - 1.25) / 0.6)),
+        x = -10.4 - (far - 1) * 5.2,
+        y = 3.7 + (far - 1) * 2.4;
+      A.set(x + (NEAR.x - x) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
+      B.set(0.7, 1.12 - 0.04 * w + Math.max(0, b.y - 3) * (0.1 + 0.08 * w), z * 0.3);
     }
     // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
     const Z = flow.shop(),

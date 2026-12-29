@@ -45,6 +45,7 @@
         )
           this.blk.p.faceT = yawOf(V(-this.blk.p.side * 0.25, 0, this.blk.face));
         if (this.blk && this.blk.far && this.touch.n === 2) this.runIn();
+        if (this.flicks) this.readyToHit();
         if (this.arm && this.arm.held) {
           this.tickArm();
         }

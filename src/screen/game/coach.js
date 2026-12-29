@@ -118,5 +118,7 @@
     return true;
   }
 
-  Object.assign(Game, { coach, skip });
+  const isQuick = () => !!Play.D && Play.D.k === 'quick';
+
+  Object.assign(Game, { coach, skip, isQuick });
 })();

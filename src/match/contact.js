@@ -203,6 +203,8 @@
           this.held0 = { ...this.touch };
           this.shot = this.human && p.side < 0 && (A.type === 'serve' || A.meta.kind === 'attack');
           const key = p.side < 0 ? (this.arm ? this.arm.key : this.tried || null) : null;
+          // うまく合わせられたか（画面の円が使う）：0 = 外した、1 = 緑、2 = ぴったり
+          const fit = p.side < 0 && this.human ? this.fitOf(A) : null;
           this.tried = null;
           this.events.push({
             t: 'hit',
@@ -226,6 +228,7 @@
             quick,
             key,
             h: this.high(),
+            fit,
           });
           const J =
             p.side < 0 &&

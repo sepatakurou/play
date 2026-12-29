@@ -140,7 +140,8 @@
     const tossing = mine && Game.m.touch.n === 1 && !!Game.m.arm && Game.m.arm.key === 'J' && Game.m.arm.held;
 
     // いま使うボタンだけを明るくする。練習の「いま！」では、ふちも光らせる
-    if (coarse.matches) {
+    if (Game.slide) t = st.demo ? '' : Game.guide();
+    else if (coarse.matches) {
       const on = st.demo
           ? ''
           : srv && srv.held
@@ -167,7 +168,7 @@
         .replace(/いま [JK]！/, 'いまだ！');
     }
     // 試合では、タイミングの声かけは出さない（ゲージの色で分かる）
-    if (!teach && /^(いま|球を|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
+    if (!Game.slide && !teach && /^(いま|球を|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
     cue.style.opacity = t ? 1 : 0;
     if (t) {
       // t は日本語のまま判定に使い、出すときだけ訳す
@@ -215,8 +216,9 @@
       for (const g of [aimR, aimD]) g.position.set(sh.aim.x, 0.008, sh.aim.z);
       aimR.material.color.set(sh.aim.out ? 0xe2512a : sh.p < sh.z.lo ? 0xffffff : 0x5dffa8);
     }
-    gauge.style.opacity = p === null ? 0 : 1;
-    if (p !== null) {
+    const bar = p !== null && !Game.slide;
+    gauge.style.opacity = bar ? 1 : 0;
+    if (bar) {
       gauge.firstElementChild.style.width = p * 100 + '%';
       gauge.firstElementChild.style.background =
         !Z || p < Z.lo ? '#f6c12f' : p > Z.hi ? '#e2512a' : '#2fbf71';
@@ -228,15 +230,16 @@
     }
     const L = Game.m.phase === 'rally' && !Game.reel && Game.m.land;
     land.visible = land2.visible = !!L;
-    // 自分のレシーブでは、受ける選手の足もとへ輪が閉じていき、押してよいあいだは緑になる
+    // 自分のレシーブでは、押してよいあいだ、受ける選手の足もとの輪も緑になる
     if (L) {
       land.position.set(L.x, 0.006, L.z);
       land2.position.set(L.x, 0.006, L.z);
       const left = Math.max(0, (Game.m.path ? L.n - (Game.m.k - (Game.m.landK || Game.m.k)) : 0) / HZ);
       const q = st.demo ? null : Game.m.recvT(),
         w = q === null ? null : Game.m.recvWin();
-      if (w) land2.position.copy(who.position);
-      land2.scale.setScalar(w ? 1.24 + Math.max(0, q - w.at) * 4 : 0.62 + left * 1.1);
+      // 自分のレシーブは、画面の円（screen/game/ring.js）が教える
+      land2.visible = !w;
+      land2.scale.setScalar(0.62 + left * 1.1);
       const on = !!w && q <= w.hi && q >= w.lo;
       if (on !== !!land2.userData.on) {
         land2.userData.on = on;

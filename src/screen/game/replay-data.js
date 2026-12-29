@@ -89,6 +89,7 @@
   function onEvent(e) {
     const les = flow.event(e, Game.m);
     snd.event(e, Game.m, st.demo);
+    Game.judged(e);
     if (e.t === 'hit') {
       if (S.SPK[e.type] && !e.feint && !Game.still.matches) Game.kick = Math.min(1, e.speed / 20);
       if (!Game.pend && (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5))

@@ -13,9 +13,12 @@
 <link rel="stylesheet" href="src/screen/style/play.css?v=20">
 <link rel="stylesheet" href="src/screen/style/menu.css?v=20">
 <link rel="stylesheet" href="src/screen/style/small-screens.css?v=20">
+<link rel="stylesheet" href="src/screen/style/slide.css?v=20">
 </head>
 <body class="menu">
 <div id="stage" tabindex="0" role="application" aria-label="セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）"></div>
+<div id="touch"><div id="fstick"><i></i></div><svg id="swipe" aria-hidden="true"><path/><circle r="9"/></svg><b id="swipe-t" hidden></b></div>
+<div id="ring" aria-hidden="true"><i></i><u></u></div>
 <div id="load">体育館を準備しています…</div>
 <section id="score" aria-live="polite">
   <h1 id="title">セパタクロー</h1>
@@ -224,6 +227,7 @@ addEventListener('error', function (e) {
 <script src="src/match/quick.js?v=20"></script>
 <script src="src/match/reads.js?v=20"></script>
 <script src="src/match/input.js?v=20"></script>
+<script src="src/match/flick.js?v=20"></script>
 <script src="src/match/think.js?v=20"></script>
 <script src="src/match/contact.js?v=20"></script>
 <script src="src/match/scenes.js?v=20"></script>
@@ -293,6 +297,8 @@ addEventListener('error', function (e) {
 <script src="src/screen/game/draw-parts.js?v=20"></script>
 <script src="src/screen/game/layout.js?v=20"></script>
 <script src="src/screen/game/camera.js?v=20"></script>
+<script src="src/screen/game/swipe.js?v=20"></script>
+<script src="src/screen/game/ring.js?v=20"></script>
 <script src="src/screen/game/hud.js?v=20"></script>
 <script src="src/screen/game/quality.js?v=20"></script>
 <script src="src/screen/game/tension.js?v=20"></script>

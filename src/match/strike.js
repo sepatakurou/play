@@ -62,7 +62,13 @@
       strike(p, A) {
         const a = this.arm;
         if (!a || a.q || a.key !== 'K') return;
-        if (a.held) {
+        if (a.held && a.auto) {
+          // スライド操作で、はじかなかった：ただ当てただけの、ゆるい球になる
+          a.held = false;
+          a.soft = true;
+          a.pow = 0.5;
+          A.vout = A.launch(A.B);
+        } else if (a.held) {
           a.held = false;
           a.pow = 1;
           A.vout = this.longShot(p, A);

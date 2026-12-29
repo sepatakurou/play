@@ -9,6 +9,9 @@
   const { LOWT, LUCK, RAD, TOPW, FILL, AZONE, DIG } = Takraw; // match/settings.js
   const { HIT } = Takraw; // match/strike.js
 
+  // はじかずに当てただけのアタックの速さ（ふつうの何倍か。match/flick.js）
+  const SOFT = 0.7;
+
   addMethods(
     Match,
     class {
@@ -26,7 +29,7 @@
                   ? 0.16
                   : 0.34
               : L.err * 0.55 * (T.n ? 1 : 1 + 3 * this.heavy())) * (T.n < 2 ? 1 - 0.45 * p.ab.rec : 1),
-          st = hum ? this.stick : V(),
+          st = hum ? (this.arm && this.arm.st) || this.stick : V(),
           g = () => this.gauss() * e;
         N.g = N.g || [g(), g(), g()];
         const [g1, g2, g3] = N.g,
@@ -193,7 +196,10 @@
           return {
             to: V(-sd * q.x, R, q.z),
             speed:
-              (15.5 + 8.5 * (a.q ? 0.5 : pw)) * p.ab.atk * (N.c && SPK[N.c.type] ? SPK[N.c.type].speed : 1),
+              (15.5 + 8.5 * (a.q ? 0.5 : pw)) *
+              (a.soft ? SOFT : 1) *
+              p.ab.atk *
+              (N.c && SPK[N.c.type] ? SPK[N.c.type].speed : 1),
           };
         }
 

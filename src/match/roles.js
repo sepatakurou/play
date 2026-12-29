@@ -374,7 +374,8 @@
         a.sh = 0.32 * far;
         if (left < 0.7 || (N.auto && (q.z - p.p.z) * a.e < 0.2)) return false;
         if (p.act || p.airborne || left > -APR.t0) return null;
-        if (!N.auto && Math.abs(this.stick.z) > 0.3) a.e = Math.sign(this.stick.z);
+        const st = (this.arm && this.arm.st) || this.stick;
+        if (!N.auto && Math.abs(st.z) > 0.3) a.e = Math.sign(st.z);
         // トスを上げる人のほうへ入っていくときだけ。反対側へ上がるトス（ロール側）は、いつもの助走
         if ((q.z - p.p.z) * a.e < 0.4) return false;
         let w = lerp(1.35, 0.75, far);

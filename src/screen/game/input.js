@@ -40,6 +40,7 @@
         x += gx;
         y += gy;
       }
+      Game.flickPad?.(p.axes[2] || 0, p.axes[3] || 0, performance.now());
       x += (p.buttons[15]?.pressed ? 1 : 0) - (p.buttons[14]?.pressed ? 1 : 0);
       y += (p.buttons[13]?.pressed ? 1 : 0) - (p.buttons[12]?.pressed ? 1 : 0);
       [
@@ -69,6 +70,7 @@
     Game.m.cancelServe();
     held.clear();
     touch.x = touch.y = 0;
+    Game.clearTouch?.();
     nub.style.transform = '';
     Game.m.release();
   }
@@ -208,5 +210,5 @@
   }
   addEventListener('contextmenu', e => e.target.closest('#pad') && e.preventDefault());
 
-  Object.assign(Game, { axis, drop });
+  Object.assign(Game, { axis, drop, touch });
 })();

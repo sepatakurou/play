@@ -53,6 +53,8 @@
     hall.rib.offset.x = (Game.clock * 0.012) % 1;
     net.tick(dt);
     Game.draw(dt);
+    Game.drawRing(dt);
+    if (Game.slide) Game.drawSwipe(dt);
     if (snd.on) {
       snd.listen(cam, A);
       snd.frame(Game.m, dt);
