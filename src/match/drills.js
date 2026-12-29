@@ -45,6 +45,15 @@
         'トスが上がったら K を長押し。緑で離すと決まります',
       ],
     },
+    quick: {
+      name: '速攻',
+      note: '低いトスをすぐ打つ',
+      sim: 'spike',
+      tip: [
+        '左のボタンを押したまま、赤いボタンへ指をすべらせます。アタッカーが跳んで、ゲージが緑のときに離します',
+        'J を押したまま K を押します。アタッカーが跳んで、ゲージが緑のときに K を離します',
+      ],
+    },
     feint: {
       name: 'フェイント',
       sim: 'spike',
@@ -83,7 +92,7 @@
   const TUT = ['serve', 'dig', 'toss', 'spike', 'feint', 'block', 'recv'];
   const MENU = [
     ['tut', 'チュートリアル', '7つの操作を順番に'],
-    ...['dig', 'spike', 'serve', 'dink', 'recv', 'block'].map(k => [
+    ...['dig', 'spike', 'quick', 'serve', 'dink', 'recv', 'block'].map(k => [
       k,
       DR[k].name,
       DR[k].note || '緑の範囲で離す',
@@ -172,6 +181,12 @@
         : e.x < 2.2
           ? [true, 'ネットのすぐ向こう！']
           : [false, '遠い。もっと自分側へ引こう'];
+    if (k === 'quick')
+      return o?.quick
+        ? won
+          ? [true, '速攻成功！']
+          : [false, { low: '離すのが早すぎた', over: '離すのがおそすぎた' }[e.cause] || bad || 'もう1本']
+        : [false, soft ? 'トスの前に、赤いボタンへすべらせよう' : 'トスの前に、J を押したまま K'];
     if (k === 'spike' || k === 'feint') {
       const sp = o && o.atk;
       if (k === 'spike')
@@ -217,6 +232,7 @@
       Play.D.own = {
         atk: (e.kind === 'attack' || e.feint) && e.type !== 'serve' && !!e.key,
         feint: e.feint,
+        quick: e.quick,
         h: e.h,
       };
     if (e.t === 'block' && e.side < 0 && Play.D.k === 'block' && m.phase === 'rally') {

@@ -15,6 +15,9 @@
   const KEY = { KeyJ: 'J', KeyK: 'K', KeyL: 'L', Space: 'K' };
   const pd = {};
 
+  // 左のボタンを押した指が、いま赤いボタンの上にあるか（速攻）
+  let slid = false;
+
   function axis() {
     let x = touch.x,
       y = touch.y;
@@ -49,6 +52,7 @@
       });
     }
     if (flow.open) x = y = 0;
+    if (slid && !flow.open && !Game.m.over) Game.m.slide();
     const l = Math.hypot(x, y);
     if (l > 1) {
       x /= l;
@@ -58,6 +62,7 @@
   }
 
   function drop() {
+    slid = false;
     Game.charge = null;
     held.clear();
     touch.x = touch.y = 0;
@@ -104,7 +109,7 @@
       );
       Game.charge = null;
     }
-    Game.m.release();
+    Game.m.release(k);
   }
 
   addEventListener('keydown', e => {
@@ -165,6 +170,14 @@
       touch.x = touch.y = 0;
       nub.style.transform = '';
     });
+  const red = $('#btns [data-k=K]');
+  const onRed = e => {
+    const r = red.getBoundingClientRect(),
+      m = 10;
+    return (
+      e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + 4
+    );
+  };
   for (const b of document.querySelectorAll('#btns button')) {
     const k = b.dataset.k;
     b.addEventListener('pointerdown', e => {
@@ -174,7 +187,17 @@
       } catch (x) {}
       down(k);
     });
-    for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, () => up(k));
+    if (k === 'J')
+      b.addEventListener('pointermove', e => {
+        // いちど赤いボタンへ入ったら、離すまで続く（指が少しずれても切れない）
+        if (!slid && b.hasPointerCapture(e.pointerId) && Game.m.phase === 'rally' && onRed(e)) slid = true;
+      });
+    for (const t of ['pointerup', 'pointercancel'])
+      b.addEventListener(t, () => {
+        const s = slid && k === 'J';
+        if (s) slid = false;
+        up(s ? 'K' : k);
+      });
   }
   addEventListener('contextmenu', e => e.target.closest('#pad') && e.preventDefault());
 

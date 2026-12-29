@@ -20,6 +20,12 @@
       // レシーブは自分で押す（位置には自動で入る）
       this.manual = this.human && o.manual !== false;
       this.drill = o.drill || null;
+      // 相手があなたの攻め方を覚える（練習では覚えない）。diary = あなたのアタック、hops = あなたのブロック。fast = いま上がっているのは速攻のトス、hz = アタッカーがトスを待つ横の位置
+      this.reads = this.human && !this.drill && o.reads !== false;
+      this.diary = [];
+      this.hops = [];
+      this.hz = 0;
+      this.fast = false;
       this.bench = ['serve', 'spike', 'toss'].includes(this.drill);
       // 練習：bench=相手は外で待つ、feed=手で投げた球から始める
       this.feed = ['spike', 'toss', 'block'].includes(this.drill);
@@ -79,6 +85,7 @@
       this.arm = null;
       this.charge = 0;
       this.offBlk = false;
+      this.fast = false;
       this.stats.rally = 0;
       const s = this.server,
         sd = s ? 1 : -1;

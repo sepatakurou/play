@@ -64,7 +64,8 @@
             if (this.next.p.act) this.toFeint(this.next.p, this.next);
             else if (this.touch.n === 1) this.arm.f = true;
             else this.arm.key = 'L';
-          } else if (key !== 'K' && this.arm.key !== 'K' && this.touch.n < 2) this.arm.key = key;
+          } else if (key === 'K' && this.arm.key === 'J' && this.arm.held && this.touch.n === 1) this.slide();
+          else if (key !== 'K' && this.arm.key !== 'K' && this.touch.n < 2) this.arm.key = key;
         } else if (
           key === 'K' &&
           this.blk &&
@@ -94,8 +95,9 @@
         }
       }
 
-      release() {
-        if (this.arm) this.arm.held = false;
+      // キーボードの速攻では、J を離しても K を押しているあいだは続く
+      release(key) {
+        if (this.arm && !(key === 'J' && (this.arm.q || this.arm.nx))) this.arm.held = false;
       }
     }
   );

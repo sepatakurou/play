@@ -173,6 +173,12 @@
                 ? 'scis'
                 : 'low'
               : null;
+          // 速攻のトスが上がったか。打つ人は、押したままのボタンを引きつぐ
+          const quick = this.fast && !!A.K,
+            hand = this.human && p.side < 0 && A.meta.kind === 'toss' && !this.lob ? this.arm : null;
+          this.fast =
+            A.meta.kind === 'toss' && !!N0 && N0.p === p && this.quickToss(N0) && (!hand || hand.held);
+          if (A.K && this.human) p.side < 0 ? this.noteAttack(A, quick) : this.noteBlock();
           this.stats.hits++;
           this.stats.rally++;
           this.lastHit = A.type === 'serve' && A.feint ? 'dink' : A.type;
@@ -204,6 +210,7 @@
             f: A.f,
             out: A.out,
             feint: !!A.feint,
+            quick,
             key,
             h: this.high(),
           });
@@ -217,7 +224,10 @@
               block: () => false,
             }[this.drill];
           if (J) this.finish(J(), 'touch');
-          else this.assign();
+          else {
+            this.assign();
+            this.carry(hand);
+          }
         }
         // ブロック：体のどこに当たっても跳ね返り、通り抜けない
         for (const p of this.all) {

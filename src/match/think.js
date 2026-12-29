@@ -42,7 +42,8 @@
           this.blk.p.faceT = yawOf(V(-this.blk.p.side * 0.25, 0, this.blk.face));
         if (this.blk && this.blk.far && this.touch.n === 2) this.runIn();
         if (this.arm && this.arm.held) {
-          this.arm.pow = Math.min(1, this.arm.pow + DT / FILL);
+          const Q = this.quickGauge();
+          this.arm.pow = Q ? Q.at : Math.min(1, this.arm.pow + DT / FILL);
           this.arm.h += DT;
         }
         // rt = 同じ方向をねらい続けている時間
@@ -127,7 +128,11 @@
           if (N.auto && A.K && !A.done && !N.fd && this.k >= A.kc - 0.12 * HZ) {
             N.fd = true;
             const q = this.wall(s);
-            if (q && Math.abs(q.p.z - A.B.z) < 0.8 && this.rnd() < this.lvl(s > 0 ? 1 : 0).feint)
+            if (
+              q &&
+              Math.abs(q.p.z - A.B.z) < 0.8 &&
+              this.rnd() < this.lvl(s > 0 ? 1 : 0).feint * (s > 0 ? this.feintMore() : 1)
+            )
               this.toFeint(p, N);
           }
           if ((!N.auto || A.feint) && !A.done && A.launch && this.k < A.kb - 2 && this.k % 6 === 0) {

@@ -12,7 +12,7 @@
         const A = N.p.act,
           a = this.arm || {},
           tell = clamp((a.rt || 0) / 0.6, 0, 1) * clamp(Math.abs(a.az || 0) / 0.5, 0, 1),
-          sure = L.sure * lerp(0.75, 1.2, tell),
+          sure = L.sure * lerp(0.75, 1.2, tell) * this.sureOf(b.p.z),
           v = A.vfake || A.vread || A.vout,
           w = this.rnd(),
           r = this.rnd(),

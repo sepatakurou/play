@@ -104,6 +104,7 @@
                 apex: y0 + (N.c.type === 'head' ? 0.5 : 0.85) + g3 * 0.2,
               };
         }
+        if (kind === 'toss' && this.quickToss(N)) return this.quickSpot(p, N, st, N.wb);
         if (kind === 'toss') {
           // アタッカーの左右へ、近いトスから走りこむトスまで散らす。ネットに背を向けて上げるほど、ねらいからずれる
           const q = N.self ? p : this.hitter,
@@ -184,7 +185,8 @@
             q = this.aimSpot({ pow: pw, ax: a.ax, az: a.az }, this.zone(N));
           return {
             to: V(-sd * q.x, R, q.z),
-            speed: (15.5 + 8.5 * pw) * p.ab.atk * (N.c && SPK[N.c.type] ? SPK[N.c.type].speed : 1),
+            speed:
+              (15.5 + 8.5 * (a.q ? 0.5 : pw)) * p.ab.atk * (N.c && SPK[N.c.type] ? SPK[N.c.type].speed : 1),
           };
         }
 
@@ -202,6 +204,8 @@
 
       // アタックで「ちょうどいい」ための範囲。ネットから近すぎ・遠すぎるトスや、走りこんで打つときは狭くなる
       zone(N) {
+        const Q = this.quickGauge();
+        if (Q) return { lo: Q.lo, hi: Q.hi };
         const c = N && N.c,
           q =
             c && SPK[c.type]

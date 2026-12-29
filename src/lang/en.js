@@ -142,8 +142,8 @@ self.TakrawText.en = {
   'トス': 'Set',
   '返球': 'Return',
   '自分へ': 'To me',
-  'セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）':
-    'Sepak takraw court. Arrow keys move and aim. J receives and sets to a teammate (hold longer for a higher set). L receives and sets to yourself. K serves, spikes and blocks. L before a serve is a drop serve. For serves and spikes, hold to charge and release in the green part of the gauge: too short hits the net, too long goes out. L on the third touch is a feint, even after you have jumped to spike.',
+  'セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）':
+    'Sepak takraw court. Arrow keys move and aim. J receives and sets to a teammate (hold longer for a higher set). L receives and sets to yourself. K serves, spikes and blocks. Hold J and press K for a quick attack. L before a serve is a drop serve. For serves and spikes, hold to charge and release in the green part of the gauge: too short hits the net, too long goes out. L on the third touch is a feint, even after you have jumped to spike.',
   // 技の名前
   'インサイド': 'Inside kick',
   'もも': 'Thigh',
@@ -332,6 +332,24 @@ self.TakrawText.en = {
   'つぎは {0}': 'Next: {0}',
   '{0}本目で達成': 'Done on try {0}',
   ' 連続{0}本': ' ({0} in a row)',
+  // 速攻
+  '左から赤へすべらせる': 'Slide from left to red',
+  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。指は、ゲージが緑のときに離す':
+    'Quick attack. The spiker waits at the net and hits a low set right away. Lift your finger when the gauge is green.',
+  'J を押したまま K': 'Hold J, then K',
+  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。K は、ゲージが緑のときに離す':
+    'Quick attack. The spiker waits at the net and hits a low set right away. Release K when the gauge is green.',
+  '速攻': 'Quick',
+  '低いトスをすぐ打つ': 'Hit a low set right away',
+  '左のボタンを押したまま、赤いボタンへ指をすべらせます。アタッカーが跳んで、ゲージが緑のときに離します':
+    'Hold the left button and slide your finger to the red one. Lift it when the spiker jumps and the gauge is green.',
+  'J を押したまま K を押します。アタッカーが跳んで、ゲージが緑のときに K を離します':
+    'Hold J and press K. Release K when the spiker jumps and the gauge is green.',
+  '速攻成功！': 'Nice quick!',
+  '離すのが早すぎた': 'Released too early',
+  '離すのがおそすぎた': 'Released too late',
+  'トスの前に、赤いボタンへすべらせよう': 'Slide to the red button before the set',
+  'トスの前に、J を押したまま K': 'Before the set, hold J and press K',
   // 始められないとき
   '開始できません': 'Can’t start',
   'うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。':

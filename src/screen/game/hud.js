@@ -112,9 +112,10 @@
                   ? '低いトス／J 返球'
                   : 'J 返球';
       else if (mine && Game.m.arm && Game.m.arm.key !== 'K' && Game.m.touch.n === 1)
-        t =
-          (Game.m.arm.key === 'L' ? '自分へトス ' : 'トス ') +
-          (Game.m.high() < 0.3 ? '低め' : Game.m.high() < 0.65 ? 'ふつう' : '高め');
+        t = Game.m.arm.q
+          ? '速攻'
+          : (Game.m.arm.key === 'L' ? '自分へトス ' : 'トス ') +
+            (Game.m.high() < 0.3 ? '低め' : Game.m.high() < 0.65 ? 'ふつう' : '高め');
       else if (
         mine &&
         u.act &&
@@ -140,6 +141,9 @@
       if (sh && !t && sh.held) t = sh.p < sh.z.lo ? 'ためて…' : sh.p <= sh.z.hi ? 'いま離す！' : 'ためすぎ！';
     }
 
+    // トスのボタンを押しているあいだは、赤いボタンが「速攻」になる
+    const tossing = mine && Game.m.touch.n === 1 && !!Game.m.arm && Game.m.arm.key === 'J' && Game.m.arm.held;
+
     // いま使うボタンだけを明るくする。練習の「いま！」では、ふちも光らせる
     if (coarse.matches) {
       const on = st.demo
@@ -147,7 +151,9 @@
           : Game.charge
             ? Game.charge.k
             : Game.m.arm && Game.m.arm.held
-              ? Game.m.arm.key
+              ? tossing
+                ? 'JK'
+                : Game.m.arm.key
               : t === 'ブロック準備'
                 ? 'K'
                 : t === 'フェイントサーブ！'
@@ -182,7 +188,10 @@
         ? ['サーブ', 'レシーブ']
         : Game.m.touch.side === 1
           ? ['ブロック', 'レシーブ']
-          : ['スパイク', Game.m.touch.n === 1 ? 'トス' : Game.m.touch.n > 1 ? '返球' : 'レシーブ'];
+          : [
+              tossing ? '速攻' : 'スパイク',
+              Game.m.touch.n === 1 ? 'トス' : Game.m.touch.n > 1 ? '返球' : 'レシーブ',
+            ];
     lab.push(mine && Game.m.touch.n < 2 ? '自分へ' : 'フェイント');
     for (let i = 0; i < 3; i++) {
       const l = T(lab[i]);
@@ -193,7 +202,7 @@
         ? sh.p
         : tq !== null
           ? Math.min(1, tq)
-          : mine && Game.m.arm && Game.m.arm.key !== 'K' && Game.m.touch.n === 1
+          : mine && Game.m.arm && Game.m.arm.key !== 'K' && !Game.m.arm.q && Game.m.touch.n === 1
             ? Game.m.high()
             : null,
       zb = gauge.lastElementChild;

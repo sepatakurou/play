@@ -102,7 +102,7 @@
         // 読みが外れて逆へ動いた選手は、切り返すぶん遅れる。読んで先に動いた選手はすぐ反応できる
         if (this.dink && cross) {
           const q = this.dink.wall,
-            read = this.rnd() < L0.cover + (this.rd ? 0.2 : 0);
+            read = this.rnd() < L0.cover + (this.rd ? 0.2 : 0) + (s ? this.coverMore() : 0);
           N.wait = q && !read ? 0.47 + L0.read * 0.55 + 0.12 * this.rnd() : 0.08 + L0.read * 0.3;
         } /* ブロックの陰に隠れたフェイントは、後ろの選手が気づくのが遅れる */ else if (cross && this.rd)
           N.wait = this.rd.p === N.p ? 0.12 + L0.read * 0.5 : this.rd.q === N.p ? 0 : 0.08 + L0.read * 0.5;
@@ -192,8 +192,10 @@
               );
           }
           for (const p of o) this.go(p, p === h ? V(sd * 1.6, 0, hz) : V(sd * 4.2, 0, 0), 4.9);
+          this.hz = hz;
           this.setAppr(h, hz, N);
           if (h.apr) h.goal.x = sd * this.back(h);
+          this.planQuick(N, h, s);
         } else
           for (const p of o)
             this.go(p, V(sd * (p.role ? 2.6 : 4.4), 0, p.role ? Math.sign(p.p.z || 1) * 1.6 : 0), 4.6);
@@ -215,7 +217,9 @@
                 : this.rnd() <
                   this.lvl(d).block *
                     (1 + 0.3 * f.ab.blk) *
-                    clamp(1 + (this.land.n * DT - 1.77) * 1.2, 0.6, 1.35),
+                    (d && this.reads && T.n === 2
+                      ? this.goBlock(this.land.n * DT, z)
+                      : clamp(1 + (this.land.n * DT - 1.77) * 1.2, 0.6, 1.35)),
             jumped: false,
             far: T.n === 2 && Math.abs(clamp(z, -2.3, 2.3) - f.p.z) > 0.9,
             run: false,
@@ -229,12 +233,19 @@
             V(
               (d ? 1 : -1) * (T.n === 2 && !on ? 1.8 : 0.95),
               0,
-              T.n === 1 || this.blk.far ? clamp(f.p.z, -1.15, 1.15) : w
+              T.n === 1 ? this.waitAt(f, d) : this.blk.far ? clamp(f.p.z, -1.15, 1.15) : w
             ),
             4.4
           );
           if (d === 0 && this.human) this.user = f;
         }
+      }
+
+      // トスが上がる前に、ブロックする人が待つ横の位置。相手は、あなたがよくトスを上げる側へ少し寄る
+      waitAt(f, d) {
+        const z = clamp(f.p.z, -1.15, 1.15),
+          L = d ? this.lean() : null;
+        return L && L.w ? lerp(z, clamp(this.hz + L.side * 1.2, -1.7, 1.7), 0.8 * L.w) : z;
       }
 
       // 助走の前に待つ深さ：後ろにいるなら、前へ出ずにそこで待つ
