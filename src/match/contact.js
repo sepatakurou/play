@@ -39,6 +39,7 @@
           if (vn < 0) {
             const vt = add(u, n, -vn);
             b.v = add(add(add(u, n, -(1 + e * k) * vn), vt, -0.2), vb);
+            b.dip = 0;
             if (-vn > dvMax) {
               dvMax = -vn;
               part = name;
@@ -142,11 +143,12 @@
               : null;
           const v0 = this.ball.v;
           this.ball.v = { ...A.vout };
+          this.ball.dip = A.vout.dip || 0;
           const dv = sub(A.vout, v0);
           this.ball.w = add(
             mul(cross(A.spec.n, norm(dv)), 8),
             rightOf(norm(flat(A.vout))),
-            A.feint ? -5 : A.K ? -30 : A.type === 'serve' ? -14 : 9
+            A.vout.dip ? -24 : A.feint ? -5 : A.K ? -30 : A.type === 'serve' ? -14 : 9
           );
           this.path = null;
           this.offBlk = false;
