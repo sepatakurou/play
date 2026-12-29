@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- 友達に試してもらうためのページ（一時的）：開いたスマホのコインを増やして、ゲームへ移る。ゲーム本体からはつながっていない。試し終わったら friend フォルダごと消す -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sepak Takraw</title>
+    <script>
+      try {
+        var KEY = 'takraw-wear'; // src/shop/wardrobe.js と同じ
+        var o = null;
+        try {
+          o = JSON.parse(localStorage.getItem(KEY));
+        } catch (e) {}
+        // 持っている選手や服はそのまま、コインだけ増やす
+        o = o && typeof o === 'object' ? o : {};
+        o.c = Math.max(+o.c || 0, 50000);
+        localStorage.setItem(KEY, JSON.stringify(o));
+      } catch (e) {}
+      location.replace('../');
+    </script>
+  </head>
+  <body>
+    <a href="../">Sepak Takraw</a>
+  </body>
+</html>
