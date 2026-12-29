@@ -230,12 +230,16 @@
         return { x, z: az * 2.5, out: x > CL + R || Math.abs(az * 2.5) > CW + R };
       }
 
-      // ため不足：わずかに足りなければ白帯をかすめ（ネットイン）、もっと足りなければネットにかかる
+      // ため不足：わずかに足りなければ白帯をかすめ（ネットイン）、もっと足りなければネットにかかる。速攻は、少しでも早ければ必ずネット
       low(B, v, p, z) {
         if (p >= z.lo) return v;
         const u = (z.lo - p) / z.lo,
           h = this.overNet(B, v) - netTop(B.z + v.z * Math.abs(B.x / v.x)),
-          to = u < 0.22 ? lerp(R, R * 0.3, u / 0.22) : lerp(-0.02, -0.35, (u - 0.22) / 0.78);
+          to = this.quickGauge()
+            ? lerp(-0.07, -0.35, u)
+            : u < 0.22
+              ? lerp(R, R * 0.3, u / 0.22)
+              : lerp(-0.02, -0.35, (u - 0.22) / 0.78);
         return h > to ? this.wob(v, Math.atan2(to - h, Math.abs(B.x)), 0) : v;
       }
 
