@@ -142,6 +142,9 @@ header .bl {
   display: grid;
   gap: 12px;
 }
+#menu[data-mode="set"] #lang {
+  grid-column: 1/-1;
+}
 #opt .row p {
   margin: 6px 2px 0;
   font-size: 12px;

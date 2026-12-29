@@ -111,7 +111,7 @@
     go.hidden = mode === 'drill' || set;
     tip.hidden = true;
     $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
-    $('#lang').hidden = !set;
+    $('#lang').hidden = $('#bgm').hidden = !set;
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
@@ -175,6 +175,7 @@
       ['#ln', flow.len],
       ['#place', Play.hook.venue()],
       ['#mv', Play.hook.walk()],
+      ['#bgm', Play.hook.music()],
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
     // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
@@ -225,13 +226,14 @@
       pick();
     }
   });
-  $('#mv').addEventListener('click', e => {
-    const i = [...$('#mv .seg').children].indexOf(e.target);
-    if (i >= 0) {
-      Play.hook.walk(i);
-      pick();
-    }
-  });
+  for (const k of ['walk', 'music'])
+    $(k === 'walk' ? '#mv' : '#bgm').addEventListener('click', e => {
+      const i = [...e.currentTarget.querySelector('.seg').children].indexOf(e.target);
+      if (i >= 0) {
+        Play.hook[k](i);
+        pick();
+      }
+    });
   $('#again').addEventListener('click', () => {
     if (!Play.D) flow.start();
     else if (Play.D.id === 'tut') Play.nextStep();

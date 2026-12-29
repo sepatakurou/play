@@ -5,6 +5,7 @@
   const flow = self.TakrawFlow;
   const $ = q => document.querySelector(q);
   const Game = self.TakrawGame;
+  const Sound = self.TakrawSound;
   if (!Game.gl) return;
   const { st, fresh, paint } = Game; // screen/game/state.js
   const { tint, cast, lineup } = Game; // screen/game/dressing.js
@@ -22,7 +23,13 @@
       try {
         localStorage.setItem(
           'takraw-set',
-          JSON.stringify({ level: st.level, len: flow.len, venue: Game.venue, walk: st.walk })
+          JSON.stringify({
+            level: st.level,
+            len: flow.len,
+            venue: Game.venue,
+            walk: st.walk,
+            music: !Sound.noMusic,
+          })
         );
       } catch (x) {}
     },
@@ -32,6 +39,7 @@
     if ([0, 1, 2].includes(o.level)) st.level = o.level;
     if (o.venue === 'out') Game.venue = 'out';
     st.walk = !!o.walk;
+    Sound.noMusic = o.music === false;
   }
   Play.hook = {
     level: i => {
@@ -59,6 +67,15 @@
         store.set();
       }
       return st.walk ? 1 : 0;
+    },
+    // 音楽：0 = あり、1 = なし
+    music: i => {
+      if (i !== undefined) {
+        Sound.noMusic = !!i;
+        Sound.music();
+        store.set();
+      }
+      return Sound.noMusic ? 1 : 0;
     },
     begin: g => {
       st.demo = false;
@@ -110,6 +127,8 @@
       Game.drop();
       $('#msg').style.opacity = 0;
       Game.snd.volume({ title: 0.4, pause: 0 }[k] ?? 1);
+      // 曲は、試合のないときだけ。試合中は、客席の声と打球の音をきかせる
+      Sound.music({ title: 1, result: 0.6, done: 0.6 }[k] || 0);
     },
   };
   Play.pick();

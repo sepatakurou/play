@@ -36,6 +36,7 @@
       }
     }
     snd.on = on;
+    snd.music();
     sb.setAttribute('aria-pressed', on);
     sb.setAttribute('aria-label', (sb.lastElementChild.textContent = T(on ? '音を消す' : '音を出す')));
     const a = snd.ac;
