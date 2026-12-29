@@ -89,9 +89,9 @@
     },
   };
   const nm = k => T(DR[k].name);
-  const TUT = ['serve', 'dig', 'toss', 'spike', 'feint', 'block', 'recv'];
+  const TUT = ['serve', 'dig', 'toss', 'spike', 'feint', 'block', 'dink', 'recv'];
   const MENU = [
-    ['tut', 'チュートリアル', '7つの操作を順番に'],
+    ['tut', 'チュートリアル', '8つの操作を順番に'],
     ...['dig', 'spike', 'quick', 'serve', 'dink', 'recv', 'block'].map(k => [
       k,
       DR[k].name,
@@ -110,7 +110,7 @@
     show('drill');
   };
   const load = k => {
-    Object.assign(Play.D, { k, n: 0, ok: 0, run: 0, own: null, end: 0 });
+    Object.assign(Play.D, { k, n: 0, ok: 0, run: 0, own: null, end: 0, show: k === 'quick' });
     flow.mode = 'drill';
     hide();
     // チュートリアルではずっと、サーブ練習では2本成功するまで、投げはぶれない
@@ -124,6 +124,11 @@
   const drill = id => {
     Play.D = { id, step: 0 };
     load(id === 'tut' ? TUT[0] : id);
+  };
+  // 速攻のお手本が終わって、自分の番（screen/game/coach.js）
+  const turn = () => {
+    Play.D.show = false;
+    banner(T('あなたの番'), T('3本連続で達成'), 1.3);
   };
   const nextStep = () => {
     if (++Play.D.step < TUT.length) load(TUT[Play.D.step]);
@@ -246,6 +251,10 @@
     }
     if ((e.t !== 'point' && e.t !== 'rep') || Play.D.told) return '';
     Play.D.told = true;
+    if (Play.D.show) {
+      if (e.w === 0) turn();
+      return '';
+    }
     const [ok, why] = judge(e, m),
       t = T(why);
     if (ok === null) return t;
@@ -273,5 +282,5 @@
     return t + (ok && !tut && Play.D.run < 3 ? T(' 連続{0}本', Play.D.run) : '');
   }
 
-  Object.assign(Play, { nm, TUT, pickDrill, drill, nextStep, lesson });
+  Object.assign(Play, { nm, TUT, pickDrill, drill, turn, nextStep, lesson });
 })();

@@ -34,7 +34,7 @@
   Play.tight = false;
   Play.brink = [];
 
-  // いまの練習 { id, k, step, n, ok, run, own, end }
+  // いまの練習 { id, k, step, n, ok, run, own, end, show }。show = 速攻のお手本を見せているところ
   Play.D = null;
   const blank = () => ({ by: [{}, {}], man: [0, 0, 0, 0, 0, 0], fast: [0, 0], rally: 0, last: null });
   const rule = () => LEN[flow.len];
