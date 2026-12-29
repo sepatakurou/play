@@ -134,7 +134,7 @@
           ? 'もどる'
           : Play.D && (mode === 'pause' || mode === 'done')
             ? '練習を選ぶ'
-            : 'タイトルへ'
+            : 'ホームへ'
     );
     $('#again').textContent = T(
       !Play.D

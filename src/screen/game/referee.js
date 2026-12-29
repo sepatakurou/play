@@ -100,6 +100,15 @@
     late = 0;
   const eye = new T3.Vector3();
 
+  // 画面に入っていないときは描かない（スマホの縦の画面では、ふだん入らない）
+  const sees = new T3.Frustum(),
+    seeM = new T3.Matrix4(),
+    body = [0.4, 1.2, 2].map(y => new T3.Sphere(new T3.Vector3(AT.x, y, AT.z), LITE ? 0.5 : 1.6));
+  const inView = () => {
+    sees.setFromProjectionMatrix(seeM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    return body.some(b => sees.intersectsSphere(b));
+  };
+
   // 点が入った側へ合図を出す
   function call(name, dur) {
     life.g = { name, t: 0, dur, w: 0, in: 0.24 };
@@ -116,7 +125,7 @@
       t = Math.max(0, Math.min(1, ((AT.x - a.x) * dx + (AT.z - a.z) * dz) / (dx * dx + dz * dz || 1))),
       gap = Math.hypot(a.x + dx * t - AT.x, a.z + dz * t - AT.z),
       near = Math.hypot(a.x - AT.x, a.z - AT.z);
-    f.g.visible = box.visible = see && near > 2.6 && gap > 0.6;
+    f.g.visible = box.visible = see && near > 2.6 && gap > 0.6 && inView();
     if (M.phase !== was) {
       was = M.phase;
       wait = was === 'dead' ? 0.18 : 0;
@@ -158,5 +167,7 @@
   const refShirt = () => f.paint(Wear.paint(self.Human.KITS[0], SHIRT));
   // 撮影などで、審判がいないほうがいいとき true
   Game.away = false;
-  Object.assign(Game, { referee, refShirt });
+  // 小窓（直前の一打）には、打った人だけを写す
+  const refHide = () => (f.g.visible = box.visible = false);
+  Object.assign(Game, { referee, refShirt, refHide });
 })();

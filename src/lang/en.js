@@ -18,7 +18,7 @@ self.TakrawText.en = {
   '1セット': '1 set',
   '3セット': '3 sets',
   '最初からやり直す': 'Restart',
-  'タイトルへ': 'Title screen',
+  'ホームへ': 'Home',
   '操作方法': 'How to play',
   'つづける': 'Resume',
   'もう一度': 'Play again',

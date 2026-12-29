@@ -315,7 +315,7 @@
     right: 12px;
     top: 10px;
   }
-  body:not(.slide) #bar {
+  body:not(.slide, .menu) #bar {
     left: 12px;
   }
 }

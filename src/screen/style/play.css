@@ -484,6 +484,7 @@ body:not(.lab) #data {
 }
 #coach[hidden],
 #coach [hidden],
+body.menu #coach,
 #ban.on ~ #coach b {
   display: none;
 }

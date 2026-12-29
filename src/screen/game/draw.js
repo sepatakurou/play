@@ -186,6 +186,7 @@
     men.forEach((f, j) => {
       f.g.visible = j === Game.replay.man;
     });
+    Game.refHide();
     {
       const f = men[Game.replay.man],
         G = mixTo(Game.replay.a, i * F, Game.replay.a, (i + 1) * F, q - i),
