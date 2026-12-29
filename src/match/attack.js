@@ -6,7 +6,8 @@
   const { V, len, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { ballStep, solveTo, arcTime, solveOver } = Takraw; // core/ball.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, LUCK, RAD, TOPW } = Takraw; // match/settings.js
+  const { LOWT, LUCK, RAD, TOPW, FILL, AZONE } = Takraw; // match/settings.js
+  const { HIT } = Takraw; // match/strike.js
 
   addMethods(
     Match,
@@ -182,7 +183,7 @@
         if (hum) {
           const a = this.arm || {},
             pw = N.plain ? 0.55 : this.pow(),
-            q = this.aimSpot({ pow: pw, ax: a.ax, az: a.az }, this.zone(N));
+            q = this.aimSpot({ pow: pw, ax: a.ax, az: a.az }, this.zone());
           return {
             to: V(-sd * q.x, R, q.z),
             speed:
@@ -199,26 +200,28 @@
       }
 
       pow() {
-        return this.arm ? this.arm.pow : 0.5;
+        const a = this.arm;
+        return !a ? 0.5 : a.held && a.key === 'K' && !a.q ? HIT.form : a.pow;
       }
 
-      // アタックで「ちょうどいい」ための範囲。ネットから近すぎ・遠すぎるトスや、走りこんで打つとき、低すぎ・高すぎるトスでは狭くなる
-      zone(N) {
+      // 打つ力（0〜1）のうち、コートに入る範囲。速攻だけは、ゲージの緑がそのまま範囲になる
+      zone() {
         const Q = this.quickGauge();
-        if (Q) return { lo: Q.lo, hi: Q.hi };
-        const c = N && N.c,
-          q =
-            c && SPK[c.type]
-              ? clamp(
-                  0.6 * clamp(Math.abs(Math.abs(c.B.x) - 1.12) / 0.6, 0, 1.4) +
-                    0.35 * clamp((N.D || 0) / 2.2, 0, 1),
-                  0,
-                  1
-                )
-              : 0;
-        const mid = 0.54 - 0.03 * q,
-          w = Math.max(0.14, (0.48 - 0.26 * q) * this.topWide());
-        return { lo: mid - w / 2, hi: mid + w / 2 };
+        return Q ? { lo: Q.lo, hi: Q.hi } : AZONE;
+      }
+
+      // アタックの緑の幅（秒）。ネットから近すぎ・遠すぎるトスや、走りこんで打つとき、低すぎ・高すぎるトスでは狭くなる
+      greenTime(N) {
+        const c = N.c,
+          q = SPK[c.type]
+            ? clamp(
+                0.6 * clamp(Math.abs(Math.abs(c.B.x) - 1.12) / 0.6, 0, 1.4) +
+                  0.35 * clamp((N.D || 0) / 2.2, 0, 1),
+                0,
+                1
+              )
+            : 0;
+        return Math.max(0.14, (0.48 - 0.26 * q) * this.topWide()) * FILL;
       }
 
       // トスの高さによる、緑の幅の倍率：高いほど広く、高すぎると狭い
@@ -322,7 +325,7 @@
           if (q.speed && !N.auto)
             return N.plain
               ? solveOver(B, q.to, q.speed, 0.045)
-              : this.low(B, solveOver(B, q.to, q.speed, 0.045), this.pow(), this.zone(N));
+              : this.low(B, solveOver(B, q.to, q.speed, 0.045), this.pow(), this.zone());
           if (q.speed) {
             const w = this.shaky(N),
               g = N.wb;

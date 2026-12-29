@@ -7,7 +7,7 @@ m.goalPts = 1e9;
 const T0 = Date.now(),
   R = {};
 const list = (e, d) => (process.env[e] ? process.env[e].split(',').map(Number) : d),
-  P = list('P', [0.08, 0.2, 0.27, 0.34, 0.5, 0.7, 0.78, 0.86, 0.95]),
+  P = list('P', [0.08, 0.2, 0.27, 0.34, 0.5, 0.7, 0.78, ...(mode === 'serve' ? [0.86, 0.95] : [])]),
   AZ = list('AZ', [0, 0.7, 1.0, 1.22, 1.32]),
   plan = [];
 for (const p of P) plan.push([p, 0]);
@@ -15,8 +15,7 @@ for (const a of AZ.slice(1)) plan.push([0.55, a]);
 let i = 0,
   cur = null,
   want = plan[0],
-  err = [],
-  zones = [];
+  err = [];
 const N0 = mode === 'serve' ? 14 : 30;
 const end = w => {
     if (!cur) return;
@@ -58,7 +57,6 @@ while (done() < plan.length * N0 && Date.now() - T0 < 50000) {
           q = m.aimSpot(o, z, sv),
           p = sv ? o.power : o.pow;
         cur = { key: want.join(' / ') };
-        if (!sv) zones.push([z.lo, z.hi]);
         if (Math.abs(p - want[0]) > 0.02 || Math.abs((o.az || 0) - want[1]) > 0.06)
           cur.key = '準備が間に合わず';
         else if (p >= z.lo) {
@@ -97,14 +95,3 @@ console.log(
   (err.at(-1) * 100).toFixed(0) + 'cm',
   err.length + '本'
 );
-if (zones.length) {
-  const w = zones.map(z => (z[1] - z[0]) * S.FILL).sort((a, b) => a - b);
-  console.log(
-    'ちょうどいい幅（秒） 最小',
-    w[0].toFixed(2),
-    '中央',
-    w[w.length >> 1].toFixed(2),
-    '最大',
-    w.at(-1).toFixed(2)
-  );
-}

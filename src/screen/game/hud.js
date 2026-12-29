@@ -42,8 +42,8 @@
       (A && (A.feint || A.done))
     )
       return null;
-    const z = Game.m.zone(N);
-    return { p: a.pow, z, held: a.held, aim: Game.m.aimSpot(a, z) };
+    const g = Game.m.quickGauge() || Game.m.ballGauge();
+    return g && { p: a.p, z: g, held: a.held, aim: Game.m.aimSpot(a, Game.m.zone()) };
   }
 
   const pads = [$('#btns [data-k=K]'), $('#btns [data-k=J]'), $('#btns [data-k=L]')];
@@ -57,16 +57,15 @@
   };
 
   function hud() {
-    // 中継とコート際の画角では、頭の上に出すと打つ動きが隠れるので、足もとの下に出す
-    const under = st.cam !== 'back';
-
     // サーブでは、ねらいの輪を隠さないように表示を横へずらす
     const sh = shotNow(),
+      R = Game.m.phase === 'rally',
+      mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
+      // 頭の上に出すと打つ動きが隠れるので、アタックと、中継・コート際の画角では、足もとの下に出す
+      under = st.cam !== 'back' || (mine && Game.m.touch.n === 2),
       srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
       sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,
-      R = Game.m.phase === 'rally',
-      mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
       C = Game.m.next?.c;
     who.visible = !st.demo;
     who.position.set(u.p.x, 0.006, u.p.z);
@@ -134,8 +133,7 @@
         const a = Game.m.next?.p.act;
         t = a && a.K && a.kc - Game.m.k < 0.44 * HZ && a.kc > Game.m.k - 8 ? 'いま K！' : 'ブロック準備';
       }
-      if (sh && !t && sh.held)
-        t = sh.p < sh.z.lo ? (srv ? '球を見て…' : 'ためて…') : sh.p <= sh.z.hi ? 'いま離す！' : 'ためすぎ！';
+      if (sh && !t && sh.held) t = sh.p < sh.z.lo ? '球を見て…' : sh.p <= sh.z.hi ? 'いま離す！' : 'おそい！';
     }
 
     // トスのボタンを押しているあいだは、赤いボタンが「速攻」になる
@@ -168,8 +166,8 @@
         .replace('L フ', 'フ')
         .replace(/いま [JK]！/, 'いまだ！');
     }
-    // 試合では、タイミングの声かけは出さない（ためぐあいはゲージの色で分かる）
-    if (!teach && /^(いま|ため|球を|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
+    // 試合では、タイミングの声かけは出さない（ゲージの色で分かる）
+    if (!teach && /^(いま|球を|おそい|ブロック|フェイントサーブ)/.test(t)) t = '';
     cue.style.opacity = t ? 1 : 0;
     if (t) {
       // t は日本語のまま判定に使い、出すときだけ訳す
@@ -209,6 +207,8 @@
     if (Z) {
       zb.style.left = 3 + Z.lo * 154 + 'px';
       zb.style.width = (Z.hi - Z.lo) * 154 + 'px';
+      // 白い帯＝いちばん強い所（足が球に当たる直前）
+      zb.style.setProperty('--mark', Z.mark ? ((Z.mark - Z.lo) / (Z.hi - Z.lo)) * 100 + '%' : '100%');
     }
     aimR.visible = aimD.visible = !!sh;
     if (sh) {

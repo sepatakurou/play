@@ -305,6 +305,16 @@ kbd {
   border: 3px solid #8ff0b4;
   border-radius: 5px;
   background: #8ff0b433;
+  overflow: hidden;
+}
+#gauge b::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--mark, 100%);
+  right: 0;
+  background: #fffc;
 }
 #msg {
   position: fixed;

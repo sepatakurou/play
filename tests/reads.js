@@ -18,6 +18,7 @@ let plan = null,
   at = 0,
   up = 0,
   cur = null,
+  rel = 0,
   tK = 0,
   n = 0,
   hopAt = 0,
@@ -78,11 +79,12 @@ while (n < +pts && m.k < 240 * 7200) {
         if (a.held && a.pow >= a.goal) m.release();
       } else if (!a && N.c && S.SPK[N.c.type] && N.c.k - m.k < 0.72 * HZ) {
         m.press(plan.how === 'feint' ? 'L' : 'K');
-        if (m.arm) {
-          const z = m.zone(N);
-          m.arm.goal = (z.lo + z.hi) / 2 + noise(0.2);
-        }
-      } else if (a && a.held && a.pow >= (a.goal ?? 0.5)) m.release();
+        // 当たる瞬間の少し前をねらい、人なみにずれて離す（秒）
+        rel = -0.12 + noise(0.16);
+      } else if (a && a.held) {
+        const g = m.ballGauge();
+        if (g ? (g.at - g.hi) * S.HIT.bar >= rel : a.h > 0.4) m.release();
+      }
       if (a && Math.abs((a.az || 0) - plan.to) > 0.06) m.stick = { x: 0, y: 0, z: Math.sign(plan.to - a.az) };
     }
   }

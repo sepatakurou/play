@@ -18,6 +18,9 @@
   // 左のボタンを押した指が、いま赤いボタンの上にあるか（速攻）
   let slid = false;
 
+  // 赤いボタンを押した指が、右のボタンへ入ったか（フェイント）
+  let toL = false;
+
   function axis() {
     let x = touch.x,
       y = touch.y;
@@ -161,10 +164,10 @@
       touch.x = touch.y = 0;
       nub.style.transform = '';
     });
-  const red = $('#btns [data-k=K]');
-  const onRed = e => {
-    const r = red.getBoundingClientRect(),
-      m = 10;
+  const red = $('#btns [data-k=K]'),
+    feint = $('#btns [data-k=L]');
+  const onBtn = (b, e, m) => {
+    const r = b.getBoundingClientRect();
     return (
       e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + 4
     );
@@ -181,12 +184,24 @@
     if (k === 'J')
       b.addEventListener('pointermove', e => {
         // いちど赤いボタンへ入ったら、離すまで続く（指が少しずれても切れない）
-        if (!slid && b.hasPointerCapture(e.pointerId) && Game.m.phase === 'rally' && onRed(e)) slid = true;
+        if (!slid && b.hasPointerCapture(e.pointerId) && Game.m.phase === 'rally' && onBtn(red, e, 10))
+          slid = true;
+      });
+    if (k === 'K')
+      b.addEventListener('pointermove', e => {
+        // アタックの赤いボタンから右のボタンへすべらせると、フェイントに変わる
+        const a = Game.m.arm;
+        if (toL || !b.hasPointerCapture(e.pointerId) || !onBtn(feint, e, 0)) return;
+        if (Game.m.phase === 'rally' && a && a.held && a.key === 'K' && Game.m.touch.n === 2) {
+          toL = true;
+          Game.m.press('L');
+        }
       });
     for (const t of ['pointerup', 'pointercancel'])
       b.addEventListener(t, () => {
         const s = slid && k === 'J';
         if (s) slid = false;
+        if (k === 'K') toL = false;
         up(s ? 'K' : k);
       });
   }
