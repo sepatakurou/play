@@ -29,6 +29,7 @@
     'heaU',
     'palR',
     'palL',
+    'fix', // 体を伸び縮みさせるとき、動かさない所（motion/tall.js）
   ];
   const IDX = {};
   J.forEach((n, i) => (IDX[n] = i * 3));

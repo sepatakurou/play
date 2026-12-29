@@ -17,6 +17,7 @@
     like: 'scis',
     show: ['fall', 'block'],
     look: {
+      tall: 1.015,
       mix: [0, 0, 0.85, 0, -0.45, 0.6],
       hair: 5,
       tone: [0.8, 0.655, 0.55],

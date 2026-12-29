@@ -14,6 +14,7 @@
     job: 'S',
     show: ['inside', 'dink'],
     look: {
+      tall: 0.965,
       mix: [-0.2, 0.1, 1.1, 0, 0, 0],
       hair: 3,
       shave: 0.85,

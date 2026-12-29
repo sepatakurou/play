@@ -14,6 +14,7 @@
     like: 'roll',
     show: ['block'],
     look: {
+      tall: 1.06,
       mix: [0.2, 1.5, -0.4, 0, -0.3, 0],
       hair: 3,
       buzz: true,

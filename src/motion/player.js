@@ -70,6 +70,7 @@
       this.ring = new Float32Array(FRAME * RING);
       this.heaP = V(this.p.x, 1.6, this.p.z);
       this.pose();
+      this.keepFix();
       this.old.set(this.cur);
     }
 
@@ -473,6 +474,7 @@
       this.move();
       this.legs();
       this.pose();
+      this.keepFix();
       this.ring.set(this.cur, (this.k % RING) * FRAME);
     }
   }

@@ -38,6 +38,7 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       this.bone(k % 6, D.eyes[k % 6]);
       this.m = new T3.Matrix4();
       this.one = V(1, 1, 1);
+      this.at = V();
       const sk = (this.sk = new T3.Skeleton(
         BONES.map(() => new T3.Bone()),
         INV
@@ -193,6 +194,7 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       this.hair.material.color.set(l.hairc).multiplyScalar(l.shine || 0.95);
       this.hair.material.roughness = l.buzz ? 0.95 : 0.46;
       this.fit = l.fit;
+      this.tall = l.tall || 1;
       if (l.band) this.band.value.set(...t.set(l.band).toArray(), 1);
       else this.band.value.set(0, 0, 0, 0);
       if (l.wrapc) t.set(l.wrapc);
@@ -268,9 +270,11 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
         so = this.soft;
       if (so) this.rig.mane(this.hr, so);
       const a = this.sk.boneMatrices,
-        m = this.m;
+        m = this.m,
+        s = this.tall;
+      this.one.setScalar(s);
       for (let i = 0; i < BONES.length; i++)
-        m.compose(p[i], q[i], this.one)
+        m.compose(this.at.copy(p[i]).multiplyScalar(s), q[i], this.one)
           .multiply(this.inv[i])
           .toArray(a, i * 16);
       this.sk.boneTexture.needsUpdate = true;

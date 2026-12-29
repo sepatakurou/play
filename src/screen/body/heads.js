@@ -117,6 +117,7 @@
   const CAST = [
     { hairc: 0x3a322c, fit: [-0.004, -0.004, -0.002, 0], band: 0xe03a22 },
     {
+      tall: 0.98,
       hairc: 0x7d4a26,
       shine: 1.5,
       fit: [0.016, 0.008, 0.016, 0.012],
@@ -127,6 +128,7 @@
       wrapc: 0xe03a22,
     },
     {
+      tall: 1.03,
       hairc: 0xc08a48,
       shine: 1.6,
       fit: [0.01, 0.006, 0.002, 0.003],
@@ -145,6 +147,7 @@
       wrapc: 0xf2c21c,
     },
     {
+      tall: 0.97,
       hairc: 0xe0b866,
       shine: 1.9,
       fit: [-0.004, -0.004, 0, 0.002],
@@ -154,7 +157,7 @@
       ],
       wrapc: 0x16244f,
     },
-    { hairc: 0x9c3b22, shine: 1.5, fit: [0.008, 0.005, 0.008, 0.006], band: 0xf2c21c },
+    { tall: 1.045, hairc: 0x9c3b22, shine: 1.5, fit: [0.008, 0.005, 0.008, 0.006], band: 0xf2c21c },
   ];
   for (const s of ['L', 'R']) for (const k in D.axes[s]) D.axes[s][k] = V(...D.axes[s][k]);
   const HEA0 = V(...D.rest.slice(I.hea, I.hea + 3));

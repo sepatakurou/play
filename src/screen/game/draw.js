@@ -7,6 +7,7 @@
   const $ = q => document.querySelector(q);
   const { HZ } = self.Takraw;
   const F = self.Takraw.FRAME;
+  const Human = self.Human;
   const Game = self.TakrawGame;
   if (!Game.gl) return;
   const { pip, chart, scrub, LITE, gl, scene, Look, ball, trail, men, Soft, lives } = Game; // screen/game/stage.js
@@ -84,6 +85,7 @@
         L.apply(F);
       } else L.hov = null;
       if (p.tz && !V) hold(p, F, L);
+      Human.grow(F, f.tall, p.tz && !V ? p.tz.w : 0);
     });
     if (!V) {
       circle(sd);
@@ -96,6 +98,7 @@
         s = softs[i];
       f.g.visible = i < 3 || !M || M.foes;
       if (!f.g.visible) return;
+      Human.unit(F, f.tall);
       s.tick(F, sd);
       s.hands(F, sd, {
         type: V ? (i === V.man ? V.e.type : undefined) : p.act?.type,
@@ -108,7 +111,8 @@
       });
       f.rig.hov = L.hov;
       f.rig.flop = st.plain ? null : L.flop;
-      f.rig.eyeAt = V ? Game.filmSpot(V.q) : L.eye;
+      const eye = V ? Game.filmSpot(V.q) : L.eye;
+      f.rig.eyeAt = eye && f.tall !== 1 ? eye.map(v => v / f.tall) : eye;
       f.feel(F, s, L.br);
       f.pose(F);
     });
