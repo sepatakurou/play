@@ -206,7 +206,14 @@ body.gate :is(#menu, #bar) {
   background: var(--gold);
 }
 #wipe i:nth-child(3) {
-  background: var(--deep) var(--ball) center / 92px no-repeat;
+  background: var(--deep);
+}
+#wipe i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ball) center / 92px no-repeat;
+  transform: skewX(14deg);
 }
 #wipe.on i {
   animation: in 0.2s cubic-bezier(0.3, 0, 0.3, 1) both;

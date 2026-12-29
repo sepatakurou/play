@@ -93,6 +93,13 @@
         at = [x * e.side, y, z * (n < 3 ? out : -out)];
       let cost = n * 0.1 + (n > 2 ? 0.25 : 0);
       if (Math.abs(h.z + at[2]) > 5.6) cost += 0.5;
+      // 支柱が、カメラと打つ人の間に入らないように
+      for (const s of [-1, 1]) {
+        const pz = s * (CW + 0.1) - h.z,
+          l = Math.hypot(at[0], at[2]),
+          t = (-h.x * at[0] + pz * at[2]) / l;
+        if (t > 0.2 && t < l + 0.3 && Math.abs(-h.x * at[2] - pz * at[0]) / l < 0.75) cost += 0.7;
+      }
       c.men.forEach((q, j) => {
         if (j === man) return;
         const px = q[i * FRAME + S.IDX.hipL] - h.x,

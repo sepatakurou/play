@@ -216,6 +216,10 @@ body.menu #bar {
   padding: 3px 1px;
   font-size: 13px;
 }
+/* 絵の上に直接のる見出しは、ふちをつけて読めるようにする */
+#menu[data-mode="title"] #opt h3 {
+  text-shadow: var(--edge);
+}
 #menu[data-mode="title"] .act {
   grid-template-columns: repeat(3, 1fr);
   gap: 17px 10px;
@@ -691,7 +695,7 @@ body:not(.slide) #help .kb {
     display: none;
   }
   #menu[data-mode="title"] {
-    background: linear-gradient(#0b102c73, #0b102c00 16%, #0b102c00 52%, #0b102cd9 72%);
+    background: linear-gradient(#0b102cd9, #0b102c59 9%, #0b102c00 17%, #0b102c00 44%, #0b102cd9 62%);
   }
   #menu[data-mode="title"] .in {
     top: 0;

@@ -19,7 +19,8 @@
   // 打つ瞬間の寄り：from = 当たる何秒前から、stay = 打ってから何秒そのままか、in・look = 近づく割合と、そちらを見る割合
   const PUNCH = { from: 0.24, stay: 0.2, in: 0.17, look: 0.42 };
   const spot = new T3.Vector3();
-  let punch = 0;
+  let punch = 0,
+    deep = 0; // 自分のチームが、どれだけうしろにいるか（m）
   Game.near = 0;
   let zoom = 0;
   Game.kick = 0;
@@ -62,8 +63,11 @@
       const w = Math.max(0, Math.min(1, (asp - 1.25) / 0.6)),
         x = -10.4 - (far - 1) * 5.2,
         y = 3.7 + (far - 1) * 2.4;
-      A.set(x + (NEAR.x - x) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
-      B.set(0.7, 1.12 - 0.27 * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
+      // だれかが深く下がったら、足もとが切れないように、いっしょに下がる
+      const back = Math.min(...Game.m.team[0].map(p => p.p.x));
+      deep += (Math.max(0, Math.min(1.4, -4.1 - back)) - deep) * (1 - Math.exp(-dt * 2.2));
+      A.set(x + (NEAR.x - x - deep * 0.75) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
+      B.set(0.7, 1.12 - (0.27 + deep * 0.3) * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
     }
     // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
     const Z = flow.shop(),
@@ -81,9 +85,9 @@
     // ホーム：3人を正面から。すこしだけ左右にゆれる
     if (R) {
       const a = still.matches ? 0 : 0.13 * Math.sin(Game.clock * 0.35),
-        h = wd ? 2.42 : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
+        h = wd ? 2.66 : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
       A.set(-5 + Math.cos(a) * 5.3, 1.22, Math.sin(a) * 5.3);
-      B.set(-5, wd ? 0.98 : 0.95, 0);
+      B.set(-5, wd ? 1.07 : 0.95, 0);
       cam.fov = (Math.atan(h / 10.6) * 360) / Math.PI;
     }
     // 着せ替え：正面と背中を、順番にゆっくり見せる
@@ -168,7 +172,7 @@
         ? -edge / 2
         : R
           ? wd
-            ? -Game.W * 0.2
+            ? -Game.W * 0.175
             : 0
           : U
             ? wd
