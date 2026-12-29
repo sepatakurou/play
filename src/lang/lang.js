@@ -54,7 +54,8 @@
       if (/[ぁ-んァ-ヶ一-龥]/.test(s)) texts.push([e, s]);
       return;
     }
-    if (e.nodeType !== 1 || e.id === 'lang' || /^(SCRIPT|STYLE)$/.test(e.tagName)) return;
+    if (e.nodeType !== 1 || e.id === 'lang' || e.className === 'langs' || /^(SCRIPT|STYLE)$/.test(e.tagName))
+      return;
     var l = e.getAttribute('aria-label');
     if (l) attrs.push([e, l]);
     for (var c = e.firstChild; c; c = c.nextSibling) collect(c);
@@ -65,7 +66,7 @@
     document.title = T('せぱたくろう');
     for (i = 0; i < texts.length; i++) texts[i][0].nodeValue = T(texts[i][1]);
     for (i = 0; i < attrs.length; i++) attrs[i][0].setAttribute('aria-label', T(attrs[i][1]));
-    var b = document.querySelectorAll('#lang button');
+    var b = document.querySelectorAll('[data-l]');
     for (i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l') === L.now);
   }
   L.set = function (l) {
@@ -85,7 +86,7 @@
   collect(document.body);
   apply();
   self.TakrawLang = L;
-  document.getElementById('lang').addEventListener('click', function (e) {
+  document.addEventListener('click', function (e) {
     var l = e.target.getAttribute && e.target.getAttribute('data-l');
     if (l) {
       L.set(l);

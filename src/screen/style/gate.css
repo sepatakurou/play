@@ -1,0 +1,242 @@
+/* タイトル画面（TAP TO START）と、画面が切りかわるときの帯 */
+#gate {
+  display: none;
+}
+body.gate #gate {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: 1fr auto auto 0.75fr auto;
+  justify-items: center;
+  padding: 24px 16px max(18px, env(safe-area-inset-bottom));
+  cursor: pointer;
+  text-align: center;
+  background:
+    linear-gradient(#0b102c00 62%, #0b102ce6 92%),
+    radial-gradient(circle at 50% 38%, #0b102c00 30%, #0b102ca6 100%);
+}
+body.gate :is(#menu, #bar) {
+  display: none;
+}
+.logo {
+  --s: min(21.5vw, 17vh, 168px);
+  position: relative;
+  align-self: end;
+  width: max-content;
+  transform: rotate(-6deg);
+  animation: drop 0.7s 0.1s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.logo h1 {
+  position: relative;
+  display: grid;
+  margin: 0;
+  font: 400 var(--s) / 0.98 "Dela Gothic One", "M PLUS 1", sans-serif;
+  letter-spacing: -0.05em;
+}
+.logo h1 b {
+  position: relative;
+  font-weight: inherit;
+  justify-self: start;
+  background: linear-gradient(#fff 48%, #ffe08a 52%, var(--gold) 84%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 字のはしが切れないように、塗る所を広げる */
+  padding: 0.14em 0.1em;
+  margin: -0.14em -0.1em;
+}
+.logo h1 b:first-child {
+  font-size: 1.12em;
+  margin-left: -0.04em;
+}
+/* 字のうしろの太いふち。下へずらした影で、厚みを出す */
+.logo h1 b::before {
+  content: attr(data-t);
+  position: absolute;
+  left: 0.1em;
+  top: 0.14em;
+  z-index: -1;
+  color: var(--navy);
+  -webkit-text-stroke: calc(var(--s) * 0.17) var(--navy);
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-shadow: 0 calc(var(--s) * 0.075) 0 var(--red);
+}
+.logo .bl {
+  position: absolute;
+  right: 1%;
+  top: -13%;
+  width: calc(var(--s) * 1.42);
+  aspect-ratio: 1;
+  z-index: 0;
+  filter: drop-shadow(0 calc(var(--s) * 0.07) 0 var(--navy));
+  animation: roll 9s linear infinite;
+}
+:is(:lang(th), :lang(en)) .logo h1 {
+  font: italic 800 calc(var(--s) * 1.02) / 0.96 Kanit, sans-serif;
+  letter-spacing: -0.02em;
+}
+:lang(en) .logo h1 {
+  text-transform: uppercase;
+}
+:lang(th) .logo h1 {
+  line-height: 1.16;
+}
+:lang(th) .logo h1 b:last-child {
+  margin-top: -0.44em;
+}
+:lang(th) .logo {
+  --s: min(24vw, 15vh, 160px);
+}
+:lang(en) .logo {
+  --s: min(22vw, 17vh, 168px);
+}
+@keyframes roll {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes drop {
+  from {
+    transform: rotate(-22deg) scale(1.7);
+    opacity: 0;
+  }
+}
+#gs {
+  margin: calc(4vh + 12px) 0 0;
+  padding: 3px 18px 5px;
+  font-weight: 800;
+  font-size: clamp(14px, 4vw, 20px);
+  background: var(--red);
+  box-shadow: 0 4px 0 var(--brick);
+  transform: skewX(-10deg);
+}
+#tap,
+#load {
+  grid-row: 4;
+  grid-column: 1;
+  align-self: center;
+  margin: 0;
+  font: italic 800 clamp(26px, 7.6vw, 44px)/1.2 Kanit, sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow: var(--edge);
+  animation: beat 1.05s ease-in-out infinite;
+}
+#load {
+  font: 700 15px/1.5 "M PLUS 1", Kanit, sans-serif;
+  letter-spacing: 0;
+}
+#gate:has(#load) #tap {
+  visibility: hidden;
+}
+@keyframes beat {
+  50% {
+    opacity: 0.45;
+    scale: 0.96;
+  }
+}
+.langs {
+  grid-row: 5;
+  display: flex;
+  gap: 4px;
+}
+.langs button {
+  color: #ffffffb8;
+  background: none;
+  font-size: 15px;
+}
+.langs [aria-pressed="true"] {
+  color: #fff;
+  text-decoration: underline 3px var(--gold);
+  text-underline-offset: 7px;
+}
+#load.ng {
+  position: fixed;
+  inset: 16px 16px auto;
+  z-index: 60;
+  max-width: 560px;
+  margin: auto;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  text-shadow: none;
+  text-align: left;
+  animation: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body.gate #gate {
+    grid-template-rows: 1fr auto auto 0.55fr auto;
+    padding: 34px 16px 6px;
+  }
+  .logo,
+  :is(:lang(th), :lang(en)) .logo {
+    --s: 18.5vh;
+  }
+  #gs {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  #tap {
+    font-size: 26px;
+  }
+}
+
+#wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  display: none;
+}
+#wipe:is(.on, .off) {
+  display: block;
+}
+#wipe i {
+  position: absolute;
+  inset: -2px -25%;
+  background: var(--navy);
+  transform: skewX(-14deg);
+}
+#wipe i:nth-child(1) {
+  background: var(--red);
+}
+#wipe i:nth-child(2) {
+  background: var(--gold);
+}
+#wipe i:nth-child(3) {
+  background: var(--deep) var(--ball) center / 92px no-repeat;
+}
+#wipe.on i {
+  animation: in 0.2s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+#wipe.off i {
+  animation: out 0.26s cubic-bezier(0.5, 0, 0.7, 1) both;
+}
+#wipe.on i:nth-child(2),
+#wipe.off i:nth-child(2) {
+  animation-delay: 0.03s;
+}
+#wipe.on i:nth-child(3),
+#wipe.off i:nth-child(1) {
+  animation-delay: 0.06s;
+}
+@keyframes in {
+  from {
+    transform: translateX(-130%) skewX(-14deg);
+  }
+}
+@keyframes out {
+  to {
+    transform: translateX(130%) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .logo .bl,
+  #tap,
+  #load {
+    animation: none;
+  }
+}

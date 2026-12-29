@@ -303,6 +303,7 @@
       word.style.transform = `translate(${clamp(f.x, 56, innerWidth - 56)}px,${Math.max(f.y - 58, 40)}px)`;
     }
     tossLine();
+    if (!flow.open) drawDock();
   }
 
   // ---- はじめのうちだけ出す案内：同じ操作を何回かしたら消す ----
@@ -355,7 +356,64 @@
     return '';
   }
 
+  // 下の帯の案内：いまできること。[しるし, 言葉]。まだの場面は、うすく出しておく
+  const DOCK = {
+    throw: [['●', '投げる']],
+    serve: [
+      ['▲', 'サーブ'],
+      ['▼', 'フェイント'],
+    ],
+    recv: [['●', 'レシーブ']],
+    toss: [
+      ['▲', 'トス'],
+      ['▼', '自分へ'],
+    ],
+    hit: [
+      ['▲', 'アタック'],
+      ['▼', 'フェイント'],
+    ],
+    block: [['▲', 'ブロック']],
+  };
+  const dock = $('#dock p');
+  let shown = '';
+  function drawDock() {
+    if (LITE === false && innerWidth > 600) return;
+    const m = Game.m,
+      n = m.myTouch(),
+      mine = m.server === 0,
+      k =
+        m.phase === 'hold'
+          ? mine
+            ? 'throw'
+            : 'recv'
+          : m.phase === 'throw'
+            ? mine
+              ? 'serve'
+              : 'recv'
+            : m.phase === 'rally'
+              ? n >= 0
+                ? ['recv', 'toss', 'hit'][n]
+                : m.touch.side === 0
+                  ? 'block'
+                  : m.touch.n > 0
+                    ? 'block'
+                    : 'recv'
+              : '',
+      now = k && (n >= 0 || (mine && m.phase !== 'rally') || (k === 'block' && m.touch.n === 2)),
+      key = k + now + self.TakrawLang.now;
+    if (!k || key === shown) return;
+    shown = key;
+    dock.className = now ? '' : 'no';
+    [...dock.children].forEach((b, i) => {
+      const o = DOCK[k][i];
+      b.hidden = !o;
+      if (!o) return;
+      b.dataset.g = o[0];
+      b.textContent = T(o[1]);
+    });
+  }
+
   document.body.classList.toggle('slide', Game.slide);
 
-  Object.assign(Game, { setSlide, drawSwipe, guide, used, flickPad: pad, clearTouch: clear });
+  Object.assign(Game, { setSlide, drawDock, drawSwipe, guide, used, flickPad: pad, clearTouch: clear });
 })();

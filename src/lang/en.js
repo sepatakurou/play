@@ -9,7 +9,6 @@ self.TakrawText.en = {
   '体育館を準備しています…': 'Preparing the arena…',
   '準備中…': 'Loading…',
   '試合開始': 'Start match',
-  '練習する': 'Practice',
   '相手の強さ': 'Opponent level',
   'やさしい': 'Easy',
   'ふつう': 'Normal',
@@ -18,9 +17,6 @@ self.TakrawText.en = {
   '5点': '5 points',
   '1セット': '1 set',
   '3セット': '3 sets',
-  '5点の短い試合': 'Short game to 5',
-  '15点の1セット': 'One set to 15',
-  '2セット先取（1セット15点）': 'Best of 3, sets to 15',
   '最初からやり直す': 'Restart',
   'タイトルへ': 'Title screen',
   '操作方法': 'How to play',
@@ -58,7 +54,6 @@ self.TakrawText.en = {
   '矢印': 'Arrows',
   '一時停止': 'Paused',
   // コインと着せ替え
-  '着せ替え': 'Style',
   'ユニフォーム': 'Uniform',
   'ボールの軌跡': 'Ball trail',
   '使っています': 'In use',
@@ -279,9 +274,7 @@ self.TakrawText.en = {
   'アタック': 'Attack',
   'フェイントサーブを受ける': 'Receive a drop serve',
   '3本連続で決める': 'Score 3 in a row',
-  '緑の範囲で離す': 'Release in the green',
   'ふんわり手前へ': 'Drop it short',
-  'タイミングよく押す': 'Time your press',
   '合図に合わせて跳ぶ': 'Jump on the cue',
   '成功': 'Made',
   '連続': 'Streak',
@@ -374,8 +367,6 @@ self.TakrawText.en = {
   'J を押したまま K を押します。アタッカーが跳んで、ゲージが緑のときに K を離します':
     'Hold J and press K. Release K when the spiker jumps and the gauge is green.',
   '速攻成功！': 'Nice quick!',
-  '離すのが早すぎた': 'Released too early',
-  '離すのがおそすぎた': 'Released too late',
   'トスの前に、赤いボタンへすべらせよう': 'Slide to the red button before the set',
   'トスの前に、J を押したまま K': 'Before the set, hold J and press K',
   // 始められないとき
@@ -388,4 +379,68 @@ self.TakrawText.en = {
     'This device or browser cannot show 3D, so the game will not run. Update Safari or Chrome, or try another device.',
   '選手の絵を読み込めませんでした。ページを開き直してください。':
     'The players could not be loaded. Please reload the page.',
+  // ホーム・設定・スライド操作
+  '試合': 'Play',
+  '設定': 'Settings',
+  '操作': 'Controls',
+  'スライド': 'Swipe',
+  'ボタン': 'Buttons',
+  'マウス': 'Mouse',
+  'キーボード': 'Keyboard',
+  '会場': 'Venue',
+  '体育館': 'Arena',
+  '屋外': 'Outdoor',
+  '移動': 'Move',
+  '左': 'L',
+  '投げる': 'Toss up',
+  '画面の左がわを押したまま動かす': 'Hold the left side of the screen and drag',
+  '矢印キー': 'Arrow keys',
+  'タップで投げ、円が緑のときに上へはじく。左右でコース、速くはじくほど深く入る。下へはじくと、ネットの手前に落とすフェイントサーブ':
+    'Tap to toss the ball up, then flick up while the ring is green. Flick left or right to aim, faster to go deeper. Flick down for a drop serve just over the net',
+  '円が緑になったらタップ。ぴったりだと金色に光り、きれいに上がる':
+    'Tap when the ring turns green. Perfect timing flashes gold and gives a clean pass',
+  '上へスライド。短くはじくと速攻、長いほど高いトス。左右でコース。下へスライドすると自分へ':
+    'Swipe up. A short flick is a quick attack, a longer swipe is a higher set. Left or right to aim. Swipe down to keep it yourself',
+  '足が球に当たる瞬間に上へはじく。左右でコース。下へはじくとフェイント':
+    'Flick up the moment the foot meets the ball. Left or right to aim. Flick down to feint',
+  '相手が打つ瞬間に上へはじく': 'Flick up the moment they hit',
+  'タップで投げる': 'Tap to toss',
+  '▲ 緑で上へはじく': '▲ Flick up on green',
+  '▼ 緑で下へはじく': '▼ Flick down on green',
+  '緑でタップ': 'Tap on green',
+  '▲ 上へスライドでトス': '▲ Swipe up to set',
+  '▲ 短くはじく': '▲ Short flick',
+  '▼ 下へはじく': '▼ Flick down',
+  '▲ いま！': '▲ Now!',
+  '当たる瞬間を待つ': 'Wait for contact',
+  '低め': 'Low',
+  '高め': 'High',
+  'リプレイ': 'REPLAY',
+  'タイミングを合わせる': 'Match the timing',
+  '緑の範囲をねらう': 'Aim for the green',
+  '早くてネット': 'Too early, into the net',
+  'おそくてアウト': 'Too late, out',
+  'トスで、上へ短くはじこう': 'Use a short flick up to set',
+  '上へはじいて打とう': 'Flick up to spike',
+  '3本目は下へはじこう': 'Flick down on the 3rd touch',
+  '合図で上へはじこう': 'Flick up on the signal',
+  '上へスライドでトス': 'Swipe up to set',
+  '緑でタップしよう': 'Tap on green',
+  'タップで球を投げ、円が緑になったら上へはじきます。左右にはじくとコース、速くはじくほど深く入ります':
+    'Tap to toss the ball, then flick up when the ring turns green. Flick left or right to aim, faster to go deeper',
+  '円が緑になったらタップ。早いと前へ流れ、おそいと低くそれます。ぴったりだと金色に光ります':
+    'Tap when the ring turns green. Too early drifts forward, too late stays low. Perfect timing flashes gold',
+  '投げられた球を、上へスライドして味方へトス。長くスライドするほど高く上がります':
+    'Swipe up to set the thrown ball to a teammate. The longer the swipe, the higher the set',
+  'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいとアウト':
+    'After the set, flick up toward your target the moment the foot meets the ball. Too early hits the net, too late goes out',
+  'トスのときに、上へ短くはじきます。アタッカーが低いトスへ跳ぶので、当たる瞬間に上へはじきます':
+    'Use a short flick up to set. The attacker jumps for the low ball, so flick up again at contact',
+  '3本目は下へはじきます。ネットの向こうへ、ふんわり落とします':
+    'Flick down on the 3rd touch to drop it softly over the net',
+  '「いま！」が出たら、上へはじいて跳びます': 'When “Now!” appears, flick up to jump',
+  'タップで投げ、せまい緑のときに下へはじきます。ゆっくりはじくほど、ネットの近くに落ちます。外すとネットかアウト':
+    'Tap to toss, then flick down in the narrow green. The slower the flick, the closer to the net it lands. Miss and it is net or out',
+  '低くふんわり来るサーブです。円が緑に入ったらタップ。早くても、おそくても乱れます':
+    'This serve floats in low. Tap when the ring turns green. Too early or too late and the pass is shaky',
 };

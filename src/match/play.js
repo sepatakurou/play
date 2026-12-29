@@ -7,9 +7,9 @@
   Play.hook = null;
   const $ = q => document.querySelector(q);
   const LEN = [
-    { goal: 5, need: 1, name: '5点の短い試合' },
-    { goal: 15, need: 1, name: '15点の1セット' },
-    { goal: 15, need: 2, name: '2セット先取（1セット15点）' },
+    { goal: 5, need: 1 },
+    { goal: 15, need: 1 },
+    { goal: 15, need: 2 },
   ];
   const NUM = ['1', '7', '10', '1', '4', '9'];
   const soft = matchMedia('(pointer:coarse)').matches;
@@ -44,5 +44,27 @@
     e.hidden = !t;
   };
 
-  Object.assign(Play, { $, NUM, soft, box, go, alt, ban, tip, blank, rule, text });
+  // 画面の切りかえ：3色の帯が通りぬけるあいだに、中身を入れかえる
+  const band = $('#wipe');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let busy = false;
+  const wipe = f => {
+    if (busy) return;
+    if (calm.matches || self.NOWIPE) return f();
+    busy = true;
+    band.className = 'on';
+    setTimeout(() => {
+      f();
+      // 入れかえた最初の1コマは重いので、描き終わってから帯を動かす
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          band.className = 'off';
+          busy = false;
+          setTimeout(() => band.className === 'off' && (band.className = ''), 420);
+        })
+      );
+    }, 260);
+  };
+
+  Object.assign(Play, { wipe, $, NUM, soft, box, go, alt, ban, tip, blank, rule, text });
 })();

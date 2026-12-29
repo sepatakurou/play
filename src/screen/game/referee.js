@@ -107,7 +107,7 @@
 
   function referee(dt) {
     const M = Game.m,
-      see = !Game.reel && !self.TakrawFlow.shop() && !Game.away;
+      see = !Game.reel && Game.at === 'hall' && !Game.away;
     // カメラと見る所のあいだに入ったら、じゃまなので消す
     const a = cam.position,
       l = Game.cLook,

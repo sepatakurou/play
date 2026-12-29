@@ -9,18 +9,19 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e0a031'/%3E%3Cpath d='M4 12c8 4 16 4 24 0M4 20c8-4 16-4 24 0M16 2v28' stroke='%2380501a' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&family=Noto+Sans+Thai:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kanit:ital,wght@0,500;0,700;1,800&family=M+PLUS+1:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="src/screen/style/play.css?v=20">
+<link rel="stylesheet" href="src/screen/style/ball.css?v=20">
 <link rel="stylesheet" href="src/screen/style/menu.css?v=20">
+<link rel="stylesheet" href="src/screen/style/gate.css?v=20">
 <link rel="stylesheet" href="src/screen/style/small-screens.css?v=20">
 <link rel="stylesheet" href="src/screen/style/slide.css?v=20">
 </head>
-<body class="menu">
+<body class="menu gate">
 <div id="stage" tabindex="0" role="application" aria-label="セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）"></div>
 <div id="touch"><div id="fstick"><i></i></div><svg id="swipe" aria-hidden="true"><path/><circle r="9"/></svg><b id="swipe-t" hidden></b></div>
 <div id="film" aria-hidden="true"><i></i><b></b><i></i></div>
 <div id="ring" aria-hidden="true"><i></i><u></u></div>
-<div id="load">体育館を準備しています…</div>
 <section id="score" aria-live="polite">
   <h1 id="title">セパタクロー</h1>
   <div id="s0"><i></i><span>自分</span><em hidden>0</em><b>0</b></div>
@@ -42,22 +43,23 @@
 </aside>
 <footer>
   <p id="keys"><span><kbd>矢印</kbd>移動・ねらい</span><span><kbd>J</kbd>味方へレシーブ・トス（長押しで高く）</span><span><kbd>K</kbd>サーブ・スパイク（押して、緑で離す）・ブロック</span><span><kbd>L</kbd>1・2本目は自分へ、3本目とサーブはフェイント</span></p>
-  <div id="bar">
-    <div class="seg" id="cam">
-      <button data-v="back" aria-pressed="true">後方</button>
-      <button data-v="side" aria-pressed="false">中継</button>
-      <button data-v="low" aria-pressed="false">コート際</button>
-    </div>
-    <select id="speed" aria-label="ゲームの速さ">
-      <option value="1">等速</option>
-      <option value="0.7">0.7倍速</option>
-      <option value="0.4">0.4倍速</option>
-    </select>
-    <button id="sound" aria-pressed="false" aria-label="音を出す"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z" fill="currentColor"/><path class="w" d="M15.4 9a4.2 4.2 0 0 1 0 6M17.8 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="m15.6 9.4 5.2 5.2m0-5.2-5.2 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音を出す</span></button>
-    <button id="pause">メニュー</button>
-    <span id="fps"></span>
-  </div>
+  <select id="speed" aria-label="ゲームの速さ">
+    <option value="1">等速</option>
+    <option value="0.7">0.7倍速</option>
+    <option value="0.4">0.4倍速</option>
+  </select>
+  <span id="fps"></span>
 </footer>
+<div id="dock" aria-hidden="true"><i class="st">移動</i><p class="no"><b hidden></b><b hidden></b></p></div>
+<div id="bar">
+  <button id="pause" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <div id="cam">
+    <button data-v="back" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v1.6L21 8v8l-5-2.6V15a2 2 0 0 1-2 2H3z"/></svg><span>後方</span></button>
+    <button data-v="side" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v1.6L21 8v8l-5-2.6V15a2 2 0 0 1-2 2H3z"/></svg><span>中継</span></button>
+    <button data-v="low" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v1.6L21 8v8l-5-2.6V15a2 2 0 0 1-2 2H3z"/></svg><span>コート際</span></button>
+  </div>
+  <button id="sound" aria-pressed="false" aria-label="音を出す"><svg viewBox="0 0 24 24"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z"/><path class="w ln" d="M15.4 9a4.2 4.2 0 0 1 0 6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="x ln" d="m15.6 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg><span>音を出す</span></button>
+</div>
 <div id="pad">
   <div id="stick"><i></i></div>
   <div id="btns">
@@ -70,13 +72,8 @@
 <div id="ban" role="status"></div>
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
-<section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><div class="in">
-  <div id="lang" class="seg" role="group" aria-label="言語 / ภาษา / Language">
-    <button data-l="ja" lang="ja">日本語</button>
-    <button data-l="th" lang="th">ไทย</button>
-    <button data-l="en" lang="en">English</button>
-  </div>
-  <div><h2 id="mh">せぱたくろう</h2><p id="ms">吉祥寺駅で帰宅する男にだけはなるな!</p><p id="purse" hidden></p></div>
+<section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><p id="purse" hidden></p><button id="reel" hidden></button><div class="in">
+  <header><i class="bl"></i><h2 id="mh">せぱたくろう</h2><p id="ms"></p></header>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
   <p id="gain" hidden></p>
@@ -93,24 +90,37 @@
     <button>アタッカー</button>
   </div>
   <div id="card" hidden></div>
-  <button id="reel" hidden></button>
   <div id="wear" hidden></div>
   <div id="opt">
-    <div><h3>相手の強さ</h3><div class="seg" id="lv"><button>やさしい</button>
-      <button>ふつう</button>
-      <button>つよい</button></div></div>
-    <div id="len"><h3>試合の長さ<span id="lnote"></span></h3><div class="seg" id="ln"><button>5点</button>
-      <button>1セット</button>
-      <button>3セット</button></div></div>
+    <div class="row"><h3>相手の強さ</h3><div class="seg" id="lv"><button>やさしい</button><button>ふつう</button><button>つよい</button></div></div>
+    <div class="row" id="len"><h3>試合の長さ</h3><div class="seg" id="ln"><button>5点</button><button>1セット</button><button>3セット</button></div></div>
+    <div class="row" id="ctl"><h3>操作</h3><div class="seg"><button>スライド</button><button>ボタン</button></div></div>
+    <div class="row" id="lang"><h3>言語 / ภาษา / Language</h3><div class="seg" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div></div>
   </div>
   <div class="act">
     <button id="go" disabled>準備中…</button>
-    <button id="prac" class="sub">練習する</button>
-    <button id="dress" class="sub"></button>
+    <button id="prac" class="sub"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 13 13h-4.2a8.8 8.8 0 1 1-8.8-8.8z"/><path d="M16 11.5a4.5 4.5 0 1 0 4.5 4.5h-3.1L29 6.5 25.5 3z"/></svg><span>練習</span></button>
+    <button id="dress" class="sub"><svg viewBox="0 0 32 32"><path d="M11 4c1.5 2.8 8.5 2.8 10 0l8.5 4.5-3 7.5-3.5-1.4V28H9V14.6L5.5 16l-3-7.5z"/></svg><span>選手と着せ替え</span></button>
+    <button id="conf" class="sub"><svg viewBox="0 0 32 32"><path d="M13.5 3h5l.8 3.7 2.7 1.5 3.5-1.2 2.5 4.4-2.7 2.5v3.2l2.7 2.5-2.5 4.4-3.5-1.2-2.7 1.5-.8 3.7h-5l-.8-3.7-2.7-1.5L6.5 24 4 19.6l2.7-2.5v-3.2L4 11.4 6.5 7 10 8.2l2.7-1.5zM16 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg><span>設定</span></button>
     <button id="again" class="sub" hidden>最初からやり直す</button>
     <button id="alt" class="sub" hidden>タイトルへ</button>
   </div>
   <details id="help"><summary>操作方法</summary>
+    <dl class="sl">
+      <dt><i>左</i>移動</dt>
+      <dd class="t">画面の左がわを押したまま動かす</dd>
+      <dd class="k">矢印キー</dd>
+      <dt><i>▲</i>サーブ</dt>
+      <dd>タップで投げ、円が緑のときに上へはじく。左右でコース、速くはじくほど深く入る。下へはじくと、ネットの手前に落とすフェイントサーブ</dd>
+      <dt><i>●</i>レシーブ</dt>
+      <dd>円が緑になったらタップ。ぴったりだと金色に光り、きれいに上がる</dd>
+      <dt><i>▲</i>トス</dt>
+      <dd>上へスライド。短くはじくと速攻、長いほど高いトス。左右でコース。下へスライドすると自分へ</dd>
+      <dt><i>▲</i>アタック</dt>
+      <dd>足が球に当たる瞬間に上へはじく。左右でコース。下へはじくとフェイント</dd>
+      <dt><i>▲</i>ブロック</dt>
+      <dd>相手が打つ瞬間に上へはじく</dd>
+    </dl>
     <dl class="tp">
       <dt>丸いスティック</dt>
       <dd>移動。サーブとスパイクでは、ねらう場所</dd>
@@ -151,6 +161,13 @@
     </dl>
   </details>
 </div></section>
+<section id="gate"><div class="logo"><i class="bl"></i><h1 aria-label="せぱたくろう"><b></b><b></b></h1></div>
+  <p id="gs">吉祥寺駅で帰宅する男にだけはなるな!</p>
+  <p id="tap">TAP TO START</p>
+  <p id="load">体育館を準備しています…</p>
+  <div class="langs" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
+</section>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- 言葉。始められないときの案内にも使うので、いちばん先に読む -->
 <script src="src/lang/en.js?v=20"></script>
 <script src="src/lang/th.js?v=20"></script>
@@ -249,6 +266,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/world/net.js?v=20"></script>
 <script src="src/screen/world/crowd.js?v=20"></script>
 <script src="src/screen/world/hall.js?v=20"></script>
+<script src="src/screen/world/locker.js?v=20"></script>
 <script src="src/screen/world/trail.js?v=20"></script>
 <script src="src/screen/look/light.js?v=20"></script>
 <script src="src/screen/look/skin-cloth.js?v=20"></script>
@@ -281,6 +299,7 @@ addEventListener('error', function (e) {
 <!-- 試合の流れとメニュー -->
 <script src="src/match/play.js?v=20"></script>
 <script src="src/screen/menu.js?v=20"></script>
+<script src="src/screen/gate.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
 <script src="src/match/sets.js?v=20"></script>
@@ -288,6 +307,7 @@ addEventListener('error', function (e) {
 <!-- 試合の画面 -->
 <script src="src/screen/game/state.js?v=20"></script>
 <script src="src/screen/game/dressing.js?v=20"></script>
+<script src="src/screen/game/place.js?v=20"></script>
 <script src="src/screen/game/flow-link.js?v=20"></script>
 <script src="src/screen/game/sound-switch.js?v=20"></script>
 <script src="src/screen/game/input.js?v=20"></script>

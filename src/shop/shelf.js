@@ -36,8 +36,6 @@
     document
       .querySelectorAll('#slot button')
       .forEach(b => b.setAttribute('aria-pressed', b.dataset.s === Play.slot));
-    $('#purse').innerHTML = coin(W.coins);
-    $('#purse').setAttribute('aria-label', T('いま{0}コイン', W.coins));
     const now = W.now(Play.slot).id,
       box = $('#wear'),
       key = Play.slot + W.pos + T('せぱたくろう'),

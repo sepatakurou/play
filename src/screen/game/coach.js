@@ -52,6 +52,66 @@
     }
   }
 
+  // ---- スライド操作のお手本：トスは短く上へ、アタックは当たる瞬間に長く上へ ----
+  let kept = 0; // もう動かした一打（同じ球で2回はじかない）
+  function actSlide(m) {
+    m.stick = { x: 0, y: 0, z: 0 };
+    const n = m.myTouch();
+    if (n < 1 || kept === m.hitK) return;
+    if (n === 1) {
+      const c = m.next.c;
+      if (!c || (c.k - m.k) * DT > SLIDE) return;
+      const o = { x: 0, up: 0.12 };
+      m.fingerDown();
+      m.fingerMove(o);
+      m.fingerUp(o);
+    } else {
+      const b = m.beat();
+      if (!b || b.t > 0) return;
+      m.flick({ x: 0, up: 1, deep: 0.7 });
+    }
+    kept = m.hitK;
+    stroke = 0;
+  }
+  // stroke = 指が動き始めてからの秒、len = 動かす長さ（画面の点）
+  let stroke = 9,
+    len = 46;
+  function nowSlide(m, dt) {
+    const n = m.myTouch(),
+      show = Play.D.show;
+    stroke += dt;
+    if (m.phase === 'dead') return null;
+    if (show && stroke < 0.6)
+      return [Math.min(1, stroke / 0.12), true, n === 2 || len > 60 ? '▲ いま！' : '▲ 短くはじく'];
+    if (n === 1 || n === 2) {
+      len = n === 1 ? 46 : 120;
+      const b = n === 2 ? m.beat() : null,
+        q = (loop = (loop + dt) % 0.9) / 0.16;
+      if (show) return [0, true, n === 1 ? 'トス' : '当たる瞬間を待つ'];
+      if (n === 1) return m.arm ? null : [Math.min(1, q), loop < 0.5, '▲ 短くはじく'];
+      return b ? [b.t < b.a ? Math.min(1, q) : 0, true, b.t < b.a ? '▲ いま！' : '当たる瞬間を待つ'] : null;
+    }
+    if (show) return [0, false, 'お手本'];
+    len = 46;
+    loop = (loop + dt) % 1.5;
+    return [Math.min(1, loop / 0.14), loop < 0.5, loop < 0.9 ? '▲ 短くはじく' : ''];
+  }
+  function drawSlide([u, press, t]) {
+    const w = t && T(t),
+      tall = innerHeight > innerWidth,
+      x = innerWidth * (tall ? 0.72 : 0.84),
+      y0 = innerHeight * (tall ? 0.84 : 0.78),
+      y = y0 - len * smooth(u);
+    box.classList.remove('key');
+    box.classList.toggle('press', press);
+    if (word.textContent !== w) word.textContent = w;
+    word.hidden = !w;
+    ring.style.transform = `translate(${x}px,${y}px)`;
+    hand.style.transform = `translate(${x - 25}px,${y - 4 + (press ? 0 : 6)}px) rotate(20deg) scale(${press ? 0.94 : 1.12})`;
+    const hw = word.offsetWidth / 2 + 6;
+    word.style.transform = `translate(${clamp(x, hw, innerWidth - hw) - hw + 6}px,${y0 - 120 - 62}px)`;
+  }
+
   // いまする動き：[指の場所, 押しているか, 言葉]
   function now(m, dt) {
     const a = m.arm,
@@ -101,11 +161,12 @@
   function coach(dt) {
     const m = Game.m,
       go = on(),
-      s = go ? now(m, dt) : null;
+      sl = Game.slide,
+      s = !go ? null : sl ? nowSlide(m, dt) : now(m, dt);
     box.hidden = !s;
-    if (s) draw(s, dt);
+    if (s) sl ? drawSlide(s) : draw(s, dt);
     if (!go || !Play.D.show) return 1;
-    act(m);
+    sl ? actSlide(m) : act(m);
     return m.phase === 'rally' || m.phase === 'throw' ? SLOW : 1;
   }
 

@@ -144,10 +144,69 @@ body.menu #ring {
     display: none;
   }
 }
-@media (pointer: coarse) and (min-width: 601px) and (max-height: 500px) {
-  body.slide {
-    --lw: 0px;
-    --rw: 0px;
+/* 下の帯の案内：左は動かす所、右はいまできること（タップ・上へ・下へ） */
+@media (max-width: 600px) {
+  body.slide #dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--dk);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px 0 22px;
+    pointer-events: none;
+  }
+  #dock .st {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2.5px dashed #ffffff66;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffffb3;
+  }
+  #dock p {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+  }
+  #dock b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 46px;
+    padding: 0 13px 0 9px;
+    border-radius: 12px;
+    background: #0b102cb3;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  #dock b::before {
+    content: attr(data-g);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 15px;
+  }
+  #dock b[data-g="▼"]::before {
+    background: #35d6ff;
+  }
+  #dock b[data-g="●"]::before {
+    background: #fff;
+    color: var(--red);
+  }
+  #dock p.no {
+    opacity: 0.35;
   }
 }
 
@@ -187,9 +246,14 @@ body.film #score,
 body.film #panel,
 body.film footer,
 body.film #pad,
+body.film #dock,
+body.film #bar,
 body.film #ban,
 body.film #tip {
   opacity: 0 !important;
+}
+body.film:not(.menu)::before {
+  display: none;
 }
 body.film:not(.menu) #stage {
   left: 0;

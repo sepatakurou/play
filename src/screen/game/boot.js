@@ -96,6 +96,7 @@
       ink = Wear.num();
     men.forEach((f, i) => (i < 3 ? f.paint(im, ink) : f.paint()));
     Game.refShirt();
+    Game.hang();
   };
   tint();
   cast();

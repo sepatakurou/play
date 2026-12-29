@@ -49,10 +49,21 @@
       paint();
       Game.glide = 1.6;
     },
+    // タイトル画面では、うしろで試合を流す。ホームでは、自分のチームの3人がロッカールームに並ぶ
     demo: () => {
       Game.halt();
       st.demo = true;
-      fresh(false);
+      flow.paused = !Game.gate;
+      Game.gate ? fresh(false) : lineup();
+    },
+    enter: () => {
+      if (!Game.snd.on && !Game.pref.off) Game.sound(true);
+      Game.gate = false;
+    },
+    // 操作：true = スライド（PC ではマウス）、false = ボタン（キー）
+    ctl: v => {
+      if (v !== undefined) Game.setSlide(v, true);
+      return Game.slide;
     },
     back: () => (st.cam === 'back' ? '↓' : '←'),
     drill: (k, steady) => {
@@ -64,7 +75,10 @@
     shop: lineup,
     dress: s => {
       if (!s || s === 'man') cast();
-      if (!s || s === 'uni') Game.dress();
+      if (!s || s === 'uni') {
+        Game.dress();
+        Game.hang();
+      }
       if (!s || s === 'trail') tint();
     },
     // 選手の特徴の映像（o が無ければ、やめる）

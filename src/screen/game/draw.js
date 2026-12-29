@@ -118,17 +118,21 @@
     } else ballAt(Game.m.bold, 0, Game.m.bcur, 0, t);
     Game.referee(sd);
     const Z = flow.shop();
-    if (Z && !M) {
-      Game.shopT += dt;
+    if ((Z || Game.home()) && !M) {
+      if (Z) Game.shopT += dt;
       ball.position.set(...(Z === 'trail' ? orbit(Game.shopT) : [-4.35, S.R, 0.42]));
     }
     marker.visible = false;
     if (V) light(V.cut ? V.line.x : V.e.hit.x, V.cut ? V.line.z : V.e.hit.z, V.cut ? 3 : 5);
     else light(0, 0, 8);
+    Game.place();
     camera(dt);
     cam.updateMatrixWorld();
-    trail.visible =
-      Z && !M ? Z === 'trail' : V ? !V.cut : Game.m.phase === 'rally' || Game.m.phase === 'dead';
+    trail.visible = Game.home()
+      ? Z === 'trail'
+      : V
+        ? !V.cut
+        : Game.m.phase === 'rally' || Game.m.phase === 'dead';
     if (trail.visible)
       trail.side(V ? V.side < 0 : Z && !M ? true : Game.m.lastSide === 0, V ? Math.round(V.q) : Game.m.k);
     if (trail.visible)
@@ -150,7 +154,7 @@
     contact.set(men, ball);
     Look.FL.uOn.value = 0;
     gl.shadowMap.autoUpdate = true;
-    if (Game.fx > 1) {
+    if (Game.fx > 1 && Game.at === 'hall') {
       mirror.draw(cam);
       gl.shadowMap.autoUpdate = false;
     }

@@ -13,7 +13,7 @@
   const { A, B, cPos, cLook } = Game; // screen/game/draw-parts.js
 
   // 横長の画面で、後方のカメラを置く所
-  const NEAR = { x: -8.9, y: 3.2 };
+  const NEAR = { x: -9.35, y: 3.25 };
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // 打つ瞬間の寄り：from = 当たる何秒前から、stay = 打ってから何秒そのままか、in・look = 近づく割合と、そちらを見る割合
@@ -63,11 +63,12 @@
         x = -10.4 - (far - 1) * 5.2,
         y = 3.7 + (far - 1) * 2.4;
       A.set(x + (NEAR.x - x) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
-      B.set(0.7, 1.12 - 0.04 * w + Math.max(0, b.y - 3) * (0.1 + 0.08 * w), z * 0.3);
+      B.set(0.7, 1.12 - 0.27 * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
     }
     // 開始画面はコートのまわりをゆっくり回り、結果画面は喜ぶ（悔しがる）自分のチームを写す
     const Z = flow.shop(),
-      M = !Z && flow.open && flow.mode === 'title',
+      R = !Z && Game.home() /* ロッカールームの3人 */,
+      M = !Z && !R && flow.open && flow.mode === 'title',
       U = flow.huddle(),
       wd = Game.W > 700 && Game.W > Game.H;
     if (M || U) {
@@ -76,6 +77,14 @@
       A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, Math.sin(a) * (M ? 5.7 : 4.4));
       B.set(c, M ? 1.25 : 1.05, 0);
       cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / Game.H)));
+    }
+    // ホーム：3人を正面から。すこしだけ左右にゆれる
+    if (R) {
+      const a = still.matches ? 0 : 0.13 * Math.sin(Game.clock * 0.35),
+        h = wd ? 2.42 : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
+      A.set(-5 + Math.cos(a) * 5.3, 1.22, Math.sin(a) * 5.3);
+      B.set(-5, wd ? 0.98 : 0.95, 0);
+      cam.fov = (Math.atan(h / 10.6) * 360) / Math.PI;
     }
     // 着せ替え：正面と背中を、順番にゆっくり見せる
     const edge = Z && wd ? $('#slot').getBoundingClientRect().right : 0;
@@ -100,7 +109,7 @@
       if (Game.reel) cam.fov = Game.frame(Game.reel, A, B, Game.W - edge, wd ? Game.H : Game.H * 0.42);
     }
     // 得点のあとは、決めた選手へ少し寄る
-    const g = !still.matches && !M && !U && !Z && Game.m.phase === 'dead' && scorer();
+    const g = !still.matches && !M && !R && !U && !Z && Game.m.phase === 'dead' && scorer();
     zoom += ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5)));
     if (g) {
       D.set(g.p.x, 1.05, g.p.z);
@@ -137,7 +146,9 @@
     Game.glide = Math.max(0, Game.glide - dt);
     const k = Game.camInit
       ? 1 -
-        Math.exp(-dt * (V ? 12 : Z ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4))
+        Math.exp(
+          -dt * (V ? 12 : Z || R ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4)
+        )
       : 1;
     cPos.lerp(A, Math.max(k, punch * 0.35));
     cLook.lerp(B, Math.max(k, punch * 0.35));
@@ -153,16 +164,28 @@
     cam.setViewOffset(
       Game.W,
       Game.H,
-      Z ? -edge / 2 : M || U ? (wd ? -Game.W * 0.17 : 0) : wide && !V ? (Game.W - r.left) / 2 : 0,
+      Z
+        ? -edge / 2
+        : R
+          ? wd
+            ? -Game.W * 0.2
+            : 0
+          : U
+            ? wd
+              ? -Game.W * 0.17
+              : 0
+            : wide && !V
+              ? (Game.W - r.left) / 2
+              : 0,
       Z
         ? wd
           ? 0
           : Game.H * (Game.reel ? 0.29 : 0.25)
-        : M || U
+        : R || U
           ? wd
             ? 0
-            : Game.H * 0.2
-          : V || Game.cnr || wide || !r.width
+            : Game.H * (R ? 0.17 : 0.2)
+          : V || M || Game.cnr || wide || !r.width
             ? 0
             : -(r.bottom - 150) / 2,
       Game.W,

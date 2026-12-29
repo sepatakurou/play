@@ -52,7 +52,9 @@
   scene.add(fill);
   const Look = self.TakrawLook;
   const hall = View.makeHall(scene, gl, LITE);
-  const net = View.makeNet(scene, LITE);
+  const netG = new T3.Group();
+  scene.add(netG);
+  const net = View.makeNet(netG, LITE);
   const ball = View.makeBall(scene);
   const trail = View.makeTrail(scene);
   const KIT = [
@@ -110,6 +112,7 @@
 
   Object.assign(Game, {
     KIT,
+    netG,
     stage,
     panel,
     pip,

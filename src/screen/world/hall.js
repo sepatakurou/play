@@ -10,7 +10,10 @@
 
   // ---- 体育館：照明はコートに集め、客席は暗く落とす ----
 
-  function makeHall(scene, gl, lite) {
+  // root = 全体の場面。体育館の物はすべて1つのまとまり（返り値の group）に入れて、会場ごと出し入れできるようにする
+  function makeHall(root, gl, lite) {
+    const scene = new T3.Group();
+    root.add(scene);
     const Look = self.TakrawLook,
       far = (c, o = {}) => {
         const m = new T3.MeshLambertMaterial({ color: c, ...o });
@@ -45,7 +48,7 @@
     fl.position.y = -1.5;
     es.add(fl);
     const pm = new T3.PMREMGenerator(gl);
-    scene.environment = pm.fromScene(es, 0.025).texture;
+    root.environment = pm.fromScene(es, 0.025).texture;
     pm.dispose();
     const flat = o => {
       o.userData.flat = true;
@@ -396,6 +399,7 @@
     scene.add(dots);
     for (const l of [lines, boards, steps, aisles, rails, walls, ribs, beams]) bake(scene, l);
     u.rib = ribT;
+    u.group = scene;
     return u;
   }
 

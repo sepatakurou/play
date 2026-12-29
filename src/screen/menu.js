@@ -1,4 +1,4 @@
-// 画面の切りかえ：開始・一時停止・セットの合間・結果。中央の大きな文字もここ
+// 画面の切りかえ：ホーム・設定・一時停止・セットの合間・結果。中央の大きな文字もここ
 (() => {
   'use strict';
   const { T } = self;
@@ -6,7 +6,7 @@
   const flow = self.TakrawFlow;
   const Play = self.TakrawPlay;
   if (!self.TakrawGame.gl) return;
-  const { $, NUM, soft, box, go, alt, ban, tip, rule, text } = Play; // match/play.js
+  const { $, NUM, soft, box, go, alt, ban, tip, rule, text, wipe } = Play; // match/play.js
 
   const row = (a, l, b) => `<tr><td>${a}</td><th scope="row">${T(l)}</th><td>${b}</td></tr>`;
   const KINDS = [
@@ -32,19 +32,21 @@
     );
   }
 
-  // 「選手と着せ替え」のボタン
+  // コインの数と、買える物があるしるし
   const bag = () => {
-    $('#dress').innerHTML = `<span>${T('選手と着せ替え')}</span>${Play.coin(W.coins)}`;
+    $('#purse').innerHTML = Play.coin(W.coins);
+    $('#purse').setAttribute('aria-label', T('いま{0}コイン', W.coins));
     $('#dress').classList.toggle('can', W.can());
   };
 
-  // 画面を出す：title / drill / shop / pause / break / result / done
+  // 画面を出す：title / set / drill / shop / pause / break / result / done
 
   function show(mode) {
     flow.open = true;
     Play.age = 0;
     box.hidden = false;
     box.dataset.mode = mode;
+    box.classList.toggle('win', Play.won[0] > Play.won[1]);
     document.body.classList.add('menu');
     const [a, b] = Play.sets.at(-1) || [0, 0],
       w = Play.won[0] > Play.won[1],
@@ -53,6 +55,7 @@
       '#mh',
       {
         title: T('せぱたくろう'),
+        set: T('設定'),
         drill: T('練習'),
         shop: T('選手と着せ替え'),
         done: Play.D?.id === 'tut' ? T('ぜんぶできた！') : Play.D ? T('{0}　達成！', Play.nm(Play.D.k)) : '',
@@ -64,7 +67,8 @@
     text(
       '#ms',
       {
-        title: T('吉祥寺駅で帰宅する男にだけはなるな!'),
+        title: '',
+        set: '',
         drill: '',
         shop: '',
         done: Play.D
@@ -90,24 +94,30 @@
     $('#tally').hidden = !big;
     if (big) tally();
     else text('#note', '');
-    const shop = mode === 'shop';
-    for (const q of ['#slot', '#wear', '#purse']) $(q).hidden = !shop;
+    const shop = mode === 'shop',
+      home = mode === 'title',
+      set = mode === 'set';
+    for (const q of ['#slot', '#wear']) $(q).hidden = !shop;
+    $('#purse').hidden = !shop && !home;
     $('#spot').hidden = $('#card').hidden = $('#reel').hidden = true;
     $('#gain').hidden = mode !== 'result' || !Play.gain;
     $('#gain').innerHTML = `<b>${Play.coin('+' + Play.gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
-    $('#dress').hidden = mode !== 'title' && mode !== 'result';
+    $('#dress').hidden = !home && mode !== 'result';
     bag();
     $('#opt').hidden = big || shop || mode === 'done';
+    $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
-    $('#prac').hidden = mode !== 'title';
-    go.hidden = mode === 'drill';
+    $('#prac').hidden = $('#conf').hidden = $('#len').hidden = !home;
+    go.hidden = mode === 'drill' || set;
     tip.hidden = true;
-    $('#len').hidden = mode !== 'title';
-    $('#help').hidden = big || shop || mode === 'drill' || mode === 'done';
+    $('#ctl').hidden = mode !== 'pause' && !set;
+    $('#lang').hidden = !set;
+    $('#help').hidden = mode !== 'pause' && !set;
+    $('#help').open = set;
     pick();
     go.textContent = flow.ready
       ? {
-          title: T('試合開始'),
+          title: T('試合'),
           pause: T('つづける'),
           break: T('第{0}セットへ', Play.sets.length + 1),
           result: T('もう一度'),
@@ -116,11 +126,11 @@
       : T('準備中…');
     go.disabled = !flow.ready;
     if (shop) Play.shelf();
-    alt.hidden = mode === 'title';
+    alt.hidden = home;
     alt.textContent = T(
       mode === 'break'
         ? '試合をやめる'
-        : mode === 'drill' || shop
+        : mode === 'drill' || shop || set
           ? 'もどる'
           : Play.D && (mode === 'pause' || mode === 'done')
             ? '練習を選ぶ'
@@ -138,7 +148,7 @@
     $('#again').hidden = mode !== 'pause';
     box.scrollTop = 0;
     (soft || go.hidden || shop ? box : go).focus({ preventScroll: true });
-    Play.hook.quiet(mode === 'drill' || shop ? 'title' : mode);
+    Play.hook.quiet(mode === 'drill' || shop || set ? 'title' : mode);
   }
 
   function hide() {
@@ -146,6 +156,7 @@
     tip.hidden = !Play.D;
     box.hidden = true;
     document.body.classList.remove('menu');
+    document.body.classList.toggle('drill', !!Play.D);
     go.blur();
     Play.hook.quiet('');
   }
@@ -164,10 +175,15 @@
       ['#ln', flow.len],
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
-    $('#lnote').textContent = T(rule().name);
+    // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
+    document.querySelectorAll('#ctl button').forEach((b, i) => {
+      b.textContent = T((soft ? ['スライド', 'ボタン'] : ['マウス', 'キーボード'])[i]);
+      b.setAttribute('aria-pressed', i === (Play.hook.ctl() ? 0 : 1));
+    });
   }
 
   flow.press = () => {
+    if (document.body.classList.contains('gate')) return flow.enter();
     if (flow.open && flow.ready && Play.age > 0.45 && !go.hidden && !flow.shop()) go.click();
   };
   go.addEventListener('click', () => {
@@ -178,8 +194,8 @@
         Play.hook.got();
         Play.shelf();
       }
-    } else if (k === 'title' || k === 'result') flow.start();
-    else if (k === 'done') Play.D.id === 'tut' ? flow.start() : Play.drill(Play.D.id);
+    } else if (k === 'title' || k === 'result') wipe(flow.start);
+    else if (k === 'done') wipe(() => (Play.D.id === 'tut' ? flow.start() : Play.drill(Play.D.id)));
     else if (k === 'pause') hide();
     else {
       hide();
@@ -195,7 +211,17 @@
     }
   });
   alt.addEventListener('click', () => {
-    Play.D ? Play.pickDrill() : flow.title();
+    // ロッカールームの中での切りかえは、そのまま。コートからもどるときは、帯をはさむ
+    const f = () => (Play.D ? Play.pickDrill() : flow.title());
+    flow.mode === 'title' ? f() : wipe(f);
+  });
+  $('#conf').addEventListener('click', () => flow.ready && show('set'));
+  $('#ctl').addEventListener('click', e => {
+    const i = [...$('#ctl .seg').children].indexOf(e.target);
+    if (i >= 0) {
+      Play.hook.ctl(i === 0);
+      pick();
+    }
   });
   $('#again').addEventListener('click', () => {
     if (!Play.D) flow.start();
@@ -224,9 +250,8 @@
   flow.boot = () => {
     flow.ready = true;
     go.disabled = false;
-    go.textContent = T('試合開始');
     bag();
-    if (document.activeElement === document.body) (soft ? box : go).focus({ preventScroll: true });
+    show('title');
   };
   flow.huddle = () => box.dataset.mode === 'result' && flow.open;
 
