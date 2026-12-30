@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -50,6 +51,7 @@ public final class MainActivity extends ComponentActivity {
 
     private FrameLayout root;
     private WebView web;
+    private boolean shown;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -74,10 +76,11 @@ public final class MainActivity extends ComponentActivity {
                 goBack();
             }
         });
-        openGame();
     }
 
     private void openGame() {
+        if (web != null || !shown) return;
+        root.removeAllViews();
         if (WebView.getCurrentWebViewPackage() == null) {
             noWebView();
             return;
@@ -125,9 +128,9 @@ public final class MainActivity extends ComponentActivity {
 
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-                // メモリ不足などで中身が止められたら、作り直す
+                // メモリ不足などで中身が止められたら、作り直す（うしろにいる間なら、もどってきたとき）
                 dropWeb();
-                openGame();
+                root.post(MainActivity.this::openGame);
                 return true;
             }
         });
@@ -162,9 +165,14 @@ public final class MainActivity extends ComponentActivity {
             finish();
             return;
         }
-        web.evaluateJavascript("self.TakrawApp ? TakrawApp.back() : false", r -> {
-            if (!"true".equals(r)) moveTaskToBack(true);
-        });
+        boolean[] done = {false};
+        ValueCallback<String> after = r -> {
+            if (!done[0] && !"true".equals(r)) moveTaskToBack(true);
+            done[0] = true;
+        };
+        web.evaluateJavascript("self.TakrawApp ? TakrawApp.back() : false", after);
+        // 読みこみ中などで返事がなければ、待たずにアプリを下げる
+        root.postDelayed(() -> after.onReceiveValue("false"), 1000);
     }
 
     private void fullScreen() {
@@ -191,11 +199,14 @@ public final class MainActivity extends ComponentActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        shown = true;
         if (web != null) web.onResume();
+        else openGame();
     }
 
     @Override
     protected void onStop() {
+        shown = false;
         if (web != null) web.onPause();
         super.onStop();
     }
@@ -247,8 +258,9 @@ public final class MainActivity extends ComponentActivity {
 
         /** 画像を写真のフォルダに保存する。Android 9 まではできないので false */
         @JavascriptInterface
-        public boolean save(String jpg) {
-            if (Build.VERSION.SDK_INT < 29) return false;
+        public boolean save(String base64) {
+            byte[] jpg = Base64.decode(base64, Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT < 29 || jpg.length == 0) return false;
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, "sepak-takraw-" + System.currentTimeMillis() + ".jpg");
             v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
@@ -257,9 +269,9 @@ public final class MainActivity extends ComponentActivity {
             if (u == null) return false;
             try (OutputStream o = getContentResolver().openOutputStream(u)) {
                 if (o == null) throw new IOException("openOutputStream");
-                o.write(Base64.decode(jpg, Base64.DEFAULT));
+                o.write(jpg);
                 return true;
-            } catch (IOException | IllegalArgumentException e) {
+            } catch (IOException e) {
                 getContentResolver().delete(u, null, null);
                 return false;
             }
