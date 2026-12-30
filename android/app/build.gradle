@@ -1,0 +1,93 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ゲームのファイルを写す場所。写したものはコミットしない（毎回、いまの src/ から作り直す）
+def game = layout.buildDirectory.dir('game')
+
+android {
+    namespace 'com.takrawworks.sepaktakraw'
+    compileSdk 36
+
+    defaultConfig {
+        // Google Play に出したあとは変えられない名前
+        applicationId 'com.takrawworks.sepaktakraw'
+        minSdk 26
+        targetSdk 36
+        // 出すたびに versionCode を1つ上げる
+        versionCode 1
+        versionName '0.1'
+    }
+
+    // 本番の鍵は、このフォルダにも GitHub にも置かない。組み立てる機械の環境変数だけで渡す
+    def key = System.getenv('TAKRAW_KEYSTORE')
+    signingConfigs {
+        if (key) {
+            upload {
+                storeFile file(key)
+                storePassword System.getenv('TAKRAW_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TAKRAW_KEY_ALIAS')
+                keyPassword System.getenv('TAKRAW_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        // お試し版：本番とは別のアプリとして入るので、あとで本番を入れてもぶつからない
+        debug {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (key) signingConfig signingConfigs.upload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets.main.assets.srcDir(game)
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
+
+// ゲーム（1つ上のフォルダ）を写し、index.html の Google Fonts の行だけを、アプリの中の文字と web/app.js に入れかえる
+def copyGame = tasks.register('copyGame', Sync) {
+    into game
+    filteringCharset = 'UTF-8'
+    into('www') {
+        from(rootProject.file('..')) {
+            include 'index.html'
+            filter { line ->
+                line.contains('https://fonts.googleapis.com/')
+                    ? '<link rel="stylesheet" href="fonts/fonts.css">\n<script src="app.js"></script>'
+                    : line
+            }
+        }
+        from(rootProject.file('..')) {
+            include 'src/**', 'data/**', 'lib/**', 'app/**'
+            // Web だけで使うもの
+            exclude 'app/*.json', 'app/share*.jpg', 'app/icon-*.png'
+        }
+        from(rootProject.file('web'))
+    }
+    doLast {
+        def html = game.get().file('www/index.html').asFile.getText('UTF-8')
+        if (!html.contains('fonts/fonts.css') || html.contains('fonts.googleapis.com'))
+            throw new GradleException('index.html の Google Fonts の行を入れかえられませんでした')
+    }
+}
+tasks.named('preBuild') { dependsOn copyGame }

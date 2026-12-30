@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">เซปักตะกร้อ</string>
+    <string name="no_webview">กรุณาติดตั้งหรือเปิดใช้ “Android System WebView” จาก Google Play แล้วเปิดเกมอีกครั้ง</string>
+</resources>

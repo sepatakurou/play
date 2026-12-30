@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">せぱたくろう</string>
+    <string name="no_webview">Google Play で「Android System WebView」を入れるか有効にして、もう一度開いてください。</string>
+</resources>
