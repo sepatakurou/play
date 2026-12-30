@@ -62,11 +62,9 @@
       localStorage.setItem(KEY, JSON.stringify(D));
     } catch (x) {}
   };
-  // 体験版では使えない物（引き継ぎコードで持ってきても、全部入りで開くまでは使えない）
-  const locked = o => TakrawDemo && !!o.soon;
-  const owns = o => !o.price || (D.own.includes(o.id) && !locked(o));
-  // いまコインでもらえるか
-  const sells = o => !owns(o) && !locked(o);
+  const owns = o => !o.price || D.own.includes(o.id);
+  // いまコインでもらえるか（体験版では、soon の物はもらえない。もう持っている人は、そのまま使える）
+  const sells = o => !owns(o) && !(TakrawDemo && o.soon);
   load();
   const api = {
     PAY,
