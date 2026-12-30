@@ -155,7 +155,7 @@
     },
   };
 
-  // base=上着、a・b=柄の色、trim=ふちどり、num=番号、low=短パン、hem=短パンのふち、shoe=くつ、sock=くつ下
+  // base=上着、a・b=柄の色、trim=ふちどり、num=番号、low=短パン、hem=短パンのふち、shoe=くつ、sock=くつ下、soon=予告だけ（正式リリースまでもらえない。もう持っている人は、そのまま着られる）
   const UNI = [
     {
       id: 'uniform_home',
@@ -199,6 +199,7 @@
       id: 'uniform_sunset',
       name: '夕やけ',
       price: 200,
+      soon: true,
       art: 'fade',
       base: 0xf9b233,
       a: 0xe8443a,
@@ -214,6 +215,7 @@
       id: 'uniform_weave',
       name: '織り柄',
       price: 300,
+      soon: true,
       art: 'weave',
       base: 0x7b1e3a,
       a: 0xe9b949,
@@ -229,6 +231,7 @@
       id: 'uniform_tiger',
       name: 'とら',
       price: 300,
+      soon: true,
       art: 'tiger',
       base: 0xf28a17,
       a: 0x1b1a1c,
@@ -243,6 +246,7 @@
       id: 'uniform_neon',
       name: 'ナイト',
       price: 400,
+      soon: true,
       art: 'neon',
       base: 0x14171b,
       a: 0x27e0b8,

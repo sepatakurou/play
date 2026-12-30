@@ -13,13 +13,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kanit:ital,wght@0,500;0,700;1,800&family=M+PLUS+1:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="src/screen/style/play.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/ball.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/menu.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/gate.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/daily-share.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/small-screens.css?v=f4">
-<link rel="stylesheet" href="src/screen/style/slide.css?v=f4">
+<link rel="stylesheet" href="src/screen/style/play.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/ball.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/menu.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/gate.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/daily-share.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/small-screens.css?v=f5">
+<link rel="stylesheet" href="src/screen/style/slide.css?v=f5">
 </head>
 <body class="menu gate">
 <div id="stage" tabindex="0" role="application" aria-label="セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）"></div>
@@ -97,6 +97,11 @@
   <div id="card" hidden></div>
   <div id="wear" hidden></div>
   <button id="day" hidden></button>
+  <div id="kind" class="seg" hidden>
+    <button aria-pressed="true"><span>レグ</span><small>3対3</small></button>
+    <button data-k="double"><span>ダブルス</span><small>2対2</small><em>開発中</em></button>
+    <button data-k="single"><span>シングルス</span><small>1対1</small><em>開発中</em></button>
+  </div>
   <div id="opt">
     <div class="row"><h3>相手の強さ</h3><div class="seg" id="lv"><button>やさしい</button><button>ふつう</button><button>つよい</button></div></div>
     <div class="row" id="len"><h3>試合の長さ</h3><div class="seg" id="ln"><button>5点</button><button>1セット</button><button>3セット</button></div></div>
@@ -111,8 +116,8 @@
   <div class="act">
     <button id="go" disabled>準備中…</button>
     <div id="soon" hidden>
-      <button data-k="cup"><svg viewBox="0 0 32 32"><path d="M8 3h16v3h5v4a7 7 0 0 1-6.3 7A8 8 0 0 1 18 20.7V24h4v5H10v-5h4v-3.3A8 8 0 0 1 9.3 17 7 7 0 0 1 3 10V6h5zm0 6H6v1a4 4 0 0 0 2 3.4zm16 0v4.4A4 4 0 0 0 26 10V9z"/></svg><span>大会</span><em>もうすぐ</em></button>
-      <button data-k="online"><svg viewBox="0 0 32 32"><path d="M16 2.5a13.5 13.5 0 1 0 0 27 13.5 13.5 0 0 0 0-27zM12.3 6.2A18 18 0 0 0 10.2 14.5H5.6a10.5 10.5 0 0 1 6.7-8.3zM5.6 17.5h4.6a18 18 0 0 0 2.1 8.3 10.5 10.5 0 0 1-6.7-8.3zM16 26.4c-1.3-1.5-2.6-4.7-2.8-8.9h5.6c-.2 4.2-1.5 7.4-2.8 8.9zm-2.8-11.9c.2-4.2 1.5-7.4 2.8-8.9 1.3 1.5 2.6 4.7 2.8 8.9zm6.5 11.3a18 18 0 0 0 2.1-8.3h4.6a10.5 10.5 0 0 1-6.7 8.3zm2.1-11.3a18 18 0 0 0-2.1-8.3 10.5 10.5 0 0 1 6.7 8.3z"/></svg><span>オンライン</span><em>もうすぐ</em></button>
+      <button data-k="cup"><svg viewBox="0 0 32 32"><path d="M8 3h16v3h5v4a7 7 0 0 1-6.3 7A8 8 0 0 1 18 20.7V24h4v5H10v-5h4v-3.3A8 8 0 0 1 9.3 17 7 7 0 0 1 3 10V6h5zm0 6H6v1a4 4 0 0 0 2 3.4zm16 0v4.4A4 4 0 0 0 26 10V9z"/></svg><span>大会</span><em>開発中</em></button>
+      <button data-k="online"><svg viewBox="0 0 32 32"><path d="M16 2.5a13.5 13.5 0 1 0 0 27 13.5 13.5 0 0 0 0-27zM12.3 6.2A18 18 0 0 0 10.2 14.5H5.6a10.5 10.5 0 0 1 6.7-8.3zM5.6 17.5h4.6a18 18 0 0 0 2.1 8.3 10.5 10.5 0 0 1-6.7-8.3zM16 26.4c-1.3-1.5-2.6-4.7-2.8-8.9h5.6c-.2 4.2-1.5 7.4-2.8 8.9zm-2.8-11.9c.2-4.2 1.5-7.4 2.8-8.9 1.3 1.5 2.6 4.7 2.8 8.9zm6.5 11.3a18 18 0 0 0 2.1-8.3h4.6a10.5 10.5 0 0 1-6.7 8.3zm2.1-11.3a18 18 0 0 0-2.1-8.3 10.5 10.5 0 0 1 6.7 8.3z"/></svg><span>オンライン</span><em>開発中</em></button>
     </div>
     <button id="prac" class="sub"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 13 13h-4.2a8.8 8.8 0 1 1-8.8-8.8z"/><path d="M16 11.5a4.5 4.5 0 1 0 4.5 4.5h-3.1L29 6.5 25.5 3z"/></svg><span>練習</span></button>
     <button id="mini" class="sub"><svg viewBox="0 0 32 32"><path d="M10.5 9h11A7.5 7.5 0 0 1 29 16.5a6.5 6.5 0 0 1-11.8 3.8h-2.4A6.5 6.5 0 0 1 3 16.5 7.5 7.5 0 0 1 10.5 9zM9 12.5V15H6.5v2.5H9V20h2.5v-2.5H14V15h-2.5v-2.5zM20 17a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 20 17zm3.5-4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg><span>ミニゲーム</span></button>
@@ -202,16 +207,16 @@
   <button data-k="end">とじる</button>
 </div></section>
 <section id="tease" class="pop" hidden role="dialog" aria-modal="true"><div class="way">
-  <div class="pic"><img alt=""><em>もうすぐ</em></div>
+  <div class="pic"><img alt=""><em>開発中</em></div>
   <h3></h3>
   <p></p>
   <button data-k="end">とじる</button>
 </div></section>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- 言葉。始められないときの案内にも使うので、いちばん先に読む -->
-<script src="src/lang/en.js?v=f4"></script>
-<script src="src/lang/th.js?v=f4"></script>
-<script src="src/lang/lang.js?v=f4"></script>
+<script src="src/lang/en.js?v=f5"></script>
+<script src="src/lang/th.js?v=f5"></script>
+<script src="src/lang/lang.js?v=f5"></script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) {
@@ -257,156 +262,156 @@ addEventListener('error', function (e) {
 <script src="../../lib/three.min.js?v=20"></script>
 
 <!-- 計算：動き・能力・キャラ・試合の進行（画面なしでも動く。tests/game.js はここだけを読む） -->
-<script src="src/core/base.js?v=f4"></script>
-<script src="src/core/constants.js?v=f4"></script>
-<script src="src/core/math.js?v=f4"></script>
-<script src="src/core/ball.js?v=f4"></script>
-<script src="src/motion/touch.js?v=f4"></script>
-<script src="src/motion/skeleton.js?v=f4"></script>
-<script src="src/motion/turn.js?v=f4"></script>
-<script src="src/motion/form-attack.js?v=f4"></script>
-<script src="src/motion/form-ground.js?v=f4"></script>
-<script src="src/motion/form-receive.js?v=f4"></script>
-<script src="src/motion/form-serve-inside.js?v=f4"></script>
-<script src="src/motion/gait.js?v=f4"></script>
-<script src="src/motion/form-slide.js?v=f4"></script>
-<script src="src/motion/form-roll.js?v=f4"></script>
-<script src="src/motion/form-scissors.js?v=f4"></script>
-<script src="src/motion/form-table.js?v=f4"></script>
-<script src="src/motion/form-block-head.js?v=f4"></script>
-<script src="src/motion/form-throw.js?v=f4"></script>
-<script src="src/ability/base.js?v=f4"></script>
-<script src="src/ability/levels.js?v=f4"></script>
-<script src="src/characters/roster.js?v=f4"></script>
-<script src="src/characters/basic.js?v=f4"></script>
-<script src="src/characters/hawk.js?v=f4"></script>
-<script src="src/characters/cat.js?v=f4"></script>
-<script src="src/characters/swallow.js?v=f4"></script>
-<script src="src/characters/elephant.js?v=f4"></script>
-<script src="src/characters/bear.js?v=f4"></script>
-<script src="src/characters/tiger.js?v=f4"></script>
-<script src="src/characters/crane.js?v=f4"></script>
-<script src="src/characters/leopard.js?v=f4"></script>
-<script src="src/characters/dragon.js?v=f4"></script>
-<script src="src/match/settings.js?v=f4"></script>
-<script src="src/motion/player.js?v=f4"></script>
-<script src="src/motion/player-ground.js?v=f4"></script>
-<script src="src/motion/roll-up.js?v=f4"></script>
-<script src="src/motion/player-jump.js?v=f4"></script>
-<script src="src/motion/player-legs.js?v=f4"></script>
-<script src="src/motion/player-feet.js?v=f4"></script>
-<script src="src/motion/player-pose.js?v=f4"></script>
-<script src="src/motion/tall.js?v=f4"></script>
-<script src="src/match/match.js?v=f4"></script>
-<script src="src/match/cheer.js?v=f4"></script>
-<script src="src/match/predict.js?v=f4"></script>
-<script src="src/match/serve.js?v=f4"></script>
-<script src="src/match/roles.js?v=f4"></script>
-<script src="src/match/receive.js?v=f4"></script>
-<script src="src/match/strike.js?v=f4"></script>
-<script src="src/match/attack.js?v=f4"></script>
-<script src="src/match/block.js?v=f4"></script>
-<script src="src/match/quick.js?v=f4"></script>
-<script src="src/match/reads.js?v=f4"></script>
-<script src="src/match/input.js?v=f4"></script>
-<script src="src/match/flick.js?v=f4"></script>
-<script src="src/match/walk.js?v=f4"></script>
-<script src="src/match/think.js?v=f4"></script>
-<script src="src/match/mini-rush.js?v=f4"></script>
-<script src="src/match/mini-ground.js?v=f4"></script>
-<script src="src/match/contact.js?v=f4"></script>
-<script src="src/match/scenes.js?v=f4"></script>
-<script src="src/ability/effects.js?v=f4"></script>
+<script src="src/core/base.js?v=f5"></script>
+<script src="src/core/constants.js?v=f5"></script>
+<script src="src/core/math.js?v=f5"></script>
+<script src="src/core/ball.js?v=f5"></script>
+<script src="src/motion/touch.js?v=f5"></script>
+<script src="src/motion/skeleton.js?v=f5"></script>
+<script src="src/motion/turn.js?v=f5"></script>
+<script src="src/motion/form-attack.js?v=f5"></script>
+<script src="src/motion/form-ground.js?v=f5"></script>
+<script src="src/motion/form-receive.js?v=f5"></script>
+<script src="src/motion/form-serve-inside.js?v=f5"></script>
+<script src="src/motion/gait.js?v=f5"></script>
+<script src="src/motion/form-slide.js?v=f5"></script>
+<script src="src/motion/form-roll.js?v=f5"></script>
+<script src="src/motion/form-scissors.js?v=f5"></script>
+<script src="src/motion/form-table.js?v=f5"></script>
+<script src="src/motion/form-block-head.js?v=f5"></script>
+<script src="src/motion/form-throw.js?v=f5"></script>
+<script src="src/ability/base.js?v=f5"></script>
+<script src="src/ability/levels.js?v=f5"></script>
+<script src="src/characters/roster.js?v=f5"></script>
+<script src="src/characters/basic.js?v=f5"></script>
+<script src="src/characters/hawk.js?v=f5"></script>
+<script src="src/characters/cat.js?v=f5"></script>
+<script src="src/characters/swallow.js?v=f5"></script>
+<script src="src/characters/elephant.js?v=f5"></script>
+<script src="src/characters/bear.js?v=f5"></script>
+<script src="src/characters/tiger.js?v=f5"></script>
+<script src="src/characters/crane.js?v=f5"></script>
+<script src="src/characters/leopard.js?v=f5"></script>
+<script src="src/characters/dragon.js?v=f5"></script>
+<script src="src/match/settings.js?v=f5"></script>
+<script src="src/motion/player.js?v=f5"></script>
+<script src="src/motion/player-ground.js?v=f5"></script>
+<script src="src/motion/roll-up.js?v=f5"></script>
+<script src="src/motion/player-jump.js?v=f5"></script>
+<script src="src/motion/player-legs.js?v=f5"></script>
+<script src="src/motion/player-feet.js?v=f5"></script>
+<script src="src/motion/player-pose.js?v=f5"></script>
+<script src="src/motion/tall.js?v=f5"></script>
+<script src="src/match/match.js?v=f5"></script>
+<script src="src/match/cheer.js?v=f5"></script>
+<script src="src/match/predict.js?v=f5"></script>
+<script src="src/match/serve.js?v=f5"></script>
+<script src="src/match/roles.js?v=f5"></script>
+<script src="src/match/receive.js?v=f5"></script>
+<script src="src/match/strike.js?v=f5"></script>
+<script src="src/match/attack.js?v=f5"></script>
+<script src="src/match/block.js?v=f5"></script>
+<script src="src/match/quick.js?v=f5"></script>
+<script src="src/match/reads.js?v=f5"></script>
+<script src="src/match/input.js?v=f5"></script>
+<script src="src/match/flick.js?v=f5"></script>
+<script src="src/match/walk.js?v=f5"></script>
+<script src="src/match/think.js?v=f5"></script>
+<script src="src/match/mini-rush.js?v=f5"></script>
+<script src="src/match/mini-ground.js?v=f5"></script>
+<script src="src/match/contact.js?v=f5"></script>
+<script src="src/match/scenes.js?v=f5"></script>
+<script src="src/ability/effects.js?v=f5"></script>
 <!-- 計算ここまで -->
 
 <!-- 音 -->
 <script src="../../data/crowd-data.js?v=20"></script>
-<script src="src/sound/synth.js?v=f4"></script>
-<script src="src/sound/output.js?v=f4"></script>
-<script src="src/sound/crowd.js?v=f4"></script>
-<script src="src/sound/body.js?v=f4"></script>
-<script src="src/sound/events.js?v=f4"></script>
-<script src="src/sound/music.js?v=f4"></script>
+<script src="src/sound/synth.js?v=f5"></script>
+<script src="src/sound/output.js?v=f5"></script>
+<script src="src/sound/crowd.js?v=f5"></script>
+<script src="src/sound/body.js?v=f5"></script>
+<script src="src/sound/events.js?v=f5"></script>
+<script src="src/sound/music.js?v=f5"></script>
 
 <!-- 体育館と材質 -->
-<script src="src/screen/world/parts.js?v=f4"></script>
-<script src="src/screen/world/ball.js?v=f4"></script>
-<script src="src/screen/world/net.js?v=f4"></script>
-<script src="src/screen/world/crowd.js?v=f4"></script>
-<script src="src/screen/world/court.js?v=f4"></script>
-<script src="src/screen/world/hall.js?v=f4"></script>
-<script src="src/screen/world/outdoor.js?v=f4"></script>
-<script src="src/screen/world/locker.js?v=f4"></script>
-<script src="src/screen/world/trail.js?v=f4"></script>
-<script src="src/screen/look/light.js?v=f4"></script>
-<script src="src/screen/look/skin-cloth.js?v=f4"></script>
-<script src="src/screen/look/floor.js?v=f4"></script>
-<script src="src/screen/look/shadow.js?v=f4"></script>
-<script src="src/screen/look/post.js?v=f4"></script>
+<script src="src/screen/world/parts.js?v=f5"></script>
+<script src="src/screen/world/ball.js?v=f5"></script>
+<script src="src/screen/world/net.js?v=f5"></script>
+<script src="src/screen/world/crowd.js?v=f5"></script>
+<script src="src/screen/world/court.js?v=f5"></script>
+<script src="src/screen/world/hall.js?v=f5"></script>
+<script src="src/screen/world/outdoor.js?v=f5"></script>
+<script src="src/screen/world/locker.js?v=f5"></script>
+<script src="src/screen/world/trail.js?v=f5"></script>
+<script src="src/screen/look/light.js?v=f5"></script>
+<script src="src/screen/look/skin-cloth.js?v=f5"></script>
+<script src="src/screen/look/floor.js?v=f5"></script>
+<script src="src/screen/look/shadow.js?v=f5"></script>
+<script src="src/screen/look/post.js?v=f5"></script>
 
 <!-- 選手の体 -->
-<script src="src/screen/body/life-math.js?v=f4"></script>
-<script src="src/screen/body/life.js?v=f4"></script>
-<script src="src/screen/body/soft.js?v=f4"></script>
+<script src="src/screen/body/life-math.js?v=f5"></script>
+<script src="src/screen/body/life.js?v=f5"></script>
+<script src="src/screen/body/soft.js?v=f5"></script>
 <script src="../../data/human-data.js?v=20"></script>
-<script src="src/screen/body/bones.js?v=f4"></script>
-<script src="src/screen/body/rig.js?v=f4"></script>
-<script src="src/screen/body/model.js?v=f4"></script>
-<script src="src/screen/body/heads.js?v=f4"></script>
-<script src="src/screen/body/tall.js?v=f4"></script>
-<script src="src/screen/body/figure.js?v=f4"></script>
+<script src="src/screen/body/bones.js?v=f5"></script>
+<script src="src/screen/body/rig.js?v=f5"></script>
+<script src="src/screen/body/model.js?v=f5"></script>
+<script src="src/screen/body/heads.js?v=f5"></script>
+<script src="src/screen/body/tall.js?v=f5"></script>
+<script src="src/screen/body/figure.js?v=f5"></script>
 
 <!-- コインと着せ替え -->
-<script src="src/shop/colors.js?v=f4"></script>
-<script src="src/shop/uniforms.js?v=f4"></script>
-<script src="src/shop/uniforms-team.js?v=f4"></script>
-<script src="src/shop/trails.js?v=f4"></script>
-<script src="src/shop/pictures.js?v=f4"></script>
-<script src="src/shop/wardrobe.js?v=f4"></script>
-<script src="src/shop/code.js?v=f4"></script>
+<script src="src/shop/colors.js?v=f5"></script>
+<script src="src/shop/uniforms.js?v=f5"></script>
+<script src="src/shop/uniforms-team.js?v=f5"></script>
+<script src="src/shop/trails.js?v=f5"></script>
+<script src="src/shop/pictures.js?v=f5"></script>
+<script src="src/shop/wardrobe.js?v=f5"></script>
+<script src="src/shop/code.js?v=f5"></script>
 
 <!-- 描く土台 -->
-<script src="src/screen/game/stage.js?v=f4"></script>
+<script src="src/screen/game/stage.js?v=f5"></script>
 
 <!-- 試合の流れとメニュー -->
-<script src="src/match/play.js?v=f4"></script>
-<script src="src/screen/menu.js?v=f4"></script>
-<script src="src/screen/gate.js?v=f4"></script>
-<script src="src/screen/install.js?v=f4"></script>
-<script src="src/screen/share.js?v=f4"></script>
-<script src="src/screen/move.js?v=f4"></script>
-<script src="src/screen/tease.js?v=f4"></script>
-<script src="src/shop/shelf.js?v=f4"></script>
-<script src="src/match/drills.js?v=f4"></script>
-<script src="src/match/mini.js?v=f4"></script>
-<script src="src/match/daily.js?v=f4"></script>
-<script src="src/match/sets.js?v=f4"></script>
+<script src="src/match/play.js?v=f5"></script>
+<script src="src/screen/menu.js?v=f5"></script>
+<script src="src/screen/gate.js?v=f5"></script>
+<script src="src/screen/install.js?v=f5"></script>
+<script src="src/screen/share.js?v=f5"></script>
+<script src="src/screen/move.js?v=f5"></script>
+<script src="src/screen/tease.js?v=f5"></script>
+<script src="src/shop/shelf.js?v=f5"></script>
+<script src="src/match/drills.js?v=f5"></script>
+<script src="src/match/mini.js?v=f5"></script>
+<script src="src/match/daily.js?v=f5"></script>
+<script src="src/match/sets.js?v=f5"></script>
 
 <!-- 試合の画面 -->
-<script src="src/screen/game/state.js?v=f4"></script>
-<script src="src/screen/game/dressing.js?v=f4"></script>
-<script src="src/screen/game/place.js?v=f4"></script>
-<script src="src/screen/game/flow-link.js?v=f4"></script>
-<script src="src/screen/game/sound-switch.js?v=f4"></script>
-<script src="src/screen/game/input.js?v=f4"></script>
-<script src="src/screen/game/buttons.js?v=f4"></script>
-<script src="src/screen/game/replay-data.js?v=f4"></script>
-<script src="src/screen/game/reel.js?v=f4"></script>
-<script src="src/screen/game/measure.js?v=f4"></script>
-<script src="src/screen/game/draw-parts.js?v=f4"></script>
-<script src="src/screen/game/layout.js?v=f4"></script>
-<script src="src/screen/game/film.js?v=f4"></script>
-<script src="src/screen/game/referee.js?v=f4"></script>
-<script src="src/screen/game/camera.js?v=f4"></script>
-<script src="src/screen/game/swipe.js?v=f4"></script>
-<script src="src/screen/game/ring.js?v=f4"></script>
-<script src="src/screen/game/hud.js?v=f4"></script>
-<script src="src/screen/game/quality.js?v=f4"></script>
-<script src="src/screen/game/tension.js?v=f4"></script>
-<script src="src/screen/game/coach.js?v=f4"></script>
-<script src="src/screen/game/loop.js?v=f4"></script>
-<script src="src/screen/game/draw.js?v=f4"></script>
-<script src="src/screen/game/photo.js?v=f4"></script>
-<script src="src/screen/game/boot.js?v=f4"></script>
+<script src="src/screen/game/state.js?v=f5"></script>
+<script src="src/screen/game/dressing.js?v=f5"></script>
+<script src="src/screen/game/place.js?v=f5"></script>
+<script src="src/screen/game/flow-link.js?v=f5"></script>
+<script src="src/screen/game/sound-switch.js?v=f5"></script>
+<script src="src/screen/game/input.js?v=f5"></script>
+<script src="src/screen/game/buttons.js?v=f5"></script>
+<script src="src/screen/game/replay-data.js?v=f5"></script>
+<script src="src/screen/game/reel.js?v=f5"></script>
+<script src="src/screen/game/measure.js?v=f5"></script>
+<script src="src/screen/game/draw-parts.js?v=f5"></script>
+<script src="src/screen/game/layout.js?v=f5"></script>
+<script src="src/screen/game/film.js?v=f5"></script>
+<script src="src/screen/game/referee.js?v=f5"></script>
+<script src="src/screen/game/camera.js?v=f5"></script>
+<script src="src/screen/game/swipe.js?v=f5"></script>
+<script src="src/screen/game/ring.js?v=f5"></script>
+<script src="src/screen/game/hud.js?v=f5"></script>
+<script src="src/screen/game/quality.js?v=f5"></script>
+<script src="src/screen/game/tension.js?v=f5"></script>
+<script src="src/screen/game/coach.js?v=f5"></script>
+<script src="src/screen/game/loop.js?v=f5"></script>
+<script src="src/screen/game/draw.js?v=f5"></script>
+<script src="src/screen/game/photo.js?v=f5"></script>
+<script src="src/screen/game/boot.js?v=f5"></script>
 </body>
 </html>

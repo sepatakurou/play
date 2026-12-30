@@ -298,6 +298,43 @@
     background: #3447c4;
   }
 }
+/* ---- 遊び方：レグ・ダブルス・シングルス ---- */
+#menu #kind {
+  gap: 4px;
+}
+#menu #kind button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 50px;
+  padding: 6px 4px 1px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+#kind small {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+#menu #kind [data-k] {
+  background: #ffffff14;
+}
+#menu #kind button:first-child {
+  padding-top: 2px;
+}
+/* 見出しがなくても分かるので、スマホのホームでは場所をあける（読み上げには残す） */
+@media (max-width: 700px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  #menu[data-mode="title"] #opt h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 /* ---- 予告：大会・オンライン ---- */
 #soon {
   grid-column: 1/-1;
@@ -356,7 +393,7 @@
     background-position: -60% 0;
   }
 }
-:is(#soon, #tease) em {
+:is(#kind, #soon, #tease) em {
   position: absolute;
   z-index: 1;
   right: 8px;
@@ -367,7 +404,11 @@
   font: 800 11px/1.4 "M PLUS 1", Kanit, sans-serif;
   transform: skewX(-10deg);
 }
-:is(:lang(th), :lang(en)) :is(#soon, #tease) em {
+#kind em {
+  right: 3px;
+  top: -12px;
+}
+:is(:lang(th), :lang(en)) :is(#kind, #soon, #tease) em {
   font-family: Kanit, sans-serif;
 }
 #tease .way {
@@ -464,6 +505,21 @@
   }
   #send .way {
     width: min(320px, 46%);
+  }
+  #menu #kind button {
+    grid-auto-flow: column;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 5px 2px 0;
+    font-size: 13px;
+  }
+  #menu #kind button:first-child {
+    padding-top: 0;
+  }
+  #menu[data-mode="title"] #go {
+    min-height: 56px;
   }
   /* 予告のボタンは、右下の床の上に置く */
   #soon {
