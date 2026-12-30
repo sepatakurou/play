@@ -1,7 +1,10 @@
-// 国やチームを思わせる色のユニフォーム。柄はどれもオリジナルで、本物の柄・マーク・名前は入れない
+// 国やチームを思わせる色のユニフォーム。柄はどれもオリジナルで、本物の柄・マーク・名前は入れない。
+// 大会では、はじめの4着は国の代表（match/nations.js）、残りの6着はクラブ（match/clubs.js）が着る。クラブの服の名前は、クラブとそろえる。
+// 店の名前に国の名前は使わない。タイ語（lang/th.js）を先に決めて、日本語と英語を合わせる
 (() => {
   'use strict';
-  const { poly, ART, UNI } = self.TakrawWear; // shop/uniforms.js
+  const Wear = self.TakrawWear;
+  const { poly, ART, UNI } = Wear; // shop/uniforms.js
 
   // 絵の上の場所（uniforms.js と同じ）：前と後ろの [中心, 半分のはば]、そでは x705 から右
   const BODY = [
@@ -18,7 +21,7 @@
   };
 
   Object.assign(ART, {
-    // 夜明け：すそから立ちあがる、花びらの炎
+    // 黄金の炎：すそから立ちあがる、花びらの炎
     dawn: (c, a, b) => {
       const leaf = (x, y, w, h, f) => {
         c.fillStyle = f;
@@ -44,7 +47,7 @@
       cuff(c, a, 62, 5);
       cuff(c, a, 50, 14);
     },
-    // さざなみ：横へうねる、太い波と細い波
+    // 青い大河：横へうねる、太い波と細い波
     ripple: (c, a, b) => {
       const wave = (x0, x1, y, f, t, k) => {
         c.strokeStyle = f;
@@ -61,7 +64,7 @@
         wave(705, 1000, y - 30, b, 4, 7);
       }
     },
-    // きらぼし：ななめの帯にならぶ、四つ角の星
+    // 夜空の星：ななめの帯にならぶ、四つ角の星
     stars: (c, a, b) => {
       const star = (x, y, r, f) => {
         c.fillStyle = f;
@@ -129,7 +132,7 @@
       cuff(c, b, 52, 7);
       cuff(c, a, 38, 5);
     },
-    // いわやま：重なる山
+    // 巨人の山：重なる山
     peaks: (c, a, b) => {
       for (const [m, w] of BODY)
         for (const [x, y, k, f] of [
@@ -147,7 +150,7 @@
         }
       cuff(c, a, 60, 60);
     },
-    // かがり火：下へいくほど太くなる、ななめの火の粉
+    // とうがらし：下へいくほど太くなる、ななめの火の粉
     ember: (c, a, b) => {
       for (const [m, w] of BODY) {
         c.save();
@@ -172,7 +175,7 @@
       cuff(c, a, 56, 34);
       cuff(c, b, 64, 5);
     },
-    // まちあかり：すそに立ちならぶビルと、窓のあかり
+    // トゥクトゥク：すそに立ちならぶビルと、窓のあかり
     city: (c, a, b) => {
       const H = [60, 96, 78, 128, 70, 108, 146, 88, 118, 66, 100, 74];
       for (const [m, w] of BODY) {
@@ -193,7 +196,7 @@
       cuff(c, a, 50, 6);
       cuff(c, a, 38, 14);
     },
-    // みなと：大きなうねりが、胸の下を横切る
+    // ワニのしっぽ：大きなうねりが、胸の下を横切る
     harbor: (c, a, b) => {
       for (const [m, w] of BODY)
         for (const [y, h, f] of [
@@ -213,7 +216,7 @@
       c.fillStyle = a;
       c.fillRect(705, 0, 319, 430);
     },
-    // ゆうなぎ：空の色が、つぶになって海にとけていく
+    // 赤いハス：空の色が、つぶになって海にとけていく
     dusk: (c, a, b) => {
       const dots = (x0, x1, y0, y1, s) => {
         for (let j = 0, y = y0; y < y1 + s; j++, y += s * 0.86)
@@ -233,7 +236,7 @@
         c.fillRect(m - w, 398, w * 2, 5);
       }
     },
-    // おおやね：両はしが空へそりあがる屋根
+    // ラタンボール：両はしが空へそりあがる屋根
     roof: (c, a, b) => {
       for (const [m, w] of BODY)
         for (const [y, t, f] of [
@@ -262,7 +265,7 @@
   UNI.push(
     {
       id: 'uniform_dawn',
-      name: 'あかつき',
+      name: '黄金の炎',
       price: 300,
       soon: true,
       art: 'dawn',
@@ -278,7 +281,7 @@
     },
     {
       id: 'uniform_ripple',
-      name: 'さざなみ',
+      name: '青い大河',
       price: 300,
       soon: true,
       art: 'ripple',
@@ -294,7 +297,7 @@
     },
     {
       id: 'uniform_stars',
-      name: 'きらぼし',
+      name: '夜空の星',
       price: 300,
       soon: true,
       art: 'stars',
@@ -326,7 +329,7 @@
     },
     {
       id: 'uniform_peaks',
-      name: 'いわやま',
+      name: '巨人の山',
       price: 300,
       soon: true,
       art: 'peaks',
@@ -343,7 +346,7 @@
     },
     {
       id: 'uniform_ember',
-      name: 'かがり火',
+      name: 'とうがらし',
       price: 300,
       soon: true,
       art: 'ember',
@@ -359,7 +362,7 @@
     },
     {
       id: 'uniform_city',
-      name: 'まちあかり',
+      name: 'トゥクトゥク',
       price: 300,
       soon: true,
       art: 'city',
@@ -375,7 +378,7 @@
     },
     {
       id: 'uniform_harbor',
-      name: 'みなと',
+      name: 'ワニのしっぽ',
       price: 300,
       soon: true,
       art: 'harbor',
@@ -392,7 +395,7 @@
     },
     {
       id: 'uniform_dusk',
-      name: 'ゆうなぎ',
+      name: '赤いハス',
       price: 300,
       soon: true,
       art: 'dusk',
@@ -408,7 +411,7 @@
     },
     {
       id: 'uniform_roof',
-      name: 'おおやね',
+      name: 'ラタンボール',
       price: 300,
       soon: true,
       art: 'roof',
@@ -424,4 +427,6 @@
       arm: 0x1b1718,
     }
   );
+
+  Object.assign(Wear, { BODY, SLEEVE, cuff });
 })();
