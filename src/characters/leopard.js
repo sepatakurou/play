@@ -9,6 +9,7 @@
     name: 'ヒョウ',
     type: '体ごと前へ飛びこむサーブ',
     price: 2000,
+    soon: true,
     ab: [6, 9, 4, 8, 3],
     job: 'S',
     show: ['serve'],

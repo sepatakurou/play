@@ -59,6 +59,8 @@ self.TakrawText.en = {
   '使っています': 'In use',
   '使用中': 'In use',
   '入手ずみ': 'Owned',
+  '正式リリースで使えます！': 'Playable in the full release!',
+  'もうすぐ': 'Soon',
   '{0}コインでもらう': 'Get it for {0} coins',
   'あと{0}コイン': '{0} more coins needed',
   'いま{0}コイン': 'You have {0} coins',

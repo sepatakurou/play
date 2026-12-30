@@ -14,6 +14,7 @@
     name: 'クマ',
     type: 'いちばん速いアタック',
     price: 1500,
+    soon: true,
     ab: [9, 7, 4, 3, 7],
     job: 'A',
     like: 'roll',

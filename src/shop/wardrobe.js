@@ -63,6 +63,8 @@
     } catch (x) {}
   };
   const owns = o => !o.price || D.own.includes(o.id);
+  // いまコインでもらえるか（soon は正式リリースまでもらえない）
+  const sells = o => !owns(o) && !o.soon;
   load();
   const api = {
     PAY,
@@ -73,6 +75,7 @@
       return D.c;
     },
     owns,
+    sells,
     get: at,
 
     // いま見えているもの（試着をふくむ）
@@ -110,7 +113,7 @@
     buy(slot, id) {
       load();
       const o = at(slot, id);
-      if (owns(o) || D.c < o.price) return false;
+      if (!sells(o) || D.c < o.price) return false;
       D.c -= o.price;
       D.own.push(o.id);
       use(slot, o.id);
@@ -130,7 +133,7 @@
       D.c += n;
       save();
     },
-    can: () => Object.values(LIST).some(l => l.some(o => !owns(o) && o.price <= D.c)),
+    can: () => Object.values(LIST).some(l => l.some(o => sells(o) && o.price <= D.c)),
     sheet: im => paint(im, self.TakrawWear.now('uni')),
     num: () => css(self.TakrawWear.now('uni').num),
   };

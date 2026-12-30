@@ -8,6 +8,7 @@
     name: 'タカ',
     type: 'サーブで点をとる',
     price: 800,
+    soon: true,
     ab: [5, 9, 5, 5, 4],
     job: 'S',
     show: ['serve'],
