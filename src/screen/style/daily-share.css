@@ -14,13 +14,13 @@
   line-height: 1.3;
 }
 /* 結果の画面では、1行につめる */
-#menu:not([data-mode="title"]) #day {
+#menu:not(.front) #day {
   grid-template-columns: auto 1fr auto auto;
   flex-shrink: 0;
   padding: 6px 12px 7px;
   font-size: 14px;
 }
-#menu:not([data-mode="title"]) #day span {
+#menu:not(.front) #day span {
   grid-column: auto;
 }
 #menu #day:active:not(:disabled) {
@@ -298,102 +298,8 @@
     background: #3447c4;
   }
 }
-/* ---- 遊び方：レグ・ダブルス・シングルス ---- */
-#menu #kind {
-  gap: 4px;
-}
-#menu #kind button {
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 50px;
-  padding: 6px 4px 1px;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-#kind small {
-  font-size: 11px;
-  font-weight: 700;
-  opacity: 0.75;
-}
-#menu #kind [data-k] {
-  background: #ffffff14;
-}
-#menu #kind button:first-child {
-  padding-top: 2px;
-}
-/* 見出しがなくても分かるので、スマホのホームでは場所をあける（読み上げには残す） */
-@media (max-width: 700px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
-  #menu[data-mode="title"] #opt h3 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-/* ---- 予告：大会・オンライン ---- */
-#soon {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-#menu #soon button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 50px;
-  padding: 3px 8px;
-  border-radius: 14px;
-  background: linear-gradient(170deg, #2b3aa8, #141a4a 75%);
-  box-shadow:
-    inset 0 0 0 2px var(--gold),
-    0 5px 0 #0b102c;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-}
-#menu #soon button:active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 0 0 2px var(--gold),
-    0 2px 0 #0b102c;
-}
-#menu #soon svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  fill: var(--gold);
-}
-/* 光が、ときどき横切る */
-#soon button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(110deg, #fff0 42%, #ffffff59 50%, #fff0 58%) 150% 0 / 250% 100% no-repeat;
-  animation: shine 4.5s ease-in-out infinite;
-  pointer-events: none;
-}
-#soon button + button::after {
-  animation-delay: 0.35s;
-}
-@keyframes shine {
-  0%,
-  65% {
-    background-position: 150% 0;
-  }
-  100% {
-    background-position: -60% 0;
-  }
-}
-:is(#kind, #soon, #tease) em {
+
+#tease em {
   position: absolute;
   z-index: 1;
   right: 8px;
@@ -404,11 +310,8 @@
   font: 800 11px/1.4 "M PLUS 1", Kanit, sans-serif;
   transform: skewX(-10deg);
 }
-#kind em {
-  right: 3px;
-  top: -12px;
-}
-:is(:lang(th), :lang(en)) :is(#kind, #soon, #tease) em {
+
+:is(:lang(th), :lang(en)) #tease em {
   font-family: Kanit, sans-serif;
 }
 #tease .way {
@@ -479,7 +382,7 @@
 @media (max-height: 500px) and (orientation: landscape) {
   /* 横のスマホは縦がせまいので、ホームでも1行につめる */
   #menu #day,
-  #menu:not([data-mode="title"]) #day {
+  #menu:not(.front) #day {
     grid-template-columns: auto 1fr auto auto;
     min-height: 31px;
     padding: 1px 12px 2px;
@@ -506,32 +409,7 @@
   #send .way {
     width: min(320px, 46%);
   }
-  #menu #kind button {
-    grid-auto-flow: column;
-    align-items: baseline;
-    justify-content: center;
-    gap: 5px;
-    min-height: 34px;
-    padding: 5px 2px 0;
-    font-size: 13px;
-  }
-  #menu #kind button:first-child {
-    padding-top: 0;
-  }
-  #menu[data-mode="title"] #go {
-    min-height: 56px;
-  }
-  /* 予告のボタンは、右下の床の上に置く */
-  #soon {
-    position: fixed;
-    right: max(14px, env(safe-area-inset-right));
-    bottom: 16px;
-    width: min(290px, 43%);
-  }
-  #menu #soon button {
-    min-height: 44px;
-    font-size: 14px;
-  }
+
   #tease .way {
     width: min(680px, 100%);
     grid-template: 1fr auto auto 1fr / 1.25fr 1fr;
@@ -595,10 +473,6 @@
   }
 }
 @media (max-height: 385px) and (orientation: landscape) {
-  #menu[data-mode="title"] .in {
-    gap: 7px;
-    padding-bottom: 11px;
-  }
   #menu[data-mode="result"] .in {
     gap: 5px;
     padding-top: 8px;
@@ -609,7 +483,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #soon button::after,
   #tease .pic {
     animation: none;
   }

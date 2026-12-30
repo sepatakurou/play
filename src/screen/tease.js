@@ -1,4 +1,4 @@
-// 予告：ホームの「ダブルス」「シングルス」「大会」「オンライン」。まだ遊べないので、押すと絵とひとことだけを見せる
+// 予告：「ダブルス」「シングルス」（VS CPU 設定）、「大会」「オンライン対戦」（モード選択とホーム）。まだ遊べないので、押すと絵とひとことだけを見せる
 (() => {
   'use strict';
   const { T } = self;
@@ -11,7 +11,7 @@
     double: { name: 'ダブルス', word: '2人の息を合わせて、広いコートを守りきろう' },
     single: { name: 'シングルス', word: '1人で受けて、上げて、打つ。いちばん強いのはだれだ' },
     cup: { name: '大会', word: '勝ち進んで、優勝カップをつかもう' },
-    online: { name: 'オンライン', word: '友達とも、世界の人とも、ネットごしに勝負' },
+    online: { name: 'オンライン対戦', word: '友達とも、世界の人とも、ネットごしに勝負' },
   };
   const page = $('#tease'),
     img = page.querySelector('img');
@@ -21,8 +21,8 @@
     const b = e.target.closest('button');
     if (!b || !flow.open) return;
     b.blur();
-    if (!b.dataset.k) return; // レグ（3対3）は、いま選ばれている
     const o = SOON[b.dataset.k];
+    if (!o) return; // もう遊べるもの
     // 絵は、押したときに初めて読みこむ
     img.src = `app/${b.dataset.k}.jpg`;
     page.setAttribute('aria-label', T(o.name));
@@ -30,7 +30,7 @@
     page.querySelector('p').textContent = `${T(o.word)}\n${T('いま準備しています。お楽しみに！')}`;
     page.hidden = false;
   };
-  for (const q of ['#kind', '#soon']) $(q).addEventListener('click', open);
+  for (const q of ['#kind', '#modes', '#soon']) $(q).addEventListener('click', open);
   img.addEventListener('error', () => img.removeAttribute('src'));
   page.addEventListener('click', e => {
     if (e.target === page || e.target.closest('[data-k]')) close();
