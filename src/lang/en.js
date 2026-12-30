@@ -634,5 +634,5 @@ self.TakrawText.en = {
   'あかつきフェニックス': 'Dawn Phoenix',
   '3人とも穴のない、名門クラブ': 'A famous club with no weak link',
   'おおやねレジェンズ': 'Great Roof Legends',
-  'エースがなんでもこなす、優勝候補': 'The team to beat, led by an ace who does it all',
+  '万能エースがいる優勝候補': 'The team to beat, led by an ace who does it all',
 };
