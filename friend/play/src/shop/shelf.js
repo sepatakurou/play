@@ -13,22 +13,31 @@
   const coin = n => `<i class="co"></i>${n}`;
   const deal = () => {
     const o = W.now(Play.slot),
-      own = W.owns(o);
-    go.disabled = own || W.coins < o.price;
+      own = W.owns(o),
+      soon = !own && !W.sells(o);
+    box.classList.toggle('soon', soon);
+    go.disabled = own || soon || W.coins < o.price;
     go.textContent = own
       ? T('使っています')
-      : W.coins < o.price
-        ? T('あと{0}コイン', o.price - W.coins)
-        : T('{0}コインでもらう', o.price);
+      : soon
+        ? T('正式リリースで使えます！')
+        : W.coins < o.price
+          ? T('あと{0}コイン', o.price - W.coins)
+          : T('{0}コインでもらう', o.price);
   };
   const SPOT = ['サーバー', 'トサー', 'アタッカー'];
-  // 棚に並べる物。選手は、そのポジションの選手だけ。もう持っているほかの選手は後ろに並べ、今までどおり、どのポジションでも使える
+  // 棚に並べる物。選手は、そのポジションの選手だけ。いま使える選手が前、正式リリースを待つ選手がその後ろ。もう持っているほかの選手はさらに後ろに並べ、今までどおり、どのポジションでも使える
   const JOB = 'STA';
   const stock = () => {
     const l = W.LIST[Play.slot];
     if (Play.slot !== 'man') return l;
     const mine = o => !o.job || o.job === JOB[W.pos];
-    return [...l.filter(mine), ...l.filter(o => !mine(o) && W.owns(o))];
+    const sale = o => mine(o) && (W.owns(o) || W.sells(o));
+    return [
+      ...l.filter(sale),
+      ...l.filter(o => mine(o) && !sale(o)),
+      ...l.filter(o => !mine(o) && W.owns(o)),
+    ];
   };
   const ABLE = ['アタック', 'サーブ', 'レシーブ', 'スピード', 'ブロック'];
 
@@ -85,7 +94,9 @@
           : man && o.price && W.where(o.id) >= 0
             ? T(SPOT[W.where(o.id)])
             : T('入手ずみ')
-        : coin(o.price);
+        : W.sells(o)
+          ? coin(o.price)
+          : T('もうすぐ');
       b.classList.toggle('own', own);
     }
     // 選んだ選手が横にかくれないように

@@ -84,6 +84,7 @@
         result: T(w ? '勝ち' : '負け'),
       }[mode]
     );
+    $('#demo').hidden = mode !== 'title';
     text(
       '#ms',
       {
@@ -127,6 +128,8 @@
     $('#gain').innerHTML = `<b>${Play.coin('+' + gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
     $('#dress').hidden = !home && mode !== 'result';
     bag();
+    Play.daily.paint(mode);
+    Play.shareButton(mode);
     $('#opt').hidden = big || shop || mode === 'first' || mode === 'done' || mode === 'mini' || end || !!G;
     $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
@@ -138,6 +141,7 @@
     $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
     $('#lang').hidden = $('#bgm').hidden = !set;
     Play.addRow(set);
+    Play.moveRow(set);
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
@@ -221,6 +225,7 @@
 
   flow.press = () => {
     if (document.body.classList.contains('gate')) return flow.enter();
+    if (document.querySelector('.pop:not([hidden])')) return;
     if (flow.open && flow.ready && Play.age > 0.45 && !go.hidden && !flow.shop()) go.click();
   };
   go.addEventListener('click', () => {

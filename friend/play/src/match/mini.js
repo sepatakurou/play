@@ -52,6 +52,7 @@
   const name = () => T(GAMES[Play.G.k].name);
   const start = k => {
     Play.D = null;
+    Play.daily.fresh();
     Play.G = { k, n: 0, best: load().best[k], gain: 0 };
     flow.mode = 'mini';
     flow.later = null;
@@ -107,6 +108,7 @@
     o.got += G.gain;
     save(o);
     if (G.gain) W.gift(G.gain);
+    Play.daily.count(G.k, G.n);
     flow.later = [0.75, T('{0}回', G.n), G.n > G.best ? T('新記録！') : ''];
     Play.hurry = false;
     Play.wait = 2.6;
@@ -130,5 +132,13 @@
     if (flow.ready) show('mini');
   });
 
-  Object.assign(Play, { mini: { start, choose, list, over, event, name } });
+  // 引き継ぎ（screen/move.js）：最高記録を読む、多いほうを残す
+  const best = () => load().best;
+  const keep = b => {
+    const o = load();
+    for (const k in GAMES) o.best[k] = Math.max(o.best[k], b[k] || 0);
+    save(o);
+  };
+
+  Object.assign(Play, { mini: { start, choose, list, over, event, name, best, keep } });
 })();
