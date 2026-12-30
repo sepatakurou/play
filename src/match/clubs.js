@@ -1,7 +1,10 @@
 // 大会（match/cup.js）に出る10のクラブ。名前はどれもオリジナルで、実在のクラブの名前・マーク・選手は入れない
+// いちばんの相手はタイの人なので、名前はタイ語（lang/th.js）を先に決めて、日本語と英語をそれに合わせている。
+// タイの愛称らしい「動物や名物＋強い言葉」にする。王室・国章・仏教にかかわるもの（ガルーダなど）は使わない
 //
 // id    保存に使う名前（あとから変えない）
-// kit   着るユニフォーム（shop/uniforms-team.js）。表では、このユニフォームの名前をクラブの短い名前に使う
+// name  名前。short は表や得点板に出す短い名前（得点板に入るように、日本語は4文字まで）
+// kit   着るユニフォーム（shop/uniforms-team.js）
 // rank  強さ（1〜10）。相手の強さと、ほかの試合の勝ちやすさを決める
 // star  注目の選手 [どのポジションか（0 = サーバー、1 = トサー、2 = アタッカー）、キャラの id]
 // word  どんなクラブか、ひとこと
@@ -14,7 +17,8 @@
   const CLUBS = [
     {
       id: 'matcha',
-      name: 'まっちゃフロッグス',
+      name: 'パンダンフロッグス',
+      short: 'パンダン',
       kit: 'uniform_matcha',
       rank: 1,
       star: [1, 'man_swallow'],
@@ -23,7 +27,8 @@
     },
     {
       id: 'stars',
-      name: 'きらぼしコメッツ',
+      name: 'ゴーストコメッツ',
+      short: 'ゴースト',
       kit: 'uniform_stars',
       rank: 2,
       star: [0, 'man_leopard'],
@@ -32,7 +37,8 @@
     },
     {
       id: 'city',
-      name: 'まちあかりアウルズ',
+      name: 'ネオントゥクトゥク',
+      short: 'ネオン',
       kit: 'uniform_city',
       rank: 3,
       star: [0, 'man_hawk'],
@@ -41,7 +47,8 @@
     },
     {
       id: 'ripple',
-      name: 'さざなみマンタ',
+      name: 'サイアムベタ',
+      short: 'ベタ',
       kit: 'uniform_ripple',
       rank: 4,
       star: [0, 'man_cat'],
@@ -50,7 +57,8 @@
     },
     {
       id: 'dusk',
-      name: 'ゆうなぎフラミンゴ',
+      name: 'ロータスクレインズ',
+      short: 'ロータス',
       kit: 'uniform_dusk',
       rank: 5,
       star: [0, 'man_crane'],
@@ -59,7 +67,8 @@
     },
     {
       id: 'ember',
-      name: 'かがり火フォックス',
+      name: 'チリフォックス',
+      short: 'チリ',
       kit: 'uniform_ember',
       rank: 6,
       star: [2, 'man_tiger'],
@@ -68,7 +77,8 @@
     },
     {
       id: 'peaks',
-      name: 'いわやまゴーレム',
+      name: 'ストーンジャイアンツ',
+      short: 'ストーン',
       kit: 'uniform_peaks',
       rank: 7,
       star: [2, 'man_elephant'],
@@ -77,16 +87,18 @@
     },
     {
       id: 'harbor',
-      name: 'みなとオルカ',
+      name: 'クロコテイルズ',
+      short: 'クロコ',
       kit: 'uniform_harbor',
       rank: 8,
       star: [2, 'man_bear'],
-      word: '力ずくのアタックで押しきる',
+      word: 'しっぽのような蹴りで押しきる',
       ab: [[7, 7, 7, 6, 6], [6, 7, 7, 7, 6], 0],
     },
     {
       id: 'dawn',
-      name: 'あかつきフェニックス',
+      name: 'スカイロケッツ',
+      short: 'ロケッツ',
       kit: 'uniform_dawn',
       rank: 9,
       star: null,
@@ -99,7 +111,8 @@
     },
     {
       id: 'roof',
-      name: 'おおやねレジェンズ',
+      name: 'ラタンレジェンズ',
+      short: 'ラタン',
       kit: 'uniform_roof',
       rank: 10,
       star: [2, 'man_dragon'],

@@ -65,9 +65,11 @@
         ? T('{0}位', R.end)
         : T({ 2: '準優勝', 3: 'ベスト4', 5: 'ベスト8' }[R.end]);
 
-  // クラブのユニフォーム、短い名前（ユニフォームの名前と同じ）、小さな絵
+  // 「体育館・ふつう・1セット」。言葉の途中では折り返さない（タイ語は、単語のとちゅうでも折れる）
+  const row = (...a) => a.map(v => `<em>${T(v)}</em>`).join('・');
+  // クラブのユニフォーム、短い名前、小さな絵
   const kitOf = id => (id === 'me' ? W.now('uni') : W.get('uni', clubOf(id).kit));
-  const short = id => T(id === 'me' ? 'きみのチーム' : kitOf(id).name);
+  const short = id => T(id === 'me' ? 'きみのチーム' : clubOf(id).short);
   const pics = {};
   const pic = id => {
     const o = kitOf(id);
@@ -93,7 +95,7 @@
         )
         .join('')}</div>` +
       (on
-        ? `<p class="on"><b>${stage(R, Cup.next(R).r)}</b><span>${T(levels[R.level])}・${T(lengths[R.len])}</span></p>` +
+        ? `<p class="on"><b>${stage(R, Cup.next(R).r)}</b><span>${row(levels[R.level], lengths[R.len])}</span></p>` +
           `<button id="anew">${T(sure ? '本当にやり直す（いまの大会は消えます）' : 'はじめからやり直す')}</button>`
         : `<p class="pay">${[1, 2, 3, 4]
             .map(n => [n, Cup.prize(D.kind, n, W.PAY[flow.len][0])])
@@ -130,7 +132,7 @@
     return (
       `<section class="next"><p><b>${stage(R, r)}</b>` +
       (R.kind === 'l' ? `<i>${r + 1}/${R.rounds.length}</i>` : '') +
-      `<span>${T(place(R, r) === 'out' ? '屋外' : '体育館')}・${T(levels[R.level])}・${T(lengths[R.len])}</span></p>` +
+      `<span>${row(place(R, r) === 'out' ? '屋外' : '体育館', levels[R.level], lengths[R.len])}</span></p>` +
       `<div class="vs">${side('me', T('きみのチーム'), mine)}<i>VS</i>${side(foe.id, T(foe.name), kit)}</div>` +
       `<div class="foe">${star ? `<img src="${Array.isArray(star.face) ? star.face[0] : star.face}" alt="">` : ''}` +
       `<p>${T(foe.word)}${star ? `<br><b>${T('注目：{0}', T(star.name))}</b>` : ''}</p>` +

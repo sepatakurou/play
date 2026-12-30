@@ -56,10 +56,11 @@
       $(`#s${i} span`).textContent = bd
         ? bd[i][0]
         : i && Play.C
-          ? T(Wear.get('uni', Play.C.foe.kit).name)
+          ? T(Play.C.foe.short)
           : T(i ? '相手' : '自分');
       $('#s' + i).classList.toggle('sv', !bd && Game.m.server === i);
     });
+    $('#score').classList.toggle('cup', !!Play.C);
     const [t, hot] = flow.label(Game.m),
       w = flow.won(),
       h = $('#title');

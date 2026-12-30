@@ -76,7 +76,9 @@
         : [
             rule().need > 1
               ? T('第{0}セット', Math.min(Play.sets.length + (m.over ? 0 : 1), 3))
-              : (Play.C ? Play.cup.head() + '　' : '') + T('{0}点先取', rule().goal),
+              : Play.C
+                ? Play.cup.head()
+                : T('{0}点先取', rule().goal),
             false,
           ];
   };

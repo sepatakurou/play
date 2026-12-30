@@ -166,6 +166,10 @@
 #menu:is([data-mode="cup"], [data-mode="hub"]) header {
   margin-bottom: 6px; /* 上の帯のふちに重ならないように */
 }
+#cup em {
+  font-style: normal;
+  white-space: nowrap;
+}
 #menu[data-mode="hub"] .act {
   margin-block: 0;
 }
@@ -205,6 +209,7 @@
 }
 .next > p span {
   margin-left: auto;
+  text-wrap: balance;
   font-size: 12px;
   font-weight: 700;
   text-align: right;
@@ -592,6 +597,10 @@
   }
 }
 @media (max-width: 350px) {
+  /* 得点板のクラブの名前を、小窓の手前に収める */
+  #score.cup span {
+    font-size: 10.5px;
+  }
   .board table {
     font-size: 12.5px;
   }
