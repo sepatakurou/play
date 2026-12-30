@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 友達に試してもらうためのページ（一時的）：開いたスマホのコインを増やして、ゲームへ移る。ゲーム本体からはつながっていない。試し終わったら friend フォルダごと消す -->
+<!-- 友達に試してもらうためのページ（一時的）：開いたスマホのコインを増やして、ゲームの新しい版（play フォルダ）へ移る。ゲーム本体からはつながっていない。試し終わったら friend フォルダごと消す -->
 <html>
   <head>
     <meta charset="utf-8" />
@@ -17,11 +17,20 @@
         o = o && typeof o === 'object' ? o : {};
         o.c = Math.max(+o.c || 0, 50000);
         localStorage.setItem(KEY, JSON.stringify(o));
+        // お試し：動きは「自分で」から始める。自分でえらんだあとは、そのまま
+        var SET = 'takraw-set'; // src/screen/game/flow-link.js と同じ
+        var s = null;
+        try {
+          s = JSON.parse(localStorage.getItem(SET));
+        } catch (e) {}
+        s = s && typeof s === 'object' ? s : {};
+        if (s.walk === undefined) s.walk = true;
+        localStorage.setItem(SET, JSON.stringify(s));
       } catch (e) {}
-      location.replace('../');
+      location.replace('play/');
     </script>
   </head>
   <body>
-    <a href="../">Sepak Takraw</a>
+    <a href="play/">Sepak Takraw</a>
   </body>
 </html>
