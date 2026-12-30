@@ -557,7 +557,6 @@ self.TakrawText.en = {
   'モード選択': 'Select mode',
   'VS CPU 設定': 'VS CPU setup',
   'コンピューターと対戦': 'Play the computer',
-  'ひとりで記録にちょうせん': 'Go for a new record',
   'オンライン対戦': 'Online match',
   '世界中のプレイヤーと対戦': 'Take on players worldwide',
   '勝ち上がって優勝を目指せ': 'Win your way to the title',

@@ -120,7 +120,7 @@
     else text('#note', '');
     const shop = mode === 'shop',
       set = mode === 'set';
-    $('#demo').hidden = $('#soon').hidden = box.querySelector('.langs').hidden = !home;
+    $('#demo').hidden = $('#mini').hidden = box.querySelector('.langs').hidden = !home;
     $('#back').hidden = !pre;
     $('#modes').hidden = mode !== 'mode';
     $('#kind').hidden = $('#len').hidden = $('#place').hidden = mode !== 'cpu';
@@ -267,7 +267,7 @@
     }
   });
   // 1つ前の画面。ここにない画面は、ホームか、えらぶ画面へもどる
-  const BACK = { mode: 'title', cpu: 'mode', mini: 'mode' };
+  const BACK = { mode: 'title', cpu: 'mode', mini: 'title' };
   alt.addEventListener('click', () => {
     const k = box.dataset.mode;
     if (k === 'first') {

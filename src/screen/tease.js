@@ -1,4 +1,4 @@
-// 予告：「ダブルス」「シングルス」（VS CPU 設定）、「大会」「オンライン対戦」（モード選択とホーム）。まだ遊べないので、押すと絵とひとことだけを見せる
+// 予告：「ダブルス」「シングルス」（VS CPU 設定）、「オンライン対戦」「大会」（モード選択）。まだ遊べないので、押すと絵とひとことだけを見せる
 (() => {
   'use strict';
   const { T } = self;
@@ -30,7 +30,7 @@
     page.querySelector('p').textContent = `${T(o.word)}\n${T('いま準備しています。お楽しみに！')}`;
     page.hidden = false;
   };
-  for (const q of ['#kind', '#modes', '#soon']) $(q).addEventListener('click', open);
+  for (const q of ['#kind', '#modes']) $(q).addEventListener('click', open);
   img.addEventListener('error', () => img.removeAttribute('src'));
   page.addEventListener('click', e => {
     if (e.target === page || e.target.closest('[data-k]')) close();

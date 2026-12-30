@@ -5,7 +5,7 @@
   --bar: 112px; /* 上の紺の帯の高さ */
 }
 /* 金のふちの、紺のボタン */
-.front :is(#soon, #modes button) {
+.front :is(#mini, #modes button) {
   background: linear-gradient(#2a3fb8, #14207a 45%, #0c1558);
   color: #fff;
   box-shadow:
@@ -24,7 +24,7 @@
     0 7px 0 #b56b00,
     0 0 24px #ffb4004d;
 }
-.front :is(#go, #soon, #modes button):active:not(:disabled) {
+.front :is(#go, #mini, #modes button):active:not(:disabled) {
   transform: translateY(4px);
 }
 /* まだ遊べないものの札 */
@@ -306,7 +306,7 @@ body.menu:has(.front) #bar button {
 .front #go:disabled::after {
   display: none;
 }
-#menu #soon {
+#menu #mini {
   position: relative;
   grid-column: 1/-1;
   display: flex;
@@ -317,17 +317,19 @@ body.menu:has(.front) #bar button {
   padding: 3px 12px 5px;
   border-radius: 18px;
   font: 400 23px/1.25 var(--big);
+  background: linear-gradient(#5f7bff, #3650dc 48%, #2438b4);
 }
-:is(:lang(th), :lang(en)) #menu #soon {
+:is(:lang(th), :lang(en)) #menu #mini {
   font-weight: 700;
 }
-#menu #soon svg {
-  width: 36px;
-  height: 36px;
+#menu #mini svg {
+  width: 48px;
+  height: 48px;
+  margin-block: -6px;
   fill: var(--gold);
 }
 /* 光が、ときどき横切る */
-.front :is(#soon, #modes [data-k="cpu"])::after {
+.front :is(#mini, #modes [data-k="cpu"])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -408,9 +410,6 @@ body.menu:has(.front) #bar button {
   border-width: 4px 4px 0 0;
   border-radius: 2px;
   transform: rotate(45deg);
-}
-.front #modes #mini {
-  background: linear-gradient(#5f7bff, #3650dc 48%, #2438b4);
 }
 #modes [data-k="cpu"] {
   grid-template-columns: 86px 1fr 16px;
@@ -569,13 +568,13 @@ body.menu:has(.front) #bar button {
   .front #go::before {
     transform: translateY(-50%) scale(0.84);
   }
-  #menu #soon {
+  #menu #mini {
     min-height: 52px;
     font-size: 20px;
   }
-  #menu #soon svg {
-    width: 30px;
-    height: 30px;
+  #menu #mini svg {
+    width: 41px;
+    height: 41px;
   }
   #menu.front #modes {
     gap: 17px;
@@ -654,10 +653,10 @@ body.menu:has(.front) #bar button {
   #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
     padding: 14px 32px 26px;
   }
-  /* モード選択：札を横に4枚 */
+  /* モード選択：札を横に3枚 */
   #menu.front #modes {
-    max-width: 1080px;
-    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    max-width: 860px;
+    grid-template-columns: 1.25fr 1fr 1fr;
     gap: 16px;
   }
   #modes button,
@@ -763,14 +762,14 @@ body.menu:has(.front) #bar button {
     bottom: 9px;
     height: 6px;
   }
-  #menu #soon {
+  #menu #mini {
     min-height: 50px;
     font-size: 19px;
     border-radius: 15px;
   }
-  #menu #soon svg {
-    width: 29px;
-    height: 29px;
+  #menu #mini svg {
+    width: 40px;
+    height: 40px;
   }
   #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
     padding: 8px 20px 12px;
@@ -834,7 +833,7 @@ body.menu:has(.front) #bar button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .front :is(#soon, #modes [data-k="cpu"])::after {
+  .front :is(#mini, #modes [data-k="cpu"])::after {
     animation: none;
   }
 }
