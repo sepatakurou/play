@@ -1,4 +1,4 @@
-// 試合中の表示：ゲージ、ねらいの輪、落ちる場所、ボタンの名前
+// 試合中の表示：トスの高さ、ねらいの輪、落ちる場所、ボタンの名前
 (() => {
   'use strict';
   const $ = q => document.querySelector(q);
@@ -8,7 +8,7 @@
   const { T } = self;
   const Game = self.TakrawGame;
   if (!Game.gl) return;
-  const { land, land2, who, aimR, aimD, cam } = Game; // screen/game/stage.js
+  const { land, land2, who, aimR, cam } = Game; // screen/game/stage.js
   const { st } = Game; // screen/game/state.js
   const { A } = Game; // screen/game/draw-parts.js
 
@@ -206,33 +206,20 @@
       const l = T(lab[i]);
       if (pads[i].textContent !== l) pads[i].textContent = l;
     }
-    const Z = sh ? sh.z : tq !== null ? Q : null,
-      p = sh
-        ? sh.p
-        : tq !== null
-          ? Math.min(1, tq)
-          : mine && Game.m.arm && Game.m.arm.key !== 'K' && !Game.m.arm.q && Game.m.touch.n === 1
-            ? Game.m.high()
-            : null,
-      zb = gauge.lastElementChild;
-    zb.style.display = Z ? 'block' : 'none';
-    if (Z) {
-      zb.style.left = 3 + Z.lo * 154 + 'px';
-      zb.style.width = (Z.hi - Z.lo) * 154 + 'px';
-      // 白い帯＝いちばん強い所（足が球に当たる直前）
-      zb.style.setProperty('--mark', Z.mark ? ((Z.mark - Z.lo) / (Z.hi - Z.lo)) * 100 + '%' : '100%');
-    }
-    aimR.visible = aimD.visible = !!sh;
+    aimR.visible = !!sh;
     if (sh) {
-      for (const g of [aimR, aimD]) g.position.set(sh.aim.x, 0.008, sh.aim.z);
-      aimR.material.color.set(sh.aim.out ? 0xe2512a : sh.p < sh.z.lo ? 0xffffff : 0x5dffa8);
+      aimR.position.set(sh.aim.x, 0.008, sh.aim.z);
+      aimR.material.color.set(sh.aim.out ? 0xe2512a : 0xffffff);
     }
+    // ボタン操作で、トスのボタンを押しているあいだだけ、高さを細い帯で見せる。打つタイミングは円が教える（screen/game/ring.js）
+    const p =
+      mine && Game.m.arm && Game.m.arm.key !== 'K' && !Game.m.arm.q && Game.m.touch.n === 1
+        ? Game.m.high()
+        : null;
     const bar = p !== null && !Game.slide;
     gauge.style.opacity = bar ? 1 : 0;
     if (bar) {
       gauge.firstElementChild.style.width = p * 100 + '%';
-      gauge.firstElementChild.style.background =
-        !Z || p < Z.lo ? '#f6c12f' : p > Z.hi ? '#e2512a' : '#2fbf71';
       const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       gauge.style.left = Game.ox + Math.max(88, Math.min(Game.W - 88, x - sx)) + 'px';
       gauge.style.top = under
@@ -241,24 +228,22 @@
     }
     const L = Game.m.phase === 'rally' && !Game.reel && Game.m.land;
     land.visible = land2.visible = !!L;
-    // 自分のレシーブでは、押してよいあいだ、受ける選手の足もとの輪も緑になる
     if (L) {
       // 自分で走る遊び方では、立つ所の円。届く所に入ると緑になる
       const W = !st.demo && !Game.m.leave && Game.m.onFoot(Game.m.next) && Game.m.meet();
       land.position.set(L.x, 0.006, L.z);
       land2.position.set(W ? W.x : L.x, 0.006, W ? W.z : L.z);
       const left = Math.max(0, (Game.m.path ? L.n - (Game.m.k - (Game.m.landK || Game.m.k)) : 0) / HZ);
-      const q = st.demo ? null : Game.m.recvT(),
-        w = q === null ? null : Game.m.recvWin();
-      // 自分のレシーブは、画面の円（screen/game/ring.js）が教える
-      land2.visible = !!W || !w;
+      // 自分のレシーブは、タイミングの円（screen/game/ring.js）が教える
+      land2.visible = !!W || st.demo || Game.m.recvT() === null;
       land2.scale.setScalar(W ? 1.7 : 0.62 + left * 1.1);
-      const on = W ? Game.m.inReach() : !!w && q <= w.hi && q >= w.lo;
+      const on = !!W && Game.m.inReach();
       if (on !== !!land2.userData.on) {
         land2.userData.on = on;
         for (const o of [land2, who]) o.material.color.set(on ? 0x35f08a : 0xf6c12f);
       }
     }
+    Game.footRing();
   }
 
   Object.assign(Game, { hud });

@@ -11,7 +11,8 @@
   const Game = self.TakrawGame;
   if (!Game.gl) return;
   const { pip, chart, scrub, LITE, gl, scene, Look, ball, trail, men, Soft, lives } = Game; // screen/game/stage.js
-  const { softs, land, land2, who, aimR, aimD, marker, contact, HF, MS, mirror, post } = Game; // screen/game/stage.js
+  const { foot } = Game; // screen/game/ring.js
+  const { softs, land, land2, who, aimR, marker, contact, HF, MS, mirror, post } = Game; // screen/game/stage.js
   const { cam, pcam } = Game; // screen/game/stage.js
   const { st } = Game; // screen/game/state.js
   const { orbit } = Game; // screen/game/dressing.js
@@ -155,7 +156,7 @@
               },
         cam.position
       );
-    if (V) for (const o of [land, land2, who, aimR, aimD]) o.visible = false;
+    if (V) for (const o of [land, land2, who, aimR, foot]) o.visible = false;
     else hud();
     contact.set(men, ball);
     Look.FL.uOn.value = 0;
@@ -176,7 +177,7 @@
     if (V || !Game.replay || !r.width) return;
     const N = Game.replay.N,
       due = !sheet || !small.t || --small.n <= 0 || small.of !== Game.replay || Game.hand > 0;
-    land.visible = land2.visible = who.visible = trail.visible = aimR.visible = aimD.visible = false;
+    land.visible = land2.visible = who.visible = trail.visible = aimR.visible = foot.visible = false;
     if (Game.hand > 0) Game.hand -= dt;
     else {
       Game.rt +=

@@ -367,11 +367,11 @@ body:not(.lab) #data {
 #gauge {
   position: fixed;
   width: 160px;
-  height: 20px;
+  height: 10px;
   margin-left: -80px;
-  border-radius: 7px;
-  background: #0b102cd9;
-  padding: 3px;
+  border-radius: 5px;
+  background: #0b102c80;
+  padding: 2px;
   opacity: 0;
   pointer-events: none;
 }
@@ -379,27 +379,8 @@ body:not(.lab) #data {
   display: block;
   height: 100%;
   width: 0;
-  border-radius: 4px;
-  background: var(--gold);
-}
-#gauge b {
-  display: none;
-  position: absolute;
-  top: 0;
-  height: 100%;
-  border: 3px solid var(--go);
-  border-radius: 6px;
-  background: #2cf08a40;
-  overflow: hidden;
-}
-#gauge b::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--mark, 100%);
-  right: 0;
-  background: #fffc;
+  border-radius: 3px;
+  background: #fff;
 }
 
 /* 短い知らせ、大きな帯、練習の説明 */

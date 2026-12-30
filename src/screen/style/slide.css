@@ -81,7 +81,7 @@ body.slide:not(.menu) #touch {
   margin-left: -1.5em;
 }
 
-/* 縮む円 */
+/* 球のまわりで縮む輪。光るあいだは、ふちの外がわだけ明るくする（球は隠さない） */
 #ring {
   position: fixed;
   left: 0;
@@ -90,45 +90,28 @@ body.slide:not(.menu) #touch {
   height: 0;
   opacity: 0;
   pointer-events: none;
-  --c: #fff;
 }
-#ring i,
-#ring u {
+#ring > * {
   position: absolute;
-  width: 66px;
-  height: 66px;
-  margin: -33px;
   border-radius: 50%;
   box-sizing: border-box;
 }
-#ring i {
-  background: color-mix(in srgb, var(--c) 20%, transparent);
-  border: 2px solid color-mix(in srgb, var(--c) 75%, transparent);
-}
 #ring u {
-  border: 4px solid var(--c);
-  box-shadow:
-    0 0 0 1.5px #0b102c59,
-    inset 0 0 0 1.5px #0b102c59;
+  border: 1.5px solid #ffffffc4;
+  filter: drop-shadow(0 0 1px #0b102c99);
 }
-#ring.go {
-  --c: #2cf08a;
+#ring s {
+  opacity: 0;
+  background: radial-gradient(circle, #fff0 44%, #ffffffb3 47%, #ffffff40 58%, #fff0 70%);
 }
-#ring.go i {
-  background: #2cf08a5c;
+#ring.go u {
+  border: 2px solid #fff;
 }
-#ring.late,
-#ring.ng {
-  --c: #ff4a3d;
+#ring.go s {
+  opacity: 1;
 }
-#ring.ok {
-  --c: #2cf08a;
-}
-#ring.best {
-  --c: #ffd02e;
-}
-#ring.best i {
-  background: #ffd02e80;
+#ring.late u {
+  border-color: #ffffff40;
 }
 body.menu #ring {
   display: none;

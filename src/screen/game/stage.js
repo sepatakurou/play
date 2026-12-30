@@ -84,11 +84,9 @@
   const land = flatRing(0.16, 0.2, 0xffffff, 0.9);
   const land2 = flatRing(0.3, 0.325, 0xf6c12f, 0.95);
   const who = flatRing(0.34, 0.4, 0xf6c12f, 0.9);
-  const aimR = flatRing(0.28, 0.42, 0xffffff, 1);
-  const aimD = flatRing(0, 0.09, 0xffffff, 0.95);
-  aimR.material = aimD.material;
-  aimD.material.depthTest = false;
-  aimR.renderOrder = aimD.renderOrder = 8;
+  const aimR = flatRing(0.32, 0.36, 0xffffff, 0.95);
+  aimR.material.depthTest = false;
+  aimR.renderOrder = 8;
   const marker = new T3.Mesh(
     new T3.RingGeometry(0.018, 0.026, 32),
     new T3.MeshBasicMaterial({ color: 0xc9431f, side: T3.DoubleSide, depthTest: false, transparent: true })
@@ -137,7 +135,6 @@
     land2,
     who,
     aimR,
-    aimD,
     marker,
     contact,
     HF,
