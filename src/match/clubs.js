@@ -1,14 +1,14 @@
-// 大会（match/cup.js）に出る10のクラブ。名前はどれもオリジナルで、実在のクラブの名前・マーク・選手は入れない
+// リーグ戦（match/cup.js）に出る10のクラブ。国の代表は match/nations.js。名前はどれもオリジナルで、実在のクラブの名前・マーク・選手は入れない
 // いちばんの相手はタイの人なので、名前はタイ語（lang/th.js）を先に決めて、日本語と英語をそれに合わせている。
 // タイの愛称らしい「動物や名物＋強い言葉」にする。王室・国章・仏教にかかわるもの（ガルーダなど）は使わない
 //
 // id    保存に使う名前（あとから変えない）
 // name  名前。short は表や得点板に出す短い名前（得点板に入るように、日本語は4文字まで）
-// kit   着るユニフォーム（shop/uniforms-team.js）
+// kit   着るユニフォーム（shop/uniforms-team.js、shop/uniforms-cup.js）
 // rank  強さ（1〜10）。相手の強さと、ほかの試合の勝ちやすさを決める
-// star  注目の選手 [どのポジションか（0 = サーバー、1 = トサー、2 = アタッカー）、キャラの id]
+// stars 注目の選手 [どのポジションか（0 = サーバー、1 = トサー、2 = アタッカー）、キャラの id] のならび
 // word  どんなクラブか、ひとこと
-// ab    3人の能力。項目はキャラと同じ [アタック, サーブ, レシーブ, スピード, ブロック]。star の所は、キャラの能力を使う
+// ab    3人の能力。項目はキャラと同じ [アタック, サーブ, レシーブ, スピード, ブロック]。stars の所は、キャラの能力を使う
 (() => {
   'use strict';
   const { CHARACTERS, abilityOf, LEVELS } = Takraw; // characters/roster.js、ability/base.js、ability/levels.js
@@ -16,22 +16,22 @@
 
   const CLUBS = [
     {
-      id: 'matcha',
+      id: 'pandan',
       name: 'パンダンフロッグス',
       short: 'パンダン',
-      kit: 'uniform_matcha',
+      kit: 'uniform_pandan',
       rank: 1,
-      star: [1, 'man_swallow'],
+      stars: [[1, 'man_swallow']],
       word: '走りまわって、球を落とさない',
       ab: [[4, 4, 6, 7, 4], 0, [4, 4, 5, 7, 4]],
     },
     {
-      id: 'stars',
+      id: 'comet',
       name: 'ゴーストコメッツ',
       short: 'ゴースト',
-      kit: 'uniform_stars',
+      kit: 'uniform_comet',
       rank: 2,
-      star: [0, 'man_leopard'],
+      stars: [[0, 'man_leopard']],
       word: '飛びこむサーブで先に攻める',
       ab: [0, [5, 5, 4, 6, 4], [6, 5, 4, 6, 4]],
     },
@@ -41,17 +41,17 @@
       short: 'ネオン',
       kit: 'uniform_city',
       rank: 3,
-      star: [0, 'man_hawk'],
+      stars: [[0, 'man_hawk']],
       word: 'するどいサーブで点をかさねる',
       ab: [0, [5, 6, 6, 5, 4], [6, 6, 5, 5, 5]],
     },
     {
-      id: 'ripple',
+      id: 'betta',
       name: 'サイアムベタ',
       short: 'ベタ',
-      kit: 'uniform_ripple',
+      kit: 'uniform_betta',
       rank: 4,
-      star: [0, 'man_cat'],
+      stars: [[0, 'man_cat']],
       word: 'やわらかいレシーブでねばる',
       ab: [0, [5, 5, 8, 6, 5], [6, 5, 7, 6, 5]],
     },
@@ -61,7 +61,7 @@
       short: 'ロータス',
       kit: 'uniform_dusk',
       rank: 5,
-      star: [0, 'man_crane'],
+      stars: [[0, 'man_crane']],
       word: '片足立ちのサーブでくずす',
       ab: [0, [5, 6, 7, 6, 5], [7, 6, 6, 6, 5]],
     },
@@ -71,7 +71,7 @@
       short: '激辛',
       kit: 'uniform_ember',
       rank: 6,
-      star: [2, 'man_tiger'],
+      stars: [[2, 'man_tiger']],
       word: '速いトスから、真上のシザース',
       ab: [[6, 7, 6, 6, 5], [5, 6, 7, 7, 5], 0],
     },
@@ -81,7 +81,7 @@
       short: 'ストーン',
       kit: 'uniform_peaks',
       rank: 7,
-      star: [2, 'man_elephant'],
+      stars: [[2, 'man_elephant']],
       word: 'ネットの前の、高い壁',
       ab: [[6, 7, 6, 5, 8], [6, 6, 7, 5, 8], 0],
     },
@@ -91,17 +91,17 @@
       short: 'クロコ',
       kit: 'uniform_harbor',
       rank: 8,
-      star: [2, 'man_bear'],
+      stars: [[2, 'man_bear']],
       word: 'しっぽのような蹴りで押しきる',
       ab: [[7, 7, 7, 6, 6], [6, 7, 7, 7, 6], 0],
     },
     {
-      id: 'dawn',
+      id: 'rocket',
       name: 'スカイロケッツ',
       short: 'ロケッツ',
-      kit: 'uniform_dawn',
+      kit: 'uniform_rocket',
       rank: 9,
-      star: null,
+      stars: [],
       word: '3人とも穴のない、名門クラブ',
       ab: [
         [7, 8, 7, 7, 7],
@@ -115,13 +115,11 @@
       short: 'ラタン',
       kit: 'uniform_roof',
       rank: 10,
-      star: [2, 'man_dragon'],
+      stars: [[2, 'man_dragon']],
       word: '万能エースがいる優勝候補',
       ab: [[7, 8, 7, 7, 7], [7, 7, 8, 8, 7], 0],
     },
   ];
-  const clubOf = id => CLUBS.find(c => c.id === id);
-
   // えらんだ難易度（0〜2）の中で、クラブの強さぶんだけ相手を強く・弱くする。押すタイミングの幅（grip）は、難易度のまま変えない
   const SPAN = [-0.25, 0.5];
   const levelOf = (club, level) => {
@@ -136,14 +134,14 @@
 
   // やさしい試合ほど、選手の能力の差を小さくする
   const EASE = [0.4, 0.75, 1];
-  const starOf = club => club.star && CHARACTERS.find(c => c.id === club.star[1]);
+  const starsOf = club => club.stars.map(([at, id]) => ({ at, man: CHARACTERS.find(c => c.id === id) }));
   const powerOf = (club, level) =>
     [0, 1, 2].map(i => {
-      const o = club.star && club.star[0] === i ? starOf(club) : { id: 'man_basic', ab: club.ab[i] };
+      const o = starsOf(club).find(v => v.at === i)?.man || { id: 'man_basic', ab: club.ab[i] };
       return abilityOf({ ...o, ab: o.ab.map(v => 5 + (v - 5) * EASE[level]) });
     });
 
-  // 試合の相手を、そのクラブにする
+  // 試合の相手を、そのチーム（クラブか国）にする
   const enter = (m, club, level) => {
     const L = levelOf(club, level),
       mine = m.lvl;
@@ -151,5 +149,5 @@
     powerOf(club, level).forEach((ab, i) => (m.team[1][i].ab = ab));
   };
 
-  Object.assign(Takraw, { CLUBS, clubOf, levelOf, starOf, enter });
+  Object.assign(Takraw, { CLUBS, levelOf, starsOf, enter });
 })();

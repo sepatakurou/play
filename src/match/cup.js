@@ -1,20 +1,22 @@
 // 大会の計算：組み合わせ、ほかの試合の結果、勝ち上がり、順位表、賞金。画面は screen/cup.js
 //
-// トーナメント：8チーム。負けたら終わりで、3回勝てば優勝
-// リーグ戦：8チームの総当たり（7節）。勝てば勝ち点2、負ければ0。勝ち点、セットの差、点の差の順でくらべる
+// トーナメント：8つの国の代表戦（match/nations.js）。負けたら終わりで、3回勝てば優勝
+// リーグ戦：8つのクラブ（match/clubs.js）の総当たり（7節）。勝てば勝ち点2、負ければ0。勝ち点、セットの差、点の差の順でくらべる
 // どちらも、いまの大会を R = { kind, seed, level, len, ids, rounds, end } の形で持つ。そのまま保存できる
 //   kind = 't'（トーナメント）か 'l'（リーグ戦）、level = 難易度、len = 試合の長さ、ids = 出るチーム（'me' は自分）
 //   rounds = [[{ a, b, s }, …], …]。a・b = ids の番号、s = 取った点 [[a の点, b の点], …]（まだなら null）
+//   home = 自分がえらんだ国（トーナメントだけ）
 //   end = 自分の順位（まだなら 0）。トーナメントの準決勝で負けたら 3、準々決勝なら 5
 (() => {
   'use strict';
-  const { CLUBS, clubOf } = Takraw; // match/clubs.js
+  const { CLUBS } = Takraw; // match/clubs.js
+  const { NATIONS, nationOf, teamOf } = Takraw; // match/nations.js
 
   const SIZE = 8;
   const WIN = 2; // 勝ち点
   // 順位ごとの賞金：その長さの試合に1回勝ったときのコインの何倍か
   const PRIZE = { t: { 1: 3, 2: 1.5, 3: 0.5 }, l: { 1: 5, 2: 3, 3: 2, 4: 1 } };
-  // クラブの強さの差1つで、1点の取りやすさがどれだけ変わるか
+  // 強さの差1つで、1点の取りやすさがどれだけ変わるか
   const EDGE = 0.013;
 
   const random = seed => {
@@ -45,7 +47,7 @@
 
   // 自分のいない試合の結果。1点ずつくじを引く。14対14（5点の試合なら4対4）になったら、先に17点（7点）
   const guess = (R, g, rnd, { goal, need }) => {
-    const rank = i => clubOf(R.ids[i]).rank,
+    const rank = i => teamOf(R.ids[i]).rank,
       p = 0.5 + EDGE * (rank(g.a) - rank(g.b)),
       s = [];
     while (!count(s).includes(need)) {
@@ -71,46 +73,57 @@
       ];
     });
 
-  // 新しい大会。skip = 出さないユニフォーム（自分が着ているもの）
-  function make({ kind, seed, level, len, skip }) {
-    const rnd = random(seed),
-      L = shuffle(
-        CLUBS.filter(c => c.kit !== skip),
-        rnd
-      )
-        .slice(0, SIZE - 1)
-        .sort((a, b) => a.rank - b.rank)
-        .map(c => c.id),
-      R = { kind, seed, level, len, ids: null, rounds: [], end: 0 };
-    if (kind === 'l') {
-      // だんだん強い相手になる。となりどうしだけを入れかえて、毎回ちがう順にする。いちばん強いクラブは最終節
-      for (let i = 0; i < SIZE - 3; i++) if (rnd() < 0.5) [L[i], L[i + 1]] = [L[i + 1], L[i]];
-      R.ids = ['me', ...L];
-      R.rounds = table();
-      return R;
-    }
-    // 1回戦は弱いほうの3つのどれか。強い2つは、自分と反対の山
+  // リーグ戦。skip = 出さないユニフォーム（自分が着ているもの）
+  function league(R, skip, rnd) {
+    const L = shuffle(
+      CLUBS.filter(c => c.kit !== skip),
+      rnd
+    )
+      .slice(0, SIZE - 1)
+      .sort((a, b) => a.rank - b.rank)
+      .map(c => c.id);
+    // だんだん強い相手になる。となりどうしだけを入れかえて、毎回ちがう順にする。いちばん強いクラブは最終節
+    for (let i = 0; i < SIZE - 3; i++) if (rnd() < 0.5) [L[i], L[i + 1]] = [L[i + 1], L[i]];
+    R.ids = ['me', ...L];
+    R.rounds = table();
+    return R;
+  }
+  // 代表戦。1回戦は弱いほうの3つのどれか。いちばん強い2つの国は、反対の山（自分がその1つなら、もう1つとは決勝で当たる）
+  const BIG = 9; // この強さから上が、優勝候補
+  function knockout(R, home, rnd) {
+    const L = shuffle(
+      NATIONS.filter(o => o.id !== home),
+      rnd
+    ).sort((a, b) => a.rank - b.rank);
+    let far = L.pop(),
+      near = L.pop();
+    if (near.rank >= BIG && rnd() < 0.5) [far, near] = [near, far];
     const [q] = L.splice(Math.floor(rnd() * 3), 1),
-      half = [
-        shuffle([shuffle(['me', q], rnd), shuffle([L[1], L[3]], rnd)], rnd),
-        shuffle([shuffle([L[5], L[0]], rnd), shuffle([L[4], L[2]], rnd)], rnd),
-      ];
-    R.ids = shuffle(half, rnd).flat(2);
+      [a, b, c, d] = shuffle(L, rnd),
+      side = (p, r, s, t) =>
+        shuffle([shuffle([p, r], rnd), shuffle([s, t], rnd)], rnd).map(l => l.map(o => o.id));
+    R.home = home;
+    R.ids = shuffle([side({ id: 'me' }, q, near, a), side(far, b, c, d)], rnd).flat(2);
     R.rounds = [[0, 2, 4, 6].map(i => game(i, i + 1))];
     return R;
+  }
+  // 新しい大会。home = 自分の国（トーナメント）、skip = 自分のユニフォーム（リーグ戦）
+  function make({ kind, seed, level, len, skip, home }) {
+    const R = { kind, seed, level, len, ids: null, rounds: [], end: 0 };
+    return kind === 'l' ? league(R, skip, random(seed)) : knockout(R, home, random(seed));
   }
 
   // いまの節（回戦）の番号
   const now = R => R.rounds.findIndex(l => l.some(g => !g.s));
   const me = R => R.ids.indexOf('me');
-  // 自分の次の試合 { r, g, foe = 相手のクラブ, side = 自分が a なら 0 }
+  // 自分の次の試合 { r, g, foe = 相手のクラブか国, side = 自分が a なら 0 }
   const next = R => {
     if (R.end) return null;
     const r = now(R),
       i = me(R),
       g = R.rounds[r].find(x => x.a === i || x.b === i),
       side = g.a === i ? 0 : 1;
-    return { r, g, side, foe: clubOf(R.ids[side ? g.a : g.b]) };
+    return { r, g, side, foe: teamOf(R.ids[side ? g.a : g.b]) };
   };
 
   // その節の、残りの試合の結果を出す
@@ -183,7 +196,10 @@
         Number.isFinite(R.seed) &&
         R.ids.length === SIZE &&
         me(R) >= 0 &&
-        R.ids.every(id => id === 'me' || clubOf(id)) &&
+        new Set(R.ids).size === SIZE &&
+        (R.kind === 'l'
+          ? R.ids.every(id => id === 'me' || CLUBS.some(c => c.id === id))
+          : nationOf(R.home) && R.ids.every(id => id === 'me' || (id !== R.home && nationOf(id)))) &&
         R.rounds.every(l =>
           l.every(g => R.ids[g.a] && R.ids[g.b] && (!g.s || g.s.every(v => v.length === 2)))
         ) &&

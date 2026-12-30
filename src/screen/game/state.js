@@ -56,8 +56,8 @@
       $(`#s${i} span`).textContent = bd
         ? bd[i][0]
         : i && Play.C
-          ? T(Play.C.foe.short)
-          : T(i ? '相手' : '自分');
+          ? Play.C.foe.code || T(Play.C.foe.short)
+          : Play.C?.home?.code || T(i ? '相手' : '自分');
       $('#s' + i).classList.toggle('sv', !bd && Game.m.server === i);
     });
     $('#score').classList.toggle('cup', !!Play.C);

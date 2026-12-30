@@ -1,19 +1,19 @@
-// 大会の画面：トーナメントかリーグ戦をえらぶ、次の相手、トーナメント表・順位表、賞金、途中からのつづき。計算は match/cup.js
+// 大会の画面：代表戦（トーナメント）かリーグ戦をえらぶ、自分の国、次の相手、トーナメント表・順位表、賞金、途中からのつづき。計算は match/cup.js
 // 遊べるのは全部入りだけ。体験版（src/edition.js）では、ここは何もせず、予告（tease.js）のまま
 (() => {
   'use strict';
   const { T } = self;
-  const { Cup, clubOf, starOf } = self.Takraw; // match/cup.js、match/clubs.js
+  const { Cup, NATIONS, nationOf, teamOf, starsOf } = self.Takraw; // match/cup.js、match/nations.js、match/clubs.js
   const W = self.TakrawWear;
   const flow = self.TakrawFlow;
   const Play = self.TakrawPlay;
-  // いまの大会の試合 { R, r, level, len, at = 場所, foe = 相手のクラブ, mark = 終わったあとの順位（まだなら 0）, prize }。大会でなければ null
+  // いまの大会の試合 { R, r, level, len, at = 場所, foe = 相手のクラブか国, home = 自分の国（リーグ戦では null）, mark = 終わったあとの順位（まだなら 0）, prize }。大会でなければ null
   Play.C = null;
   if (!self.TakrawGame.gl || TakrawDemo) return;
   const { $, LEN, ban, wipe } = Play; // match/play.js
   const { show } = Play; // screen/menu.js
 
-  // 記録：{ t, l = トーナメントとリーグ戦の、いまの大会（無ければ null）, win: { t, l } = 優勝した回数, kind = 最後にえらんだほう }
+  // 記録：{ t, l = トーナメントとリーグ戦の、いまの大会（無ければ null）, win: { t, l } = 優勝した回数, kind = 最後にえらんだほう, home = 自分の国 }
   const KEY = takrawKey('cup');
   const load = () => {
     let o = null;
@@ -23,7 +23,14 @@
     o = o && typeof o === 'object' ? o : {};
     const n = k => Math.max(0, Math.floor(+(o.win || {})[k]) || 0),
       run = k => (o[k] && o[k].kind === k && Cup.fine(o[k]) ? o[k] : null);
-    return { t: run('t'), l: run('l'), win: { t: n('t'), l: n('l') }, kind: o.kind === 'l' ? 'l' : 't' };
+    return {
+      t: run('t'),
+      l: run('l'),
+      win: { t: n('t'), l: n('l') },
+      kind: o.kind === 'l' ? 'l' : 't',
+      // まだえらんでいなければ、日本語の人は日本、ほかの人はタイから
+      home: nationOf(o.home) ? o.home : document.documentElement.lang === 'ja' ? 'jp' : 'th',
+    };
   };
   const save = o => {
     try {
@@ -36,8 +43,8 @@
 
   const KIND = {
     t: {
-      name: 'トーナメント',
-      note: '8チームの勝ち抜き。3連勝で優勝',
+      name: '代表戦',
+      note: '8か国のトーナメント。3連勝で世界一',
       icon: '<path class="ln" d="M4 6h7v10h9M4 16h7M4 26h7v-5M36 6h-7v10h-9M36 16h-7M36 26h-7v-5" transform="translate(-4)"/>',
     },
     l: {
@@ -67,16 +74,17 @@
 
   // 「体育館・ふつう・1セット」。言葉の途中では折り返さない（タイ語は、単語のとちゅうでも折れる）
   const row = (...a) => a.map(v => `<em>${T(v)}</em>`).join('・');
-  // クラブのユニフォーム、短い名前、小さな絵
-  const kitOf = id => (id === 'me' ? W.now('uni') : W.get('uni', clubOf(id).kit));
-  const short = id => T(id === 'me' ? 'きみのチーム' : clubOf(id).short);
+  // チーム（id は R.ids の中身。me は自分）のユニフォーム、名前、小さな絵。代表戦の自分は、えらんだ国
+  const team = (R, id) => (id !== 'me' ? teamOf(id) : R.home ? nationOf(R.home) : null);
+  const kitOf = o => (o ? W.get('uni', o.kit) : W.now('uni'));
+  const short = (R, id) => T(team(R, id)?.short || 'きみのチーム');
   const pics = {};
-  const pic = id => {
-    const o = kitOf(id);
-    return (pics[o.id] ||= W.thumb('uni', o).toDataURL());
+  const pic = o => {
+    const k = kitOf(o);
+    return (pics[k.id] ||= W.thumb('uni', k).toDataURL());
   };
   const hex = v => '#' + v.toString(16).padStart(6, '0');
-  const shirt = id => `<img src="${pic(id)}" alt="">`;
+  const shirt = o => `<img src="${pic(o)}" alt="">`;
 
   // ---- 大会をえらぶ画面 ----
   let sure = false; // 「はじめからやり直す」を1回押したか
@@ -95,9 +103,15 @@
         )
         .join('')}</div>` +
       (on
-        ? `<p class="on"><b>${stage(R, Cup.next(R).r)}</b><span>${row(levels[R.level], lengths[R.len])}</span></p>` +
+        ? `<p class="on"><b>${stage(R, Cup.next(R).r)}</b><span>${row(...(R.home ? [nationOf(R.home).name] : []), levels[R.level], lengths[R.len])}</span></p>` +
           `<button id="anew">${T(sure ? '本当にやり直す（いまの大会は消えます）' : 'はじめからやり直す')}</button>`
-        : `<p class="pay">${[1, 2, 3, 4]
+        : (D.kind === 't'
+            ? `<div class="lands"><h4>${T('きみの国')}</h4>${NATIONS.map(
+                o =>
+                  `<button data-n="${o.id}" aria-pressed="${o.id === D.home}">${shirt(o)}<b>${T(o.name)}</b></button>`
+              ).join('')}</div>`
+            : '') +
+          `<p class="pay">${[1, 2, 3, 4]
             .map(n => [n, Cup.prize(D.kind, n, W.PAY[flow.len][0])])
             .filter(([, c]) => c)
             .map(
@@ -116,6 +130,7 @@
         level: Play.hook.level(),
         len: flow.len,
         skip: W.now('uni').id,
+        home: D.home,
       });
     keep();
     show('hub');
@@ -124,18 +139,19 @@
   // ---- 次の相手 ----
   function card(R) {
     const { r, foe } = Cup.next(R),
-      star = starOf(foe),
-      kit = kitOf(foe.id),
-      mine = kitOf('me'),
-      side = (id, name, o) =>
-        `<div style="--a:${hex(o.base)};--b:${hex(o.low)}">${shirt(id)}<b>${name}</b></div>`;
+      stars = starsOf(foe).map(v => v.man),
+      side = (o, name) => {
+        const k = kitOf(o);
+        return `<div style="--a:${hex(k.base)};--b:${hex(k.low)}">${shirt(o)}<b>${T(name)}</b></div>`;
+      },
+      mine = team(R, 'me');
     return (
       `<section class="next"><p><b>${stage(R, r)}</b>` +
       (R.kind === 'l' ? `<i>${r + 1}/${R.rounds.length}</i>` : '') +
       `<span>${row(place(R, r) === 'out' ? '屋外' : '体育館', levels[R.level], lengths[R.len])}</span></p>` +
-      `<div class="vs">${side('me', T('きみのチーム'), mine)}<i>VS</i>${side(foe.id, T(foe.name), kit)}</div>` +
-      `<div class="foe">${star ? `<img src="${Array.isArray(star.face) ? star.face[0] : star.face}" alt="">` : ''}` +
-      `<p>${T(foe.word)}${star ? `<br><b>${T('注目：{0}', T(star.name))}</b>` : ''}</p>` +
+      `<div class="vs">${side(mine, mine?.name || 'きみのチーム')}<i>VS</i>${side(foe, foe.name)}</div>` +
+      `<div class="foe">${stars.length ? `<div>${stars.map(o => `<img src="${[o.face].flat()[0]}" alt="">`).join('')}</div>` : ''}` +
+      `<p>${T(foe.word)}${stars.length ? `<br><b>${T('注目：{0}', stars.map(o => T(o.name)).join('・'))}</b>` : ''}</p>` +
       `<p class="pow">${T('強さ')}<i style="--v:${Math.ceil(foe.rank / 2)}"></i></p></div></section>`
     );
   }
@@ -146,7 +162,7 @@
       n = Cup.prize(R.kind, R.end, W.PAY[R.len][0]);
     return (
       `<section class="end${R.end === 1 ? ' won' : ''}">${R.end === 1 ? '<img src="app/cup.jpg" alt="">' : ''}<h3>${rank(R)}</h3>` +
-      `<p>${R.end === 1 ? T(R.kind === 't' ? '3つ勝ち抜いて、頂点に立った' : '7試合を戦って、いちばん上に立った') : T('優勝は {0}', T(clubOf(id).name))}</p>` +
+      `<p>${R.end > 1 ? T('優勝は {0}', T(teamOf(id).name)) : R.home ? T('{0}代表が、世界の頂点に立った', T(nationOf(R.home).name)) : T('7試合を戦って、いちばん上に立った')}</p>` +
       (n ? `<p class="got">${T('賞金')} ${Play.coin('+' + n)}</p>` : '') +
       '</section>'
     );
@@ -186,8 +202,8 @@
       line(up, `M${X(sd, BW)} ${y}H${X(sd, 128)}V${m}`);
       txt +=
         `<g class="${id === 'me' ? 'me' : ''}${dead ? ' out' : ''}"><rect x="${x0 + 0.75}" y="${y - 17}" width="${BW - 1.5}" height="34" rx="7"/>` +
-        `<image href="${pic(id)}" x="${x0 + 1}" y="${y - 11.5}" width="34" height="23"/>` +
-        `<text x="${x0 + 35}" y="${y + 4.3}" data-w="${BW - 40}">${short(id)}</text></g>` +
+        `<image href="${pic(team(R, id))}" x="${x0 + 1}" y="${y - 11.5}" width="34" height="23"/>` +
+        `<text x="${x0 + 35}" y="${y + 4.3}" data-w="${BW - 40}">${short(R, id)}</text></g>` +
         label(X(sd, 116), y - 4, num(g, i), up);
     }
     for (let j = 0; j < 4; j++) {
@@ -226,7 +242,7 @@
         const g = l.find(v => v.a === 0 || v.b === 0),
           id = R.ids[g.a || g.b];
         const won = g.s && !Cup.winner(g);
-        return `<li class="${r === done ? 'now' : won ? 'w' : ''}">${shirt(id)}<b>${g.s ? (won ? '○' : '●') : r + 1}</b></li>`;
+        return `<li class="${r === done ? 'now' : won ? 'w' : ''}">${shirt(team(R, id))}<b>${g.s ? (won ? '○' : '●') : r + 1}</b></li>`;
       })
       .join('');
     const last = done
@@ -234,7 +250,7 @@
           .map(g => {
             const [x, y] = g.s.length > 1 ? Cup.count(g.s) : g.s[0],
               w = Cup.winner(g);
-            return `<li><span class="${w === g.a ? 'w' : ''}">${short(R.ids[g.a])}</span><b>${x}–${y}</b><span class="${w === g.b ? 'w' : ''}">${short(R.ids[g.b])}</span></li>`;
+            return `<li><span class="${w === g.a ? 'w' : ''}">${short(R, R.ids[g.a])}</span><b>${x}–${y}</b><span class="${w === g.b ? 'w' : ''}">${short(R, R.ids[g.b])}</span></li>`;
           })
           .join('')}</ul>`
       : '';
@@ -244,7 +260,7 @@
       Cup.rows(R)
         .map(
           (o, i) =>
-            `<tr class="${o.i ? '' : 'me'}"><td>${i + 1}</td><th scope="row">${shirt(R.ids[o.i])}<span>${short(R.ids[o.i])}</span></th><td>${o.w}</td><td>${o.l}</td>${long ? `<td>${gap(o.set)}</td>` : ''}<td>${gap(o.pt)}</td><td>${o.p}</td></tr>`
+            `<tr class="${o.i ? '' : 'me'}"><td>${i + 1}</td><th scope="row">${shirt(team(R, R.ids[o.i]))}<span>${short(R, R.ids[o.i])}</span></th><td>${o.w}</td><td>${o.l}</td>${long ? `<td>${gap(o.set)}</td>` : ''}<td>${gap(o.pt)}</td><td>${o.p}</td></tr>`
         )
         .join('') +
       `</tbody></table>${last}`
@@ -271,7 +287,8 @@
       if (sure) D[D.kind] = null;
       sure = !sure;
     } else {
-      D.kind = b.dataset.k;
+      if (b.dataset.n) D.home = b.dataset.n;
+      else D.kind = b.dataset.k;
       sure = false;
     }
     keep();
@@ -285,7 +302,17 @@
   const start = () => {
     const R = D[D.kind],
       { r, foe } = Cup.next(R);
-    flow.start({ R, r, level: R.level, len: R.len, at: place(R, r), foe, mark: 0, prize: 0 });
+    flow.start({
+      R,
+      r,
+      level: R.level,
+      len: R.len,
+      at: place(R, r),
+      foe,
+      home: team(R, 'me'),
+      mark: 0,
+      prize: 0,
+    });
   };
   // 試合が終わったとき：結果を入れて、順位が決まったら賞金をわたす。返り値 = 賞金
   const done = sets => {
@@ -336,7 +363,9 @@
     // シェアの見出し（screen/share.js）
     boast: () =>
       Play.C.mark === 1
-        ? T('{0}で優勝！', T(KIND[Play.C.R.kind].name))
+        ? Play.C.home
+          ? T('{0}代表で世界一！', T(Play.C.home.name))
+          : T('{0}で優勝！', T(KIND[Play.C.R.kind].name))
         : T('{0}に勝った！', T(Play.C.foe.name)),
   };
 })();

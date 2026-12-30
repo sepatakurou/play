@@ -1,6 +1,6 @@
 // node tests/cup.js [回数] : 大会（src/match/cup.js）を何回も最後まで進めて、組み合わせ・勝ち上がり・順位表・保存がおかしくならないかを見る
 const S = require('./game.js'),
-  { Cup, CLUBS } = S,
+  { Cup, CLUBS, NATIONS } = S,
   N = +process.argv[2] || 3000,
   RULE = [
     { goal: 5, need: 1 },
@@ -32,10 +32,17 @@ const mine = (p, { goal, need }) => {
 for (let k = 0; k < N; k++) {
   const kind = k % 2 ? 'l' : 't',
     len = k % 3,
-    skip = CLUBS[k % 13]?.kit;
-  let R = Cup.make({ kind, seed: k * 977 + 5, level: k % 3, len, skip });
+    skip = CLUBS[k % 13]?.kit,
+    home = NATIONS[(k >> 1) % 8].id;
+  let R = Cup.make({ kind, seed: k * 977 + 5, level: k % 3, len, skip, home });
   say(new Set(R.ids).size === 8, 'チームが重なる', R.ids);
-  say(!R.ids.some(i => S.clubOf(i)?.kit === skip && skip), '自分と同じユニフォーム', skip);
+  if (kind === 'l') say(!R.ids.some(i => S.teamOf(i)?.kit === skip && skip), '自分と同じユニフォーム', skip);
+  else {
+    // 自分の国は出ない。タイとマレーシアは、いつも反対の山
+    const half = v => R.ids.findIndex(i => (i === 'me' ? home : i) === v) >> 2;
+    say(!R.ids.includes(home) && R.ids.every(i => i === 'me' || S.nationOf(i)), '国', R.ids);
+    say(half('th') !== half('my'), '強い2つが同じ山', home, R.ids);
+  }
   if (kind === 'l') {
     const met = new Set();
     for (const l of R.rounds) {

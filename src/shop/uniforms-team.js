@@ -1,8 +1,10 @@
 // 国やチームを思わせる色のユニフォーム。柄はどれもオリジナルで、本物の柄・マーク・名前は入れない。
-// 名前は、これを着る大会のクラブ（match/clubs.js）とそろえる。タイ語（lang/th.js）を先に決めて、日本語と英語を合わせる
+// 大会では、はじめの4着は国の代表（match/nations.js）、残りの6着はクラブ（match/clubs.js）が着る。クラブの服の名前は、クラブとそろえる。
+// 店の名前に国の名前は使わない。タイ語（lang/th.js）を先に決めて、日本語と英語を合わせる
 (() => {
   'use strict';
-  const { poly, ART, UNI } = self.TakrawWear; // shop/uniforms.js
+  const Wear = self.TakrawWear;
+  const { poly, ART, UNI } = Wear; // shop/uniforms.js
 
   // 絵の上の場所（uniforms.js と同じ）：前と後ろの [中心, 半分のはば]、そでは x705 から右
   const BODY = [
@@ -19,7 +21,7 @@
   };
 
   Object.assign(ART, {
-    // ロケット祭り：すそから立ちあがる、花びらの炎
+    // 黄金の炎：すそから立ちあがる、花びらの炎
     dawn: (c, a, b) => {
       const leaf = (x, y, w, h, f) => {
         c.fillStyle = f;
@@ -45,7 +47,7 @@
       cuff(c, a, 62, 5);
       cuff(c, a, 50, 14);
     },
-    // 闘魚：横へうねる、太い波と細い波
+    // 青い大河：横へうねる、太い波と細い波
     ripple: (c, a, b) => {
       const wave = (x0, x1, y, f, t, k) => {
         c.strokeStyle = f;
@@ -62,7 +64,7 @@
         wave(705, 1000, y - 30, b, 4, 7);
       }
     },
-    // 流れ星：ななめの帯にならぶ、四つ角の星
+    // 夜空の星：ななめの帯にならぶ、四つ角の星
     stars: (c, a, b) => {
       const star = (x, y, r, f) => {
         c.fillStyle = f;
@@ -97,7 +99,7 @@
       cuff(c, b, 46, 30);
       cuff(c, a, 58, 6);
     },
-    // パンダンの葉：すそにいくほど大きくなる、和柄の波がさね
+    // まっちゃ：すそにいくほど大きくなる、和柄の波がさね
     matcha: (c, a, b) => {
       const row = (j, f) => {
         for (let i = -1; i < 13; i++) f(i * 58 + (j % 2) * 29, 296 + j * 27);
@@ -263,7 +265,7 @@
   UNI.push(
     {
       id: 'uniform_dawn',
-      name: 'ロケット祭り',
+      name: '黄金の炎',
       price: 300,
       soon: true,
       art: 'dawn',
@@ -279,7 +281,7 @@
     },
     {
       id: 'uniform_ripple',
-      name: '闘魚',
+      name: '青い大河',
       price: 300,
       soon: true,
       art: 'ripple',
@@ -295,7 +297,7 @@
     },
     {
       id: 'uniform_stars',
-      name: '流れ星',
+      name: '夜空の星',
       price: 300,
       soon: true,
       art: 'stars',
@@ -311,7 +313,7 @@
     },
     {
       id: 'uniform_matcha',
-      name: 'パンダンの葉',
+      name: 'まっちゃ',
       price: 300,
       soon: true,
       art: 'matcha',
@@ -425,4 +427,6 @@
       arm: 0x1b1718,
     }
   );
+
+  Object.assign(Wear, { BODY, SLEEVE, cuff });
 })();
