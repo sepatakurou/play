@@ -126,6 +126,25 @@ body.gate :is(#menu, #bar) {
 #load {
   font: 700 15px/1.5 "M PLUS 1", Kanit, sans-serif;
   letter-spacing: 0;
+  animation: none;
+}
+/* 読み込みの進みぐあい（長さは index.html で決める） */
+#load i {
+  display: block;
+  width: min(62vw, 280px);
+  height: 12px;
+  margin: 12px auto 0;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  padding: 2px;
+}
+#load b {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gold);
+  transition: width 0.4s linear;
 }
 #gate:has(#load) #tap {
   visibility: hidden;

@@ -478,4 +478,18 @@ self.TakrawText.en = {
     'Tap to toss, then flick down in the narrow green. The slower the flick, the closer to the net it lands. Miss and it is net or out',
   '低くふんわり来るサーブです。円が緑に入ったらタップ。早くても、おそくても乱れます':
     'This serve floats in low. Tap when the ring turns green. Too early or too late and the pass is shaky',
+
+  // はじめての人・ホーム画面に追加
+  'はじめて遊ぶ？': 'First time?',
+  'サーブからブロックまで、7つの操作を1つずつためせます':
+    'Try all 7 moves one at a time, from serve to block',
+  '操作をためす': 'Learn the moves',
+  'すぐに試合': 'Play right away',
+  'ホーム画面に追加': 'Add to Home Screen',
+  '追加する': 'Add',
+  'アイコンから、すぐに大きな画面で遊べます': 'Open it from an icon and play on a bigger screen',
+  'Safari か Chrome で開くと、追加できます': 'Open this page in Safari or Chrome to add it',
+  'Safari の共有ボタンから「ホーム画面に追加」をえらぶ。コインと選手は、追加したほうで新しく始まります':
+    'In Safari, tap Share, then “Add to Home Screen”. Coins and players start fresh in the added app',
+  'ブラウザのメニューから「ホーム画面に追加」をえらぶ': 'Choose “Add to Home screen” in the browser menu',
 };

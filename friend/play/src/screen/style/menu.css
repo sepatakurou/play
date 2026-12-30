@@ -145,6 +145,10 @@ header .bl {
 #menu[data-mode="set"] #lang {
   grid-column: 1/-1;
 }
+#add button {
+  background: var(--gold);
+  color: var(--navy);
+}
 #opt .row p {
   margin: 6px 2px 0;
   font-size: 12px;
