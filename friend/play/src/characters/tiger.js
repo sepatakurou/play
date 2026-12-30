@@ -13,6 +13,7 @@
     name: 'トラ',
     type: '真上まで足をふり上げるシザース',
     price: 2000,
+    soon: true,
     ab: [8, 5, 6, 8, 3],
     job: 'A',
     like: 'scis',

@@ -29,7 +29,7 @@
           : inside
             ? 'Safari か Chrome で開くと、追加できます'
             : ios
-              ? 'Safari の共有ボタンから「ホーム画面に追加」をえらぶ。コインと選手は、追加したほうで新しく始まります'
+              ? 'Safari の共有ボタンから「ホーム画面に追加」をえらぶ。コインと選手は、引き継ぎコードで移せます'
               : 'ブラウザのメニューから「ホーム画面に追加」をえらぶ';
 
   Play.addRow = on => {
@@ -47,6 +47,8 @@
     ask = null;
     row.hidden = true;
   });
+  // inside = SNS のアプリの中の画面か。送る画面（share.js）でも使う
+  Object.assign(Play, { ios, inside, framed });
   btn.addEventListener('click', () => {
     if (!ask) return;
     ask.prompt();

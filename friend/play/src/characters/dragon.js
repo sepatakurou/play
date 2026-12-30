@@ -12,6 +12,7 @@
     name: 'リュウ',
     type: 'なんでもできるエース',
     price: 3000,
+    soon: true,
     ab: [8, 8, 7, 8, 8],
     job: 'A',
     like: 'scis',

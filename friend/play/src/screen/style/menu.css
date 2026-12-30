@@ -27,6 +27,13 @@
   background: #59629a;
   color: #ffffffbf;
 }
+/* 正式リリースで使える選手：押せないが、予告として目立たせる */
+#menu.soon[data-mode="shop"] #go {
+  --side: #0b102c;
+  background: #141c54;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 2.5px var(--gold);
+}
 :is(:lang(th), :lang(en)) #menu #go {
   font-weight: 700;
 }
@@ -132,6 +139,18 @@
 #ms:empty,
 header .bl {
   display: none;
+}
+/* ホームのゲーム名の右の札 */
+#demo {
+  padding: 1px 8px 2px;
+  font: 800 12px/1.45 "M PLUS 1", Kanit, sans-serif;
+  color: var(--navy);
+  background: var(--gold);
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+:is(:lang(th), :lang(en)) #demo {
+  font-family: Kanit, sans-serif;
 }
 #menu h3 {
   margin: 0 0 4px;
@@ -794,6 +813,12 @@ body:not(.slide) #help .kb {
   #menu[data-mode="title"] header .bl {
     width: 32px;
     height: 32px;
+  }
+  /* 右のコインと重ならないように、札はゲーム名の下に置く */
+  #demo {
+    position: absolute;
+    left: 41px;
+    top: calc(100% - 1px);
   }
   body.menu #bar {
     right: 14px;

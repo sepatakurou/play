@@ -73,6 +73,26 @@ body.gate :is(#menu, #bar) {
   filter: drop-shadow(0 calc(var(--s) * 0.07) 0 var(--navy));
   animation: roll 9s linear infinite;
 }
+/* 「体験版」の札：ロゴの右下に、ななめに重ねる */
+.logo em {
+  position: absolute;
+  right: 0;
+  top: calc(100% - var(--s) * 0.08);
+  z-index: 1;
+  padding: 0.02em 0.55em 0.08em;
+  font: 800 calc(var(--s) * 0.26) / 1.35 "M PLUS 1", Kanit, sans-serif;
+  color: var(--navy);
+  background: var(--gold);
+  box-shadow: 0 calc(var(--s) * 0.035) 0 var(--rust);
+  transform: skewX(-10deg);
+}
+:is(:lang(th), :lang(en)) .logo em {
+  font-family: Kanit, sans-serif;
+  letter-spacing: 0.04em;
+}
+:lang(en) .logo em {
+  text-transform: uppercase;
+}
 :is(:lang(th), :lang(en)) .logo h1 {
   font: italic 800 calc(var(--s) * 1.02) / 0.96 Kanit, sans-serif;
   letter-spacing: -0.02em;

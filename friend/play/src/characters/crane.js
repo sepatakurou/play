@@ -10,6 +10,7 @@
     name: 'ツル',
     type: '片足で立ったまま、ムチのようにふり抜くサーブ',
     price: 2000,
+    soon: true,
     ab: [5, 9, 6, 6, 4],
     job: 'S',
     show: ['serve'],
