@@ -7,14 +7,7 @@
   const { $, wipe } = Play; // match/play.js
   const { show } = Play; // screen/menu.js
 
-  // ロゴの2行。うしろに太いふちを重ねるので、同じ字を data-t にも入れる
-  const LOGO = { ja: ['せぱ', 'たくろう'], th: ['เซปัก', 'ตะกร้อ'], en: ['Sepak', 'Takraw'] };
-  const gate = $('#gate');
-  const logo = () => {
-    const l = LOGO[self.TakrawLang.now];
-    gate.querySelectorAll('h1 b').forEach((b, i) => (b.textContent = b.dataset.t = l[i]));
-  };
-  logo();
+  const gate = $('#gate'); // ロゴの字は src/lang/lang.js
 
   let gone = false;
   flow.enter = () => {
@@ -37,6 +30,4 @@
       flow.enter();
     }
   });
-
-  Object.assign(Play, { logo });
 })();

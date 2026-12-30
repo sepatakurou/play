@@ -3,12 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>せぱたくろう</title>
-<meta name="description" content="3対3のセパタクローを3Dで遊べるゲーム。スマホでもPCでも、ブラウザだけで遊べます。เกมเซปักตะกร้อ 3 ต่อ 3 เล่นฟรีบนเบราว์เซอร์ / A 3-on-3 sepak takraw game, free in your browser.">
-<meta property="og:title" content="せぱたくろう | เซปักตะกร้อ | Sepak Takraw">
-<meta property="og:description" content="吉祥寺駅で帰宅する男にだけはなるな! 3対3のセパタクローを、スマホでもPCでも遊べます。/ เกมเซปักตะกร้อ 3 ต่อ 3 เล่นฟรี / 3-on-3 sepak takraw, free to play">
+<meta name="description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
+<meta property="og:title" content="เซปักตะกร้อ | Sepak Takraw | せぱたくろう">
+<meta property="og:description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sepatakurou.github.io/play/">
+<meta property="og:image" content="https://sepatakurou.github.io/play/app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e0a031'/%3E%3Cpath d='M4 12c8 4 16 4 24 0M4 20c8-4 16-4 24 0M16 2v28' stroke='%2380501a' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b102c">
+<link rel="manifest" id="app" href="app/en.json">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kanit:ital,wght@0,500;0,700;1,800&family=M+PLUS+1:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="src/screen/style/play.css?v=20">
 <link rel="stylesheet" href="src/screen/style/ball.css?v=20">
@@ -99,6 +109,7 @@
     <div class="row" id="mv"><h3>動き</h3><div class="seg"><button>おまかせ</button><button>自分で</button></div><p>レシーブとトスは円まで走る。アタックは打ち方をえらぶ</p></div>
     <div class="row" id="ctl"><h3>操作</h3><div class="seg"><button>スライド</button><button>ボタン</button></div></div>
     <div class="row" id="bgm"><h3>音楽</h3><div class="seg"><button>あり</button><button>なし</button></div></div>
+    <div class="row" id="add" hidden><h3>ホーム画面に追加</h3><div class="seg"><button>追加する</button></div><p></p></div>
     <div class="row" id="lang"><h3>言語 / ภาษา / Language</h3><div class="seg" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div></div>
   </div>
   <div class="act">
@@ -169,7 +180,7 @@
 <section id="gate"><div class="logo"><i class="bl"></i><h1 aria-label="せぱたくろう"><b></b><b></b></h1></div>
   <p id="gs">吉祥寺駅で帰宅する男にだけはなるな!</p>
   <p id="tap">TAP TO START</p>
-  <p id="load">体育館を準備しています…</p>
+  <p id="load"><span>体育館を準備しています…</span><i><b></b></i></p>
   <div class="langs" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
 </section>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -195,6 +206,29 @@ addEventListener('error', function (e) {
       'うまく始められませんでした。ページを開き直しても同じなら、SafariかChromeを新しくして試してください。'
     );
 });
+</script>
+<script>
+// 読み込みの進みぐあい：届いたファイルの大きさを足す。大きなファイルの途中は、それまでの速さから見つもる
+(function () {
+  var ALL = 2.75e6, // 全部のファイルを足した大きさ（圧縮したもの。だいたいでよい）
+    bar = document.querySelector('#load b'),
+    seen = 0,
+    id = setInterval(function () {
+      if (!bar.parentNode || !document.getElementById('load')) return clearInterval(id);
+      var a = performance.getEntriesByType('resource'),
+        got = 0,
+        end = 0,
+        i;
+      for (i = 0; i < a.length; i++)
+        if (a[i].encodedBodySize && a[i].name.indexOf(location.origin) === 0) {
+          got += a[i].encodedBodySize;
+          end = Math.max(end, a[i].responseEnd);
+        }
+      if (end) got += Math.min(Math.max(0, ALL - got) * 0.9, (got / end) * (performance.now() - end));
+      seen = Math.max(seen, Math.min(0.97, got / ALL));
+      bar.style.width = seen * 100 + '%';
+    }, 200);
+})();
 </script>
 <script src="lib/three.min.js?v=20"></script>
 
@@ -313,6 +347,7 @@ addEventListener('error', function (e) {
 <script src="src/match/play.js?v=20"></script>
 <script src="src/screen/menu.js?v=20"></script>
 <script src="src/screen/gate.js?v=20"></script>
+<script src="src/screen/install.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
 <script src="src/match/mini.js?v=20"></script>
