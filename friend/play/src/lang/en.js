@@ -547,4 +547,12 @@ self.TakrawText.en = {
     'Your current coins and items will be replaced by the ones in the code. The higher best scores are kept',
   'コードがちがいます。もう一度たしかめてください': "That code isn't right. Please check it again",
   '24文字のコードか、リンクを貼ってください': 'Paste the 24-letter code or the link',
+
+  // 予告：大会・オンライン
+  '大会': 'Tournament',
+  'オンライン': 'Online',
+  '勝ち進んで、優勝カップをつかもう': 'Win your way through and lift the cup',
+  '友達とも、世界の人とも、ネットごしに勝負':
+    'Face friends far away and players around the world, across the net',
+  'いま準備しています。お楽しみに！': 'In the works. Stay tuned!',
 };
