@@ -84,7 +84,7 @@
         result: T(w ? '勝ち' : '負け'),
       }[mode]
     );
-    $('#demo').hidden = $('#soon').hidden = mode !== 'title';
+    $('#demo').hidden = $('#kind').hidden = $('#soon').hidden = mode !== 'title';
     text(
       '#ms',
       {
@@ -320,5 +320,5 @@
   };
   flow.huddle = () => box.dataset.mode === 'result' && flow.open;
 
-  Object.assign(Play, { show, hide, banner, pick, know });
+  Object.assign(Play, { bag, show, hide, banner, pick, know });
 })();
