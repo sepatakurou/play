@@ -163,6 +163,7 @@
   const close = () => {
     turn++;
     page.hidden = true;
+    img.onerror = null;
     img.removeAttribute('src');
     if (link) URL.revokeObjectURL(link);
     file = null;
@@ -187,6 +188,13 @@
     if (blob) {
       file = new File([blob], 'sepak-takraw.jpg', { type: 'image/jpeg' });
       link = URL.createObjectURL(blob);
+      // blob: の画像を出せない画面では、データのまま出す
+      img.onerror = () => {
+        img.onerror = null;
+        const r = new FileReader();
+        r.onload = () => me === turn && (img.src = r.result);
+        r.readAsDataURL(blob);
+      };
       img.src = link;
       img.alt = b.text;
     }
