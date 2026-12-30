@@ -132,5 +132,13 @@
     if (flow.ready) show('mini');
   });
 
-  Object.assign(Play, { mini: { start, choose, list, over, event, name } });
+  // 引き継ぎ（screen/move.js）：最高記録を読む、多いほうを残す
+  const best = () => load().best;
+  const keep = b => {
+    const o = load();
+    for (const k in GAMES) o.best[k] = Math.max(o.best[k], b[k] || 0);
+    save(o);
+  };
+
+  Object.assign(Play, { mini: { start, choose, list, over, event, name, best, keep } });
 })();

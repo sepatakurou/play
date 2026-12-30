@@ -140,6 +140,18 @@
 header .bl {
   display: none;
 }
+/* ホームのゲーム名の右の札 */
+#demo {
+  padding: 1px 8px 2px;
+  font: 800 12px/1.45 "M PLUS 1", Kanit, sans-serif;
+  color: var(--navy);
+  background: var(--gold);
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+:is(:lang(th), :lang(en)) #demo {
+  font-family: Kanit, sans-serif;
+}
 #menu h3 {
   margin: 0 0 4px;
   font-size: 13px;
@@ -801,6 +813,12 @@ body:not(.slide) #help .kb {
   #menu[data-mode="title"] header .bl {
     width: 32px;
     height: 32px;
+  }
+  /* 右のコインと重ならないように、札はゲーム名の下に置く */
+  #demo {
+    position: absolute;
+    left: 41px;
+    top: calc(100% - 1px);
   }
   body.menu #bar {
     right: 14px;

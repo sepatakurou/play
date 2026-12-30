@@ -59,7 +59,7 @@
       Promise.race([
         Promise.all([
           document.fonts.load(big(80), b.big + b.tag + logo),
-          document.fonts.load(mid(40), b.name + b.dare),
+          document.fonts.load(mid(40), b.name + b.dare + T('体験版')),
           document.fonts.load('500 38px Kanit', HOME),
         ]).catch(() => {}),
         new Promise(f => setTimeout(f, 2000)),
@@ -104,6 +104,17 @@
     fit(logo, big, 54, 330);
     x.strokeText(logo, 152, 107);
     x.fillText(logo, 152, 107);
+    // 「体験版」の札
+    x.font = ja ? '800 27px "M PLUS 1", sans-serif' : '700 29px Kanit, sans-serif';
+    const demo = T('体験版'),
+      dw = x.measureText(demo).width + 32;
+    x.save();
+    x.transform(1, 0, -0.18, 1, 162, 126);
+    x.fillStyle = '#ffc21a';
+    x.fillRect(0, 0, dw, 42);
+    x.fillStyle = '#0b102c';
+    x.fillText(demo, 16, 31);
+    x.restore();
 
     fit(b.name, mid, 56, b.tag ? 640 : W - 128);
     x.fillText(b.name, 64, 1000);
@@ -206,20 +217,24 @@
     buttons();
   }
 
-  const copy = async () => {
-    let ok = true;
+  // 文字をコピーする。できたら true
+  const copyText = async t => {
     try {
-      await navigator.clipboard.writeText(HOME);
-    } catch (e) {
-      const a = document.createElement('textarea');
-      a.value = HOME;
-      a.style.cssText = 'position:fixed;opacity:0';
-      page.append(a);
-      a.select();
-      ok = document.execCommand('copy');
-      a.remove();
-    }
-    key('copy').textContent = ok ? T('コピーしました') : HOME;
+      await navigator.clipboard.writeText(t);
+      return true;
+    } catch (e) {}
+    const a = document.createElement('textarea');
+    a.value = t;
+    a.style.cssText = 'position:fixed;opacity:0';
+    (document.querySelector('.pop:not([hidden])') || document.body).append(a);
+    a.select();
+    const ok = document.execCommand('copy');
+    a.remove();
+    return ok;
+  };
+  Object.assign(Play, { copyText });
+  const copy = async () => {
+    key('copy').textContent = (await copyText(HOME)) ? T('コピーしました') : HOME;
   };
   page.addEventListener('click', e => {
     const k = e.target.dataset?.k;

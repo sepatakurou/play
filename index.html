@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>せぱたくろう</title>
+<title>せぱたくろう 体験版</title>
 <meta name="description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
-<meta property="og:title" content="เซปักตะกร้อ | Sepak Takraw | せぱたくろう">
+<meta property="og:title" content="เซปักตะกร้อ เดโม | Sepak Takraw Demo | せぱたくろう 体験版">
 <meta property="og:description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sepatakurou.github.io/play/">
@@ -84,7 +84,7 @@
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
 <section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><p id="purse" hidden></p><button id="reel" hidden></button><div class="in">
-  <header><i class="bl"></i><h2 id="mh">せぱたくろう</h2><p id="ms"></p><button id="share" hidden><svg viewBox="0 0 32 32"><path d="M16 2.5 24 11l-2.8 2.8-3.2-3.4V21h-4V10.4l-3.2 3.4L8 11zM5 17h4v8.5h14V17h4v12.5H5z"/></svg><span>シェア</span></button></header>
+  <header><i class="bl"></i><h2 id="mh">せぱたくろう</h2><em id="demo">体験版</em><p id="ms"></p><button id="share" hidden><svg viewBox="0 0 32 32"><path d="M16 2.5 24 11l-2.8 2.8-3.2-3.4V21h-4V10.4l-3.2 3.4L8 11zM5 17h4v8.5h14V17h4v12.5H5z"/></svg><span>シェア</span></button></header>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
   <p id="gain" hidden></p>
@@ -112,6 +112,7 @@
     <div class="row" id="ctl"><h3>操作</h3><div class="seg"><button>スライド</button><button>ボタン</button></div></div>
     <div class="row" id="bgm"><h3>音楽</h3><div class="seg"><button>あり</button><button>なし</button></div></div>
     <div class="row" id="add" hidden><h3>ホーム画面に追加</h3><div class="seg"><button>追加する</button></div><p></p></div>
+    <div class="row" id="move" hidden><h3>引き継ぎ</h3><div class="seg"><button data-k="give">コードを出す</button><button data-k="take">コードを入れる</button></div><p>別のスマホやブラウザに、コインと選手を移せます</p></div>
     <div class="row" id="lang"><h3>言語 / ภาษา / Language</h3><div class="seg" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div></div>
   </div>
   <div class="act">
@@ -179,17 +180,28 @@
     </dl>
   </details>
 </div></section>
-<section id="gate"><div class="logo"><i class="bl"></i><h1 aria-label="せぱたくろう"><b></b><b></b></h1></div>
+<section id="gate"><div class="logo"><i class="bl"></i><h1 aria-label="せぱたくろう"><b></b><b></b></h1><em>体験版</em></div>
   <p id="gs">吉祥寺駅で帰宅する男にだけはなるな!</p>
   <p id="tap">TAP TO START</p>
   <p id="load"><span>体育館を準備しています…</span><i><b></b></i></p>
   <div class="langs" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
 </section>
-<section id="send" hidden role="dialog" aria-modal="true" aria-label="記録をシェア"><div class="pic"><img alt=""></div><div class="way">
+<section id="send" class="pop" hidden role="dialog" aria-modal="true" aria-label="記録をシェア"><div class="pic"><img alt=""></div><div class="way">
   <p></p>
   <button data-k="go">送る</button>
   <button data-k="save">画像を保存</button>
   <button data-k="copy">リンクをコピー</button>
+  <button data-k="end">とじる</button>
+</div></section>
+<section id="code" class="pop" hidden role="dialog" aria-modal="true" aria-label="引き継ぎ"><div class="way">
+  <h3></h3>
+  <output></output>
+  <input type="text" lang="en" maxlength="200" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="引き継ぎコード">
+  <p></p>
+  <table></table>
+  <button data-k="copy">コードをコピー</button>
+  <button data-k="link">リンクをコピー</button>
+  <button data-k="take" disabled>引き継ぐ</button>
   <button data-k="end">とじる</button>
 </div></section>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -348,6 +360,7 @@ addEventListener('error', function (e) {
 <script src="src/shop/trails.js?v=20"></script>
 <script src="src/shop/pictures.js?v=20"></script>
 <script src="src/shop/wardrobe.js?v=20"></script>
+<script src="src/shop/code.js?v=20"></script>
 
 <!-- 描く土台 -->
 <script src="src/screen/game/stage.js?v=20"></script>
@@ -358,6 +371,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/gate.js?v=20"></script>
 <script src="src/screen/install.js?v=20"></script>
 <script src="src/screen/share.js?v=20"></script>
+<script src="src/screen/move.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
 <script src="src/match/mini.js?v=20"></script>

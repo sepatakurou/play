@@ -65,7 +65,7 @@
   function apply() {
     var i;
     html.lang = L.now;
-    document.title = T('せぱたくろう');
+    document.title = T('せぱたくろう') + ' ' + T('体験版');
     for (i = 0; i < texts.length; i++) texts[i][0].nodeValue = T(texts[i][1]);
     for (i = 0; i < attrs.length; i++) attrs[i][0].setAttribute('aria-label', T(attrs[i][1]));
     // うしろに太いふちを重ねるので、同じ字を data-t にも入れる

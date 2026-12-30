@@ -133,6 +133,18 @@
       D.c += n;
       save();
     },
+    // 引き継ぎ（shop/code.js・screen/move.js）：いまの記録を写す、まるごと入れかえる
+    copy() {
+      load();
+      return { ...D, own: [...D.own], team: [...D.team] };
+    },
+    swap({ c, own, uni, trail, team }) {
+      D = { c, own, uni, trail, team };
+      seen = {};
+      save();
+      load();
+      save();
+    },
     can: () => Object.values(LIST).some(l => l.some(o => sells(o) && o.price <= D.c)),
     sheet: im => paint(im, self.TakrawWear.now('uni')),
     num: () => css(self.TakrawWear.now('uni').num),

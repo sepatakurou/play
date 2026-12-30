@@ -85,7 +85,8 @@
   width: 21px;
   fill: currentColor;
 }
-#send {
+/* 画面いっぱいに重ねる窓：シェア（#send）と引き継ぎ（#code） */
+.pop {
   position: fixed;
   inset: 0;
   z-index: 55;
@@ -119,20 +120,23 @@
 #send img:not([src]) {
   visibility: hidden;
 }
-#send .way {
+#send .way,
+#code .way {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 11px;
   width: min(360px, 100%);
 }
-#send p {
+#send p,
+#code p {
   grid-column: 1/-1;
   margin: 0;
   min-height: 1.5em;
   text-align: center;
   font-size: 13px;
 }
-#send .way button {
+#send .way button,
+#code .way button {
   --side: #0b102c;
   min-height: 46px;
   padding: 4px 8px;
@@ -145,7 +149,8 @@
   box-shadow: 0 5px 0 var(--side);
   overflow-wrap: anywhere;
 }
-#send .way button:active {
+#send .way button:active,
+#code .way button:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 var(--side);
 }
@@ -160,6 +165,129 @@
   grid-column: 1;
 }
 #send [data-k="save"]:not([hidden]) ~ [data-k="end"] {
+  grid-column: 1/-1;
+}
+
+/* ---- 引き継ぎコード ---- */
+#menu #move {
+  grid-column: 1/-1;
+}
+#move .seg {
+  gap: 8px;
+  padding: 0;
+  background: none;
+}
+#move .seg button {
+  background: #fff;
+  color: var(--navy);
+}
+#code .way {
+  width: min(400px, 100%);
+}
+#code h3 {
+  grid-column: 1/-1;
+  margin: 0;
+  font: 400 26px/1.4 var(--big);
+  text-align: center;
+}
+:is(:lang(th), :lang(en)) #code h3 {
+  font-weight: 800;
+  font-style: italic;
+}
+#code output {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 0;
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy);
+  font: 700 25px/1.35 Kanit, monospace;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+#code output,
+#code output b,
+#code input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+#code output b {
+  font-weight: inherit;
+}
+#code input {
+  grid-column: 1/-1;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy);
+  /* 16px より小さいと、iPhone が画面を大きくしてしまう */
+  font: 700 17px/1.3 Kanit, monospace;
+  text-align: center;
+  text-transform: uppercase;
+}
+#code input::placeholder {
+  color: #8e94b8;
+  font-weight: 500;
+}
+#code input:focus {
+  outline: 0;
+  border-color: var(--gold);
+}
+#code input.bad {
+  border-color: var(--red);
+}
+#code p {
+  min-height: 0;
+  line-height: 1.55;
+}
+#code p:empty {
+  display: none;
+}
+#code table {
+  grid-column: 1/-1;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  font-size: 14px;
+}
+#code table:empty {
+  display: none;
+}
+#code :is(td, th) {
+  padding: 3px 14px 4px;
+  background: #141a4a;
+  font-weight: 500;
+  text-align: left;
+}
+#code td {
+  width: 27%;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#code td:last-child {
+  color: var(--gold);
+}
+#code .way :is([data-k="copy"], [data-k="take"]) {
+  --side: var(--rust);
+  grid-column: 1/-1;
+  background: var(--gold);
+  font-size: 18px;
+  min-height: 54px;
+}
+#code .way [data-k="take"]:disabled {
+  opacity: 0.4;
+}
+#code:not([data-mode="give"]) :is(output, [data-k="copy"], [data-k="link"]),
+#code:not([data-mode="take"]) :is(input, [data-k="take"]) {
+  display: none;
+}
+#code:not([data-mode="give"]) [data-k="end"],
+#code [data-k="link"][hidden] ~ [data-k="end"] {
   grid-column: 1/-1;
 }
 #send.wait .pic {
@@ -199,6 +327,54 @@
   }
   #send .way {
     width: min(320px, 46%);
+  }
+  /* 引き継ぎ：左に中身、右にコードとボタン */
+  #code {
+    padding-block: 10px;
+  }
+  #code .way {
+    width: min(720px, 100%);
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px 12px;
+    grid-auto-flow: row dense;
+  }
+  #code h3 {
+    font-size: 21px;
+  }
+  #code :is(output, input) {
+    grid-column: 1/3;
+    align-self: center;
+  }
+  #code output {
+    padding: 8px 4px;
+    font-size: 23px;
+  }
+  #code p {
+    grid-column: 1/3;
+    font-size: 12px;
+  }
+  #code table {
+    grid-column: 3/-1;
+    grid-row: 2 / span 3;
+    font-size: 13px;
+  }
+  #code:not([data-mode="give"]) p {
+    grid-row: 3;
+  }
+  #code .way :is([data-k="copy"], [data-k="take"]) {
+    grid-column: 1/3;
+    min-height: 46px;
+  }
+  #code [data-k="end"] {
+    grid-column: 4;
+  }
+  #code:not([data-mode="give"]) [data-k="end"],
+  #code [data-k="link"][hidden] ~ [data-k="end"] {
+    grid-column: 3/-1;
+  }
+  #code[data-mode="done"] :is([data-k="end"], table) {
+    grid-column: 1/-1;
+    grid-row: auto;
   }
 }
 @media (max-height: 385px) and (orientation: landscape) {

@@ -491,8 +491,8 @@ self.TakrawText.en = {
   '追加する': 'Add',
   'アイコンから、すぐに大きな画面で遊べます': 'Open it from an icon and play on a bigger screen',
   'Safari か Chrome で開くと、追加できます': 'Open this page in Safari or Chrome to add it',
-  'Safari の共有ボタンから「ホーム画面に追加」をえらぶ。コインと選手は、追加したほうで新しく始まります':
-    'In Safari, tap Share, then “Add to Home Screen”. Coins and players start fresh in the added app',
+  'Safari の共有ボタンから「ホーム画面に追加」をえらぶ。コインと選手は、引き継ぎコードで移せます':
+    'In Safari, tap Share, then “Add to Home Screen”. Move your coins and players with a transfer code',
   'ブラウザのメニューから「ホーム画面に追加」をえらぶ': 'Choose “Add to Home screen” in the browser menu',
 
   // 毎日のお題・記録のシェア
@@ -526,4 +526,25 @@ self.TakrawText.en = {
   '{0}で{1}回つづいた！ きみは何回つづく？': 'I got {1} in {0}! How many can you do?',
   '{0}の相手に勝った！': 'Won on {0}!',
   'きみは勝てる？': 'Can you win?',
+
+  // 体験版・引き継ぎコード
+  '体験版': 'Demo',
+  '引き継ぎ': 'Move your data',
+  'コードを出す': 'Get a code',
+  'コードを入れる': 'Enter a code',
+  '別のスマホやブラウザに、コインと選手を移せます': 'Move your coins and players to another phone or browser',
+  '引き継ぎコード': 'Transfer code',
+  '引き継ぎました！': 'All moved!',
+  '引き継ぐ': 'Move to this game',
+  'コードをコピー': 'Copy code',
+  'コイン': 'Coins',
+  'もらった選手': 'Players unlocked',
+  'もらった着せ替え': 'Outfits unlocked',
+  'コード': 'Code',
+  '新しいスマホやブラウザの「設定 → コードを入れる」に入れてください。リンクなら、開くだけで入ります':
+    'Enter it in “Settings → Enter a code” on the new phone or browser. With the link, just open it',
+  'いまのコインと持ち物は消えて、コードの中身に入れかわります。最高記録は、多いほうが残ります':
+    'Your current coins and items will be replaced by the ones in the code. The higher best scores are kept',
+  'コードがちがいます。もう一度たしかめてください': "That code isn't right. Please check it again",
+  '24文字のコードか、リンクを貼ってください': 'Paste the 24-letter code or the link',
 };

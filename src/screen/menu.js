@@ -84,6 +84,7 @@
         result: T(w ? '勝ち' : '負け'),
       }[mode]
     );
+    $('#demo').hidden = mode !== 'title';
     text(
       '#ms',
       {
@@ -140,6 +141,7 @@
     $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
     $('#lang').hidden = $('#bgm').hidden = !set;
     Play.addRow(set);
+    Play.moveRow(set);
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
@@ -223,7 +225,7 @@
 
   flow.press = () => {
     if (document.body.classList.contains('gate')) return flow.enter();
-    if (!$('#send').hidden) return;
+    if (document.querySelector('.pop:not([hidden])')) return;
     if (flow.open && flow.ready && Play.age > 0.45 && !go.hidden && !flow.shop()) go.click();
   };
   go.addEventListener('click', () => {

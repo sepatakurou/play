@@ -9,7 +9,6 @@
     name: 'ゾウ',
     type: 'ネットの前の大きな壁',
     price: 1000,
-    soon: true,
     ab: [6, 5, 4, 4, 9],
     job: 'A',
     like: 'roll',
