@@ -1,4 +1,4 @@
-// 予告：ホームの「大会」「オンライン」。まだ遊べないので、押すと絵とひとことだけを見せる
+// 予告：ホームの「ダブルス」「シングルス」「大会」「オンライン」。まだ遊べないので、押すと絵とひとことだけを見せる
 (() => {
   'use strict';
   const { T } = self;
@@ -8,6 +8,8 @@
   const { $ } = Play; // match/play.js
 
   const SOON = {
+    double: { name: 'ダブルス', word: '2人の息を合わせて、広いコートを守りきろう' },
+    single: { name: 'シングルス', word: '1人で受けて、上げて、打つ。いちばん強いのはだれだ' },
     cup: { name: '大会', word: '勝ち進んで、優勝カップをつかもう' },
     online: { name: 'オンライン', word: '友達とも、世界の人とも、ネットごしに勝負' },
   };
@@ -15,10 +17,11 @@
     img = page.querySelector('img');
   const close = () => (page.hidden = true);
 
-  $('#soon').addEventListener('click', e => {
+  const open = e => {
     const b = e.target.closest('button');
     if (!b || !flow.open) return;
     b.blur();
+    if (!b.dataset.k) return; // レグ（3対3）は、いま選ばれている
     const o = SOON[b.dataset.k];
     // 絵は、押したときに初めて読みこむ
     img.src = `app/${b.dataset.k}.jpg`;
@@ -26,7 +29,8 @@
     page.querySelector('h3').textContent = T(o.name);
     page.querySelector('p').textContent = `${T(o.word)}\n${T('いま準備しています。お楽しみに！')}`;
     page.hidden = false;
-  });
+  };
+  for (const q of ['#kind', '#soon']) $(q).addEventListener('click', open);
   img.addEventListener('error', () => img.removeAttribute('src'));
   page.addEventListener('click', e => {
     if (e.target === page || e.target.closest('[data-k]')) close();

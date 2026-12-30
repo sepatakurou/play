@@ -17,21 +17,20 @@
       soon = !own && !W.sells(o);
     box.classList.toggle('soon', soon);
     go.disabled = own || soon || W.coins < o.price;
-    go.textContent = own
+    go.innerHTML = own
       ? T('使っています')
       : soon
-        ? T('正式リリースで使えます！')
+        ? T('正式リリースで使えます！').replace('使え', '<wbr>使え')
         : W.coins < o.price
           ? T('あと{0}コイン', o.price - W.coins)
           : T('{0}コインでもらう', o.price);
   };
   const SPOT = ['サーバー', 'トサー', 'アタッカー'];
-  // 棚に並べる物。選手は、そのポジションの選手だけ。いま使える選手が前、正式リリースを待つ選手がその後ろ。もう持っているほかの選手はさらに後ろに並べ、今までどおり、どのポジションでも使える
+  // 棚に並べる物。いま使える物が前、正式リリースを待つ物がその後ろ。選手は、そのポジションの選手だけ。もう持っているほかの選手はさらに後ろに並べ、今までどおり、どのポジションでも使える
   const JOB = 'STA';
   const stock = () => {
     const l = W.LIST[Play.slot];
-    if (Play.slot !== 'man') return l;
-    const mine = o => !o.job || o.job === JOB[W.pos];
+    const mine = o => Play.slot !== 'man' || !o.job || o.job === JOB[W.pos];
     const sale = o => mine(o) && (W.owns(o) || W.sells(o));
     return [
       ...l.filter(sale),
@@ -107,6 +106,7 @@
         box.scrollLeft = b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2;
     }
     deal();
+    Play.bag(); // 買ったら、右上のコインもすぐ減らす
   }
 
   flow.shop = () => (flow.open && box.dataset.mode === 'shop' ? Play.slot : '');
