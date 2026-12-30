@@ -84,7 +84,7 @@
         result: T(w ? '勝ち' : '負け'),
       }[mode]
     );
-    $('#demo').hidden = mode !== 'title';
+    $('#demo').hidden = $('#soon').hidden = mode !== 'title';
     text(
       '#ms',
       {

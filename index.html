@@ -117,6 +117,10 @@
   </div>
   <div class="act">
     <button id="go" disabled>準備中…</button>
+    <div id="soon" hidden>
+      <button data-k="cup"><svg viewBox="0 0 32 32"><path d="M8 3h16v3h5v4a7 7 0 0 1-6.3 7A8 8 0 0 1 18 20.7V24h4v5H10v-5h4v-3.3A8 8 0 0 1 9.3 17 7 7 0 0 1 3 10V6h5zm0 6H6v1a4 4 0 0 0 2 3.4zm16 0v4.4A4 4 0 0 0 26 10V9z"/></svg><span>大会</span><em>もうすぐ</em></button>
+      <button data-k="online"><svg viewBox="0 0 32 32"><path d="M16 2.5a13.5 13.5 0 1 0 0 27 13.5 13.5 0 0 0 0-27zM12.3 6.2A18 18 0 0 0 10.2 14.5H5.6a10.5 10.5 0 0 1 6.7-8.3zM5.6 17.5h4.6a18 18 0 0 0 2.1 8.3 10.5 10.5 0 0 1-6.7-8.3zM16 26.4c-1.3-1.5-2.6-4.7-2.8-8.9h5.6c-.2 4.2-1.5 7.4-2.8 8.9zm-2.8-11.9c.2-4.2 1.5-7.4 2.8-8.9 1.3 1.5 2.6 4.7 2.8 8.9zm6.5 11.3a18 18 0 0 0 2.1-8.3h4.6a10.5 10.5 0 0 1-6.7 8.3zm2.1-11.3a18 18 0 0 0-2.1-8.3 10.5 10.5 0 0 1 6.7 8.3z"/></svg><span>オンライン</span><em>もうすぐ</em></button>
+    </div>
     <button id="prac" class="sub"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 13 13h-4.2a8.8 8.8 0 1 1-8.8-8.8z"/><path d="M16 11.5a4.5 4.5 0 1 0 4.5 4.5h-3.1L29 6.5 25.5 3z"/></svg><span>練習</span></button>
     <button id="mini" class="sub"><svg viewBox="0 0 32 32"><path d="M10.5 9h11A7.5 7.5 0 0 1 29 16.5a6.5 6.5 0 0 1-11.8 3.8h-2.4A6.5 6.5 0 0 1 3 16.5 7.5 7.5 0 0 1 10.5 9zM9 12.5V15H6.5v2.5H9V20h2.5v-2.5H14V15h-2.5v-2.5zM20 17a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 20 17zm3.5-4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg><span>ミニゲーム</span></button>
     <button id="dress" class="sub"><svg viewBox="0 0 32 32"><path d="M11 4c1.5 2.8 8.5 2.8 10 0l8.5 4.5-3 7.5-3.5-1.4V28H9V14.6L5.5 16l-3-7.5z"/></svg><span>選手と&#8203;着せ替え</span></button>
@@ -202,6 +206,12 @@
   <button data-k="copy">コードをコピー</button>
   <button data-k="link">リンクをコピー</button>
   <button data-k="take" disabled>引き継ぐ</button>
+  <button data-k="end">とじる</button>
+</div></section>
+<section id="tease" class="pop" hidden role="dialog" aria-modal="true"><div class="way">
+  <div class="pic"><img alt=""><em>もうすぐ</em></div>
+  <h3></h3>
+  <p></p>
   <button data-k="end">とじる</button>
 </div></section>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -372,6 +382,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/install.js?v=20"></script>
 <script src="src/screen/share.js?v=20"></script>
 <script src="src/screen/move.js?v=20"></script>
+<script src="src/screen/tease.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
 <script src="src/match/mini.js?v=20"></script>

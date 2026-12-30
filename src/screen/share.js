@@ -255,7 +255,9 @@
     }
   });
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !page.hidden) close();
+    if (e.key !== 'Escape' || page.hidden) return;
+    e.stopImmediatePropagation(); // 試合の Esc（一時停止・再開）まで届かせない
+    close();
   });
 
   // 結果の大きな字の右に出すボタン：ミニゲームのあとと、勝った試合のあと
