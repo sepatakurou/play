@@ -82,6 +82,7 @@
       cuff(c, b, 32, 5);
     },
     // 韓国：晴れ着のそでのような、色の帯
+    // 細い帯は黒。白にすると、白い上着のときに赤・白・青・白・赤とならんで、タイの旗の帯に見える
     ribbon: (c, a, b) => {
       each(c, (m, w) => {
         for (const [y, h, f] of [
@@ -275,7 +276,7 @@
         art: 'ribbon',
         base: 0xd61f2b,
         a: 0x1d3f9e,
-        b: 0xf6f5f0,
+        b: 0x17181c,
         trim: 0x17181c,
         num: 0xffffff,
         low: 0x17181c,
