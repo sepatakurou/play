@@ -196,7 +196,11 @@
     mane(segs, so) {
       const { p, q, t, u } = this,
         dt = so.dt || 0,
-        st = (so.hr ||= segs.map(() => ({ P: V(), W: V(), T: V(), VT: V(), on: false }))),
+        // 別の選手に入れかわって髪の束がふえたら、作り直す（すみの小窓は、前の選手の記憶を持っていることがある）
+        st =
+          so.hr && so.hr.length >= segs.length
+            ? so.hr
+            : (so.hr = segs.map(() => ({ P: V(), W: V(), T: V(), VT: V(), on: false }))),
         T = t[0],
         O = t[1],
         S1 = t[2],

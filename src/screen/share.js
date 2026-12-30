@@ -28,7 +28,9 @@
       };
     }
     const at = rule().need > 1 ? Play.won : Play.sets.at(-1),
-      name = T('{0}の相手に勝った！', T(['やさしい', 'ふつう', 'つよい'][Game.m.level]));
+      name = Play.C
+        ? Play.cup.boast()
+        : T('{0}の相手に勝った！', T(['やさしい', 'ふつう', 'つよい'][Game.m.level]));
     return {
       name,
       big: `${at[0]} – ${at[1]}`,
