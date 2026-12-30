@@ -40,7 +40,7 @@
   };
 
   // はじめて「試合」を押した人にだけ、先に操作をためせることを知らせる
-  const KNOW = 'takraw-know';
+  const KNOW = takrawKey('know');
   const first = () => {
     try {
       return !localStorage.getItem(KNOW);

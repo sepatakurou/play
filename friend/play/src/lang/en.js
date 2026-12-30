@@ -32,25 +32,25 @@ self.TakrawText.en = {
   '丸いスティック': 'Round stick',
   '移動。サーブとスパイクでは、ねらう場所': 'Move. When serving or spiking, it aims.',
   '赤いボタン': 'Red button',
-  'サーブ・スパイク（押したまま、緑で離す）。スパイクは、足が球に当たる直前がいちばん強く、当たるまで押しているとアウト。守りではブロック':
-    'Serve and spike (hold, release in the green). A spike is strongest when you release just before the foot hits the ball; still holding when it hits = out. Block on defence.',
+  'サーブ・スパイク（押したまま、円が光ったら離す）。スパイクは、足が球に当たる直前がいちばん強く、当たるまで押しているとアウト。守りではブロック':
+    'Serve and spike (hold, release when the circle lights up). A spike is strongest when you release just before the foot hits the ball; still holding when it hits = out. Block on defence.',
   '左のボタン': 'Left button',
-  'レシーブ（足もとの輪が緑のとき）と、味方へのトス（長く押すほど高い）':
-    'Receive (when the ring at your feet is green), and set to a teammate (hold longer for a higher ball).',
-  'サーブの緑': 'Green zone on serves',
-  '押すと投げ、そのぶれで緑の場所と幅が変わる。球が高いとおそめ、低いとはやめ。せまい緑で決めるほど、強いサーブになる':
-    'Pressing starts the throw, and the throw shifts the green. High ball: later. Low ball: earlier. The narrower the green, the stronger the serve',
+  'レシーブ（足もとの円が光ったとき）と、味方へのトス（長く押すほど高い）':
+    'Receive (when the circle at your feet lights up), and set to a teammate (hold longer for a higher ball).',
+  'サーブの円': 'Circle on serves',
+  '押すと投げ、そのぶれで円の光る時と長さが変わる。球が高いとおそめ、低いとはやめ。光が短いサーブを決めるほど、強くなる':
+    'Pressing starts the throw, and the throw shifts when the circle lights up and for how long. High ball: later. Low ball: earlier. The shorter the light, the stronger the serve',
   'トスの高さ': 'Set height',
-  'アタックの緑は、少し高めのトスがいちばん広い。低すぎても、高すぎてもせまくなる':
-    'A slightly high set gives the widest green for the spike. Too low or too high makes it narrow',
+  'アタックの円は、少し高めのトスでいちばん長く光る。低すぎても、高すぎても短くなる':
+    'A slightly high set keeps the spike circle lit the longest. Too low or too high makes it short',
   '右のボタン': 'Right button',
-  '自分へのトス。3本目ではフェイント（赤いボタンからすべらせてもよい）。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
-    'Set to yourself. On the third touch, a feint (you can also slide here from the red button). Before a serve, a drop serve that falls just over the net (pull the stick back to land it closer; it always fails outside the green).',
-  '自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。緑を外すと必ず失敗）':
-    'Set to yourself. On the third touch, a feint. Before a serve, a drop serve that falls just over the net (aim back toward yourself to land it closer; it always fails outside the green).',
+  '自分へのトス。3本目ではフェイント（赤いボタンからすべらせてもよい）。サーブの前なら、ネットの手前に落とすフェイントサーブ（スティックを自分側へ引くほど、ネットの近くに落ちる。光を外すと必ず失敗）':
+    'Set to yourself. On the third touch, a feint (you can also slide here from the red button). Before a serve, a drop serve that falls just over the net (pull the stick back to land it closer; it always fails unless the circle is lit).',
+  '自分へのトス。3本目ではフェイント。サーブの前なら、ネットの手前に落とすフェイントサーブ（自分側へ引くほど、ネットの近くに落ちる。光を外すと必ず失敗）':
+    'Set to yourself. On the third touch, a feint. Before a serve, a drop serve that falls just over the net (aim back toward yourself to land it closer; it always fails unless the circle is lit).',
   '相手のフェイントサーブ': 'Opponent’s drop serve',
-  'ゲージが緑に入ったら左のボタン': 'Press the left button when the gauge turns green.',
-  'ゲージが緑に入ったら J': 'Press J when the gauge turns green.',
+  '円が光ったら左のボタン': 'Press the left button when the circle lights up.',
+  '円が光ったら J': 'Press J when the circle lights up.',
   '矢印': 'Arrows',
   '一時停止': 'Paused',
   // コインと着せ替え
@@ -136,7 +136,7 @@ self.TakrawText.en = {
     '{0} touches in 30 points (including {1} rolls and {2} sunbacks). Gap within 3 cm: {3}, largest {4} cm. Misses: {5}. Longest rally: {6} touches.',
   '移動・ねらい': 'Move / aim',
   '味方へレシーブ・トス（長押しで高く）': 'Receive / set to teammate (hold = higher)',
-  'サーブ・スパイク（押して、緑で離す）・ブロック': 'Serve / spike (hold, release in green) / block',
+  'サーブ・スパイク（押して、光ったら離す）・ブロック': 'Serve / spike (hold, release on the light) / block',
   '1・2本目は自分へ、3本目とサーブはフェイント': 'Touch 1–2: to yourself. Touch 3 and serve: feint',
   '後方': 'Behind',
   '中継': 'TV',
@@ -157,8 +157,8 @@ self.TakrawText.en = {
   'トス': 'Set',
   '返球': 'Return',
   '自分へ': 'To me',
-  'セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、ゲージの緑の範囲で離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）':
-    'Sepak takraw court. Arrow keys move and aim. J receives and sets to a teammate (hold longer for a higher set). L receives and sets to yourself. K serves, spikes and blocks. Hold J and press K for a quick attack. L before a serve is a drop serve. For serves and spikes, hold to charge and release in the green part of the gauge: too short hits the net, too long goes out. L on the third touch is a feint, even after you have jumped to spike.',
+  'セパタクローのコート。矢印キーで移動とねらい、J で味方へレシーブとトス（トスは長く押すほど高い）、L で自分へレシーブとトス（続けて自分で触る）、K でサーブ・スパイク・ブロック、J を押したまま K で速攻、サーブの前の L でフェイントサーブ（サーブとスパイクは長く押してため、円が光ったら離す。短いとネット、長すぎると奥へアウト。矢印でねらいを動かし、端へ行きすぎると横へアウト）、3本目の L でフェイント（スパイクで跳んだあとでも切り替えられる）':
+    'Sepak takraw court. Arrow keys move and aim. J receives and sets to a teammate (hold longer for a higher set). L receives and sets to yourself. K serves, spikes and blocks. Hold J and press K for a quick attack. L before a serve is a drop serve. For serves and spikes, hold to charge and release when the circle lights up: too short hits the net, too long goes out. L on the third touch is a feint, even after you have jumped to spike.',
   // 技の名前
   'インサイド': 'Inside kick',
   'インステップ': 'Instep kick',
@@ -266,8 +266,9 @@ self.TakrawText.en = {
   // 練習
   'ミニゲーム': 'Mini-games',
   '連続レシーブ': 'Receive Rush',
-  '休みなく飛んでくる球を、緑で受けつづける': 'Balls keep coming. Receive them all on green',
-  '緑でタップ。外したら終わり': 'Tap on green. One miss ends it',
+  '休みなく飛んでくる球を、円が光るたびに受けつづける':
+    'Balls keep coming. Receive each one when the circle lights up',
+  '光ったらタップ。外したら終わり': 'Tap when it lights up. One miss ends it',
   'グラウンダー': 'Low Pass Rally',
   '2人で低いパス。1人2回さわってつなぐ': 'Low passes between two players, two touches each',
   '受ける、蹴る、の2回タップ': 'Tap twice: receive, then kick',
@@ -301,14 +302,14 @@ self.TakrawText.en = {
   '合図に合わせて跳ぶ': 'Jump on the cue',
   '成功': 'Made',
   '連続': 'Streak',
-  '赤いボタンを押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。スティックで、ねらう場所が変わります':
-    'Hold the red button and the ball is thrown. Release when the gauge is green to land it. Use the stick to aim',
-  'K を押したままにすると、球を投げます。ゲージが緑のときに離すと入ります。矢印で、ねらう場所が変わります':
-    'Hold K and the ball is thrown. Release when the gauge is green to land it. Use the arrows to aim',
-  '足もとの輪が緑になったら、左のボタンで受けます。早いと前へ流れ、おそいと低くそれます':
-    'Press the left button when the ring at your feet turns green. Too early and the ball drifts forward; too late and it goes low and wide.',
-  '足もとの輪が緑になったら、Jで受けます。早いと前へ流れ、おそいと低くそれます':
-    'Press J when the ring at your feet turns green. Too early and the ball drifts forward; too late and it goes low and wide.',
+  '赤いボタンを押したままにすると、球を投げます。円が光ったときに離すと入ります。スティックで、ねらう場所が変わります':
+    'Hold the red button and the ball is thrown. Release when the circle lights up to land it. Use the stick to aim',
+  'K を押したままにすると、球を投げます。円が光ったときに離すと入ります。矢印で、ねらう場所が変わります':
+    'Hold K and the ball is thrown. Release when the circle lights up to land it. Use the arrows to aim',
+  '足もとの円が光ったら、左のボタンで受けます。早いと前へ流れ、おそいと低くそれます':
+    'Press the left button when the circle at your feet lights up. Too early and the ball drifts forward; too late and it goes low and wide.',
+  '足もとの円が光ったら、Jで受けます。早いと前へ流れ、おそいと低くそれます':
+    'Press J when the circle at your feet lights up. Too early and the ball drifts forward; too late and it goes low and wide.',
   '投げられた球を、左のボタンで味方へトス。長く押すほど高く上がります':
     'Set the thrown ball to a teammate with the left button. Hold longer for a higher set.',
   '投げられた球を、J で味方へトス。長く押すほど高く上がります':
@@ -323,14 +324,14 @@ self.TakrawText.en = {
     'On the third touch, press L to drop the ball softly over the net.',
   '「いまだ！」が出たら、赤いボタンで跳びます': 'When “Now!” appears, press the red button to jump.',
   '「いま K！」が出たら、K で跳びます': 'When “K now!” appears, press K to jump.',
-  'スティックを自分側へ引きながら、右のボタンを長押し。せまい緑で離します。外すとネットかアウト':
-    'Pull the stick back and hold the right button. Release in the narrow green, or it goes into the net or out.',
-  '@ を押しながら、L を長押し。せまい緑で離します。外すとネットかアウト':
-    'Hold @ and L together. Release in the narrow green, or it goes into the net or out.',
-  'ゲージが緑に入ったら、左のボタンを押します。早くても、おそくても乱れます':
-    'Press the left button when the gauge turns green. Too early or too late and the ball goes wild.',
-  'ゲージが緑に入ったら、J を押します。早くても、おそくても乱れます':
-    'Press J when the gauge turns green. Too early or too late and the ball goes wild.',
+  'スティックを自分側へ引きながら、右のボタンを長押し。円が短く光るあいだに離します。外すとネットかアウト':
+    'Pull the stick back and hold the right button. Release during the short light, or it goes into the net or out.',
+  '@ を押しながら、L を長押し。円が短く光るあいだに離します。外すとネットかアウト':
+    'Hold @ and L together. Release during the short light, or it goes into the net or out.',
+  '円が光ったら、左のボタンを押します。早くても、おそくても乱れます':
+    'Press the left button when the circle lights up. Too early or too late and the ball goes wild.',
+  '円が光ったら、J を押します。早くても、おそくても乱れます':
+    'Press J when the circle lights up. Too early or too late and the ball goes wild.',
   '離すのが早くてネット': 'Released too early: net',
   '離すのがおそくてアウト': 'Released too late: out',
   '端をねらいすぎてアウト': 'Aimed too wide: out',
@@ -370,11 +371,11 @@ self.TakrawText.en = {
   ' 連続{0}本': ' ({0} in a row)',
   // 速攻
   '左から赤へすべらせる': 'Slide from left to red',
-  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。指は、ゲージが緑のときに離す':
-    'Quick attack. The spiker waits at the net and hits a low set right away. Lift your finger when the gauge is green.',
+  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。指は、円が光ったときに離す':
+    'Quick attack. The spiker waits at the net and hits a low set right away. Lift your finger when the circle lights up.',
   'J を押したまま K': 'Hold J, then K',
-  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。K は、ゲージが緑のときに離す':
-    'Quick attack. The spiker waits at the net and hits a low set right away. Release K when the gauge is green.',
+  '速攻。アタッカーがネット際で待ち、低いトスをすぐに打つ。K は、円が光ったときに離す':
+    'Quick attack. The spiker waits at the net and hits a low set right away. Release K when the circle lights up.',
   'あなたの番': 'Your turn',
   'フェイントアタック': 'Drop attack',
   '強打と見せて、手前へ': 'Fake the smash, drop it short',
@@ -386,10 +387,10 @@ self.TakrawText.en = {
   'K を離す！': 'Release K!',
   '速攻': 'Quick',
   '低いトスをすぐ打つ': 'Hit a low set right away',
-  '左のボタンを押したまま、赤いボタンへ指をすべらせます。アタッカーが跳んで、ゲージが緑のときに離します':
-    'Hold the left button and slide your finger to the red one. Lift it when the spiker jumps and the gauge is green.',
-  'J を押したまま K を押します。アタッカーが跳んで、ゲージが緑のときに K を離します':
-    'Hold J and press K. Release K when the spiker jumps and the gauge is green.',
+  '左のボタンを押したまま、赤いボタンへ指をすべらせます。アタッカーが跳んで、円が光ったときに離します':
+    'Hold the left button and slide your finger to the red one. Lift it when the spiker jumps and the circle lights up.',
+  'J を押したまま K を押します。アタッカーが跳んで、円が光ったときに K を離します':
+    'Hold J and press K. Release K when the spiker jumps and the circle lights up.',
   '速攻成功！': 'Nice quick!',
   'トスの前に、赤いボタンへすべらせよう': 'Slide to the red button before the set',
   'トスの前に、J を押したまま K': 'Before the set, hold J and press K',
@@ -432,19 +433,19 @@ self.TakrawText.en = {
   '投げる': 'Toss up',
   '画面の左がわを押したまま動かす': 'Hold the left side of the screen and drag',
   '矢印キー': 'Arrow keys',
-  'タップで投げ、円が緑のときに上へはじく。左右でコース、速くはじくほど深く入る。下へはじくと、ネットの手前に落とすフェイントサーブ':
-    'Tap to toss the ball up, then flick up while the ring is green. Flick left or right to aim, faster to go deeper. Flick down for a drop serve just over the net',
-  '円が緑になったらタップ。ぴったりだと金色に光り、きれいに上がる':
-    'Tap when the ring turns green. Perfect timing flashes gold and gives a clean pass',
+  'タップで投げ、円が光ったら上へはじく。左右でコース、速くはじくほど深く入る。下へはじくと、ネットの手前に落とすフェイントサーブ':
+    'Tap to toss the ball up, then flick up when the circle lights up. Flick left or right to aim, faster to go deeper. Flick down for a drop serve just over the net',
+  '円が白く光ったらタップ。ぴったりだと金色に広がり、きれいに上がる':
+    'Tap when the circle lights up white. Perfect timing spreads gold and gives a clean pass',
   '上へスライド。短くはじくと速攻、長いほど高いトス。左右でコース。下へスライドすると自分へ':
     'Swipe up. A short flick is a quick attack, a longer swipe is a higher set. Left or right to aim. Swipe down to keep it yourself',
   '足が球に当たる瞬間に上へはじく。左右でコース。下へはじくとフェイント':
     'Flick up the moment the foot meets the ball. Left or right to aim. Flick down to feint',
   '相手が打つ瞬間に上へはじく': 'Flick up the moment they hit',
   'タップで投げる': 'Tap to toss',
-  '▲ 緑で上へはじく': '▲ Flick up on green',
-  '▼ 緑で下へはじく': '▼ Flick down on green',
-  '緑でタップ': 'Tap on green',
+  '▲ 光ったら上へはじく': '▲ Flick up on the light',
+  '▼ 光ったら下へはじく': '▼ Flick down on the light',
+  '光ったらタップ': 'Tap when it lights up',
   '▲ 上へスライドでトス': '▲ Swipe up to set',
   '▲ 短くはじく': '▲ Short flick',
   '▼ 下へはじく': '▼ Flick down',
@@ -454,7 +455,7 @@ self.TakrawText.en = {
   '高め': 'High',
   'リプレイ': 'REPLAY',
   'タイミングを合わせる': 'Match the timing',
-  '緑の範囲をねらう': 'Aim for the green',
+  '円が光るあいだをねらう': 'Aim for while the circle is lit',
   '早くてネット': 'Too early, into the net',
   'おそくてアウト': 'Too late, out',
   'トスで、上へ短くはじこう': 'Use a short flick up to set',
@@ -462,11 +463,11 @@ self.TakrawText.en = {
   '3本目は下へはじこう': 'Flick down on the 3rd touch',
   '合図で上へはじこう': 'Flick up on the signal',
   '上へスライドでトス': 'Swipe up to set',
-  '緑でタップしよう': 'Tap on green',
-  'タップで球を投げ、円が緑になったら上へはじきます。左右にはじくとコース、速くはじくほど深く入ります':
-    'Tap to toss the ball, then flick up when the ring turns green. Flick left or right to aim, faster to go deeper',
-  '円が緑になったらタップ。早いと前へ流れ、おそいと低くそれます。ぴったりだと金色に光ります':
-    'Tap when the ring turns green. Too early drifts forward, too late stays low. Perfect timing flashes gold',
+  '光ったらタップしよう': 'Tap when it lights up',
+  'タップで球を投げ、円が光ったら上へはじきます。左右にはじくとコース、速くはじくほど深く入ります':
+    'Tap to toss the ball, then flick up when the circle lights up. Flick left or right to aim, faster to go deeper',
+  '円が白く光ったらタップ。早いと前へ流れ、おそいと低くそれます。ぴったりだと金色に広がります':
+    'Tap when the circle lights up white. Too early drifts forward, too late stays low. Perfect timing spreads gold',
   '投げられた球を、上へスライドして味方へトス。長くスライドするほど高く上がります':
     'Swipe up to set the thrown ball to a teammate. The longer the swipe, the higher the set',
   'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいと空振り':
@@ -476,10 +477,10 @@ self.TakrawText.en = {
   '3本目は下へはじきます。ネットの向こうへ、ふんわり落とします':
     'Flick down on the 3rd touch to drop it softly over the net',
   '「いま！」が出たら、上へはじいて跳びます': 'When “Now!” appears, flick up to jump',
-  'タップで投げ、せまい緑のときに下へはじきます。ゆっくりはじくほど、ネットの近くに落ちます。外すとネットかアウト':
-    'Tap to toss, then flick down in the narrow green. The slower the flick, the closer to the net it lands. Miss and it is net or out',
-  '低くふんわり来るサーブです。円が緑に入ったらタップ。早くても、おそくても乱れます':
-    'This serve floats in low. Tap when the ring turns green. Too early or too late and the pass is shaky',
+  'タップで投げ、円が短く光るあいだに下へはじきます。ゆっくりはじくほど、ネットの近くに落ちます。外すとネットかアウト':
+    'Tap to toss, then flick down during the short light. The slower the flick, the closer to the net it lands. Miss and it is net or out',
+  '低くふんわり来るサーブです。円が光ったらタップ。早くても、おそくても乱れます':
+    'This serve floats in low. Tap when the circle lights up. Too early or too late and the pass is shaky',
 
   // はじめての人・ホーム画面に追加
   'はじめて遊ぶ？': 'First time?',
@@ -501,7 +502,7 @@ self.TakrawText.en = {
   'アタックで{0}点とる': 'Score {0} with spikes',
   '連続レシーブで{0}回つづける': 'Reach {0} in Receive Rush',
   'フェイントで{0}点とる': 'Score {0} with feints',
-  '緑でレシーブを{0}回': 'Receive on green {0} times',
+  '光ったときにレシーブを{0}回': 'Receive {0} times when the circle lights up',
   'ロールで{0}点とる': 'Score {0} with roll spikes',
   '試合に{0}回勝つ': 'Win {0} match',
   'サーブで{0}点とる': 'Score {0} with serves',

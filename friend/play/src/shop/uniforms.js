@@ -155,7 +155,7 @@
     },
   };
 
-  // base=上着、a・b=柄の色、trim=ふちどり、num=番号、low=短パン、hem=短パンのふち、shoe=くつ、sock=くつ下、soon=予告だけ（正式リリースまでもらえない。もう持っている人は、そのまま着られる）
+  // base=上着、a・b=柄の色、trim=ふちどり、num=番号、low=短パン、hem=短パンのふち、shoe=くつ、sock=くつ下、soon=体験版（src/edition.js）では予告だけで、着られない
   const UNI = [
     {
       id: 'uniform_home',

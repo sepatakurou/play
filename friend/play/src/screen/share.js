@@ -9,7 +9,8 @@
   const { $, box, soft, rule } = Play; // match/play.js
   const { ios, inside, framed } = Play; // screen/install.js
 
-  const HOME = 'https://sepatakurou.github.io/play/';
+  // 見た人が開くページ。どちらの版から送っても、体験版へ案内する
+  const HOME = 'https://sepatakurou.github.io/play/demo/';
   const W = 1080,
     H = 1350;
 
@@ -105,16 +106,18 @@
     x.strokeText(logo, 152, 107);
     x.fillText(logo, 152, 107);
     // 「体験版」の札
-    x.font = ja ? '800 27px "M PLUS 1", sans-serif' : '700 29px Kanit, sans-serif';
-    const demo = T('体験版'),
-      dw = x.measureText(demo).width + 32;
-    x.save();
-    x.transform(1, 0, -0.18, 1, 162, 126);
-    x.fillStyle = '#ffc21a';
-    x.fillRect(0, 0, dw, 42);
-    x.fillStyle = '#0b102c';
-    x.fillText(demo, 16, 31);
-    x.restore();
+    if (TakrawDemo) {
+      x.font = ja ? '800 27px "M PLUS 1", sans-serif' : '700 29px Kanit, sans-serif';
+      const demo = T('体験版'),
+        dw = x.measureText(demo).width + 32;
+      x.save();
+      x.transform(1, 0, -0.18, 1, 162, 126);
+      x.fillStyle = '#ffc21a';
+      x.fillRect(0, 0, dw, 42);
+      x.fillStyle = '#0b102c';
+      x.fillText(demo, 16, 31);
+      x.restore();
+    }
 
     fit(b.name, mid, 56, b.tag ? 640 : W - 128);
     x.fillText(b.name, 64, 1000);

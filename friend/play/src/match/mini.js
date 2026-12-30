@@ -13,8 +13,8 @@
   const GAMES = {
     rush: {
       name: '連続レシーブ',
-      note: '休みなく飛んでくる球を、緑で受けつづける',
-      how: '緑でタップ。外したら終わり',
+      note: '休みなく飛んでくる球を、円が光るたびに受けつづける',
+      how: '光ったらタップ。外したら終わり',
       pay: 0.4,
       most: 30,
     },
@@ -29,7 +29,7 @@
   const DAY = 100; // 1日にもらえるコイン
 
   // 記録：{ best: { rush, ground }, day: '日付', got: きょうもらったコイン }
-  const KEY = 'takraw-mini';
+  const KEY = takrawKey('mini');
   const today = () => new Date().toLocaleDateString('sv');
   const load = () => {
     let o = null;

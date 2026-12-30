@@ -65,7 +65,7 @@
   function apply() {
     var i;
     html.lang = L.now;
-    document.title = T('せぱたくろう') + ' ' + T('体験版');
+    document.title = T('せぱたくろう') + (TakrawDemo ? ' ' + T('体験版') : '');
     for (i = 0; i < texts.length; i++) texts[i][0].nodeValue = T(texts[i][1]);
     for (i = 0; i < attrs.length; i++) attrs[i][0].setAttribute('aria-label', T(attrs[i][1]));
     // うしろに太いふちを重ねるので、同じ字を data-t にも入れる
@@ -76,7 +76,7 @@
     }
     // ホーム画面に追加したときの名前も、この言葉にする
     var m = document.getElementById('app');
-    if (m) m.href = 'app/' + L.now + '.json';
+    if (m) m.href = 'app/' + (TakrawDemo ? 'demo-' : '') + L.now + '.json';
     var b = document.querySelectorAll('[data-l]');
     for (i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l') === L.now);
   }
@@ -88,7 +88,14 @@
     } catch (e) {}
     if (/[?&]lang=/.test(location.search))
       try {
-        history.replaceState(null, '', location.pathname + location.hash);
+        // lang だけを消す（体験版の demo は残す）
+        history.replaceState(
+          null,
+          '',
+          location.pathname +
+            location.search.replace(/([?&])lang=[^&]*&?/, '$1').replace(/[?&]$/, '') +
+            location.hash
+        );
       } catch (e) {}
     apply();
     if (L.change) L.change();

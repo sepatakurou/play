@@ -14,7 +14,7 @@
     { k: 'spike', n: 5, t: 'アタックで{0}点とる' },
     { k: 'rush', n: 10, t: '連続レシーブで{0}回つづける', top: true },
     { k: 'feint', n: 3, t: 'フェイントで{0}点とる' },
-    { k: 'recv', n: 8, t: '緑でレシーブを{0}回' },
+    { k: 'recv', n: 8, t: '光ったときにレシーブを{0}回' },
     { k: 'roll', n: 3, t: 'ロールで{0}点とる' },
     { k: 'win', n: 1, t: '試合に{0}回勝つ' },
     { k: 'serve', n: 2, t: 'サーブで{0}点とる' },
@@ -27,7 +27,7 @@
     SCIS = ['fall', 'scis'];
 
   // 記録：{ day: '日付', n: いまの数, ok: もらったか }
-  const KEY = 'takraw-day';
+  const KEY = takrawKey('day');
   const today = () => new Date().toLocaleDateString('sv');
   const quest = () => LIST[Math.floor(Date.parse(today()) / 864e5) % LIST.length];
   const load = () => {

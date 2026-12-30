@@ -9,7 +9,7 @@
   const { TRAIL, shade } = Wear; // shop/trails.js
   const { paint, thumb } = Wear; // shop/pictures.js
 
-  const KEY = 'takraw-wear';
+  const KEY = takrawKey('wear');
 
   // 試合の長さ（5点・1セット・3セット）ごとのコイン：[勝ち, 負け]
   const PAY = [
@@ -62,9 +62,11 @@
       localStorage.setItem(KEY, JSON.stringify(D));
     } catch (x) {}
   };
-  const owns = o => !o.price || D.own.includes(o.id);
-  // いまコインでもらえるか（soon は正式リリースまでもらえない）
-  const sells = o => !owns(o) && !o.soon;
+  // 体験版では使えない物（引き継ぎコードで持ってきても、全部入りで開くまでは使えない）
+  const locked = o => TakrawDemo && !!o.soon;
+  const owns = o => !o.price || (D.own.includes(o.id) && !locked(o));
+  // いまコインでもらえるか
+  const sells = o => !owns(o) && !locked(o);
   load();
   const api = {
     PAY,
