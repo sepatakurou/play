@@ -127,6 +127,8 @@
     $('#gain').innerHTML = `<b>${Play.coin('+' + gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
     $('#dress').hidden = !home && mode !== 'result';
     bag();
+    Play.daily.paint(mode);
+    Play.shareButton(mode);
     $('#opt').hidden = big || shop || mode === 'first' || mode === 'done' || mode === 'mini' || end || !!G;
     $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
@@ -221,6 +223,7 @@
 
   flow.press = () => {
     if (document.body.classList.contains('gate')) return flow.enter();
+    if (!$('#send').hidden) return;
     if (flow.open && flow.ready && Play.age > 0.45 && !go.hidden && !flow.shop()) go.click();
   };
   go.addEventListener('click', () => {

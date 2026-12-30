@@ -21,6 +21,7 @@
     Play.won = [0, 0];
     Play.gain = 0;
     Play.tal = blank();
+    Play.daily.fresh();
     Play.said = '';
     Play.wait = 0;
     flow.mode = 'play';
@@ -97,15 +98,20 @@
                 ? 'spike'
                 : '',
         i: m.all.indexOf(e.p),
+        type: e.type,
+        quick: e.quick,
       };
       if (L.last.k === 'spike') L.fast[s] = Math.max(L.fast[s], e.speed);
-    } else if (e.t === 'block') L.last = { s: e.side > 0 ? 1 : 0, k: 'block', i: m.all.indexOf(e.p) };
-    else if (e.t === 'point') {
+    } else if (e.t === 'block') {
+      L.last = { s: e.side > 0 ? 1 : 0, k: 'block', i: m.all.indexOf(e.p) };
+      if (e.side < 0) Play.daily.count('touch');
+    } else if (e.t === 'point') {
       const lost = m.touch.side !== e.w && m.touch.n > 1 /* 相手が拾ったあとに乱れた */,
         own = L.last && L.last.s === e.w ? L.last : L.shot?.s === e.w ? L.shot : null,
         k = !lost && !['out', 'net', 'under'].includes(e.why) && own?.k ? own.k : 'miss';
       L.by[e.w][k] = (L.by[e.w][k] || 0) + 1;
       if (k !== 'miss' && own.i >= 0) L.man[own.i]++;
+      if (k !== 'miss' && e.w === 0) Play.daily.point(k, own);
       // 1点の重さ：喜び方と歓声が変わる。セットを取った1点は、いちばん重い
       e.big = m.big = e.over
         ? 2
@@ -129,6 +135,7 @@
         if (e.final) {
           e.big = m.big = 0;
           Play.gain = W.earn(flow.len, e.w === 0);
+          if (e.w === 0) Play.daily.count('win');
         }
         Play.wait = e.final ? 3.6 : 2.8;
         Play.hurry = false;
@@ -140,6 +147,8 @@
           `${m.score[0]} – ${m.score[1]}`,
         ];
       }
+    } else if (e.t === 'timing') {
+      if (e.recv && e.res === 'good') Play.daily.count('recv');
     } else if (e.t === 'hold') {
       const n = near(m),
         g = m.goalPts,

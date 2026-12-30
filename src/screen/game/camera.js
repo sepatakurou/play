@@ -44,6 +44,8 @@
   };
 
   function camera(dt) {
+    // 記録のシェアに使う写真（photo.js）は、決めた所から写す
+    if (Game.snap) return Game.snap();
     const b = Game.m.ball.p,
       r = LITE ? Game.pr : panel.getBoundingClientRect(),
       wide = !Game.cnr && r.width > 0 && r.width < Game.W * 0.7,

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="src/screen/style/ball.css?v=20">
 <link rel="stylesheet" href="src/screen/style/menu.css?v=20">
 <link rel="stylesheet" href="src/screen/style/gate.css?v=20">
+<link rel="stylesheet" href="src/screen/style/daily-share.css?v=20">
 <link rel="stylesheet" href="src/screen/style/small-screens.css?v=20">
 <link rel="stylesheet" href="src/screen/style/slide.css?v=20">
 </head>
@@ -83,7 +84,7 @@
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
 <section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><p id="purse" hidden></p><button id="reel" hidden></button><div class="in">
-  <header><i class="bl"></i><h2 id="mh">せぱたくろう</h2><p id="ms"></p></header>
+  <header><i class="bl"></i><h2 id="mh">せぱたくろう</h2><p id="ms"></p><button id="share" hidden><svg viewBox="0 0 32 32"><path d="M16 2.5 24 11l-2.8 2.8-3.2-3.4V21h-4V10.4l-3.2 3.4L8 11zM5 17h4v8.5h14V17h4v12.5H5z"/></svg><span>シェア</span></button></header>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
   <p id="gain" hidden></p>
@@ -102,6 +103,7 @@
   </div>
   <div id="card" hidden></div>
   <div id="wear" hidden></div>
+  <button id="day" hidden></button>
   <div id="opt">
     <div class="row"><h3>相手の強さ</h3><div class="seg" id="lv"><button>やさしい</button><button>ふつう</button><button>つよい</button></div></div>
     <div class="row" id="len"><h3>試合の長さ</h3><div class="seg" id="ln"><button>5点</button><button>1セット</button><button>3セット</button></div></div>
@@ -183,6 +185,13 @@
   <p id="load"><span>体育館を準備しています…</span><i><b></b></i></p>
   <div class="langs" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
 </section>
+<section id="send" hidden role="dialog" aria-modal="true" aria-label="記録をシェア"><div class="pic"><img alt=""></div><div class="way">
+  <p></p>
+  <button data-k="go">送る</button>
+  <button data-k="save">画像を保存</button>
+  <button data-k="copy">リンクをコピー</button>
+  <button data-k="end">とじる</button>
+</div></section>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- 言葉。始められないときの案内にも使うので、いちばん先に読む -->
 <script src="src/lang/en.js?v=20"></script>
@@ -348,9 +357,11 @@ addEventListener('error', function (e) {
 <script src="src/screen/menu.js?v=20"></script>
 <script src="src/screen/gate.js?v=20"></script>
 <script src="src/screen/install.js?v=20"></script>
+<script src="src/screen/share.js?v=20"></script>
 <script src="src/shop/shelf.js?v=20"></script>
 <script src="src/match/drills.js?v=20"></script>
 <script src="src/match/mini.js?v=20"></script>
+<script src="src/match/daily.js?v=20"></script>
 <script src="src/match/sets.js?v=20"></script>
 
 <!-- 試合の画面 -->
@@ -377,6 +388,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/game/coach.js?v=20"></script>
 <script src="src/screen/game/loop.js?v=20"></script>
 <script src="src/screen/game/draw.js?v=20"></script>
+<script src="src/screen/game/photo.js?v=20"></script>
 <script src="src/screen/game/boot.js?v=20"></script>
 </body>
 </html>

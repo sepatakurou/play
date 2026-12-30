@@ -47,6 +47,8 @@
     ask = null;
     row.hidden = true;
   });
+  // inside = SNS のアプリの中の画面か。送る画面（share.js）でも使う
+  Object.assign(Play, { ios, inside, framed });
   btn.addEventListener('click', () => {
     if (!ask) return;
     ask.prompt();
