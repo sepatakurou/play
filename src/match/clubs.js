@@ -67,8 +67,8 @@
     },
     {
       id: 'ember',
-      name: 'チリフォックス',
-      short: 'チリ',
+      name: '激辛フォックス',
+      short: '激辛',
       kit: 'uniform_ember',
       rank: 6,
       star: [2, 'man_tiger'],
