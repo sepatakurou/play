@@ -1,4 +1,4 @@
-// 画面の切りかえ：ホーム・設定・一時停止・セットの合間・結果。中央の大きな文字もここ
+// 画面の切りかえ：ホーム・はじめての人への案内・設定・一時停止・セットの合間・結果。中央の大きな文字もここ
 (() => {
   'use strict';
   const { T } = self;
@@ -39,7 +39,22 @@
     $('#dress').classList.toggle('can', W.can());
   };
 
-  // 画面を出す：title / set / drill / mini / shop / pause / break / result / done / over（ミニゲームの終わり）
+  // はじめて「試合」を押した人にだけ、先に操作をためせることを知らせる
+  const KNOW = 'takraw-know';
+  const first = () => {
+    try {
+      return !localStorage.getItem(KNOW);
+    } catch (e) {
+      return false;
+    }
+  };
+  const know = () => {
+    try {
+      localStorage.setItem(KNOW, 1);
+    } catch (e) {}
+  };
+
+  // 画面を出す：title / first（はじめての人）/ set / drill / mini / shop / pause / break / result / done / over（ミニゲームの終わり）
 
   function show(mode) {
     flow.open = true;
@@ -57,6 +72,7 @@
       '#mh',
       {
         title: T('せぱたくろう'),
+        first: T('はじめて遊ぶ？'),
         set: T('設定'),
         drill: T('練習'),
         mini: T('ミニゲーム'),
@@ -72,6 +88,7 @@
       '#ms',
       {
         title: '',
+        first: T('サーブからブロックまで、7つの操作を1つずつためせます'),
         set: '',
         drill: '',
         shop: '',
@@ -110,7 +127,7 @@
     $('#gain').innerHTML = `<b>${Play.coin('+' + gain)}</b><span>${T('いま{0}コイン', W.coins)}</span>`;
     $('#dress').hidden = !home && mode !== 'result';
     bag();
-    $('#opt').hidden = big || shop || mode === 'done' || mode === 'mini' || end || !!G;
+    $('#opt').hidden = big || shop || mode === 'first' || mode === 'done' || mode === 'mini' || end || !!G;
     $('#lv').parentNode.hidden = set;
     $('#drills').hidden = mode !== 'drill';
     $('#games').hidden = mode !== 'mini';
@@ -120,12 +137,14 @@
     tip.hidden = true;
     $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
     $('#lang').hidden = $('#bgm').hidden = !set;
+    Play.addRow(set);
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
     go.textContent = flow.ready
       ? {
           title: T('試合'),
+          first: T('操作をためす'),
           pause: T('つづける'),
           break: T('第{0}セットへ', Play.sets.length + 1),
           result: T('もう一度'),
@@ -137,15 +156,17 @@
     if (shop) Play.shelf();
     alt.hidden = home;
     alt.textContent = T(
-      mode === 'break'
-        ? '試合をやめる'
-        : mode === 'drill' || mode === 'mini' || shop || set
-          ? 'もどる'
-          : G
-            ? 'ミニゲームを選ぶ'
-            : Play.D && (mode === 'pause' || mode === 'done')
-              ? '練習を選ぶ'
-              : 'ホームへ'
+      mode === 'first'
+        ? 'すぐに試合'
+        : mode === 'break'
+          ? '試合をやめる'
+          : mode === 'drill' || mode === 'mini' || shop || set
+            ? 'もどる'
+            : G
+              ? 'ミニゲームを選ぶ'
+              : Play.D && (mode === 'pause' || mode === 'done')
+                ? '練習を選ぶ'
+                : 'ホームへ'
     );
     $('#again').textContent = T(
       !Play.D
@@ -159,7 +180,7 @@
     $('#again').hidden = mode !== 'pause';
     box.scrollTop = 0;
     (soft || go.hidden || shop ? box : go).focus({ preventScroll: true });
-    Play.hook.quiet(mode === 'drill' || mode === 'mini' || shop || set ? 'title' : mode);
+    Play.hook.quiet(mode === 'first' || mode === 'drill' || mode === 'mini' || shop || set ? 'title' : mode);
   }
 
   function hide() {
@@ -210,7 +231,9 @@
         Play.hook.got();
         Play.shelf();
       }
-    } else if (k === 'title' || k === 'result') wipe(flow.start);
+    } else if (k === 'title' && first()) show('first');
+    else if (k === 'first') wipe(() => Play.drill('tut'));
+    else if (k === 'title' || k === 'result') wipe(flow.start);
     else if (k === 'over') wipe(() => Play.mini.start(Play.G.k));
     else if (k === 'done') wipe(() => (Play.D.id === 'tut' ? flow.start() : Play.drill(Play.D.id)));
     else if (k === 'pause') hide();
@@ -228,6 +251,10 @@
     }
   });
   alt.addEventListener('click', () => {
+    if (box.dataset.mode === 'first') {
+      know();
+      return wipe(flow.start);
+    }
     // ロッカールームの中での切りかえは、そのまま。コートからもどるときは、帯をはさむ
     const f = () => (Play.G ? Play.mini.choose() : Play.D ? Play.pickDrill() : flow.title());
     flow.mode === 'title' ? f() : wipe(f);
@@ -288,5 +315,5 @@
   };
   flow.huddle = () => box.dataset.mode === 'result' && flow.open;
 
-  Object.assign(Play, { show, hide, banner, pick });
+  Object.assign(Play, { show, hide, banner, pick, know });
 })();

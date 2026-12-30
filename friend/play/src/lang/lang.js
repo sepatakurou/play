@@ -6,6 +6,8 @@
     html = document.documentElement,
     texts = [],
     attrs = [],
+    // タイトル画面のロゴの2行。読み込みの途中から出しておく
+    LOGO = { ja: ['せぱ', 'たくろう'], th: ['เซปัก', 'ตะกร้อ'], en: ['Sepak', 'Takraw'] },
     L = { now: 'ja', miss: {}, dict: DICT, change: null };
   function ok(l) {
     return l === 'ja' || l === 'th' || l === 'en';
@@ -66,6 +68,15 @@
     document.title = T('せぱたくろう');
     for (i = 0; i < texts.length; i++) texts[i][0].nodeValue = T(texts[i][1]);
     for (i = 0; i < attrs.length; i++) attrs[i][0].setAttribute('aria-label', T(attrs[i][1]));
+    // うしろに太いふちを重ねるので、同じ字を data-t にも入れる
+    var h = document.querySelectorAll('#gate h1 b');
+    for (i = 0; i < h.length; i++) {
+      h[i].textContent = LOGO[L.now][i];
+      h[i].setAttribute('data-t', LOGO[L.now][i]);
+    }
+    // ホーム画面に追加したときの名前も、この言葉にする
+    var m = document.getElementById('app');
+    if (m) m.href = 'app/' + L.now + '.json';
     var b = document.querySelectorAll('[data-l]');
     for (i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l') === L.now);
   }

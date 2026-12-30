@@ -137,6 +137,7 @@
   const drill = id => {
     Play.G = null;
     Play.D = { id, step: 0 };
+    if (id === 'tut') Play.know();
     load(id === 'tut' ? TUT[0] : id);
   };
   // 速攻のお手本が終わって、自分の番（screen/game/coach.js）
@@ -176,7 +177,6 @@
   // 言葉を変えたとき
   flow.relang = () => {
     menu();
-    Play.logo();
     if (flow.open) show(box.dataset.mode);
     else flow.tip();
   };
