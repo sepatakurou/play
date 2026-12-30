@@ -1,0 +1,303 @@
+/* スライド操作の画面：指を読む面、指のあと、スティック、タイミングの円。ボタンがないぶん、コートを広く見せる */
+#touch {
+  position: fixed;
+  inset: 0;
+  display: none;
+  touch-action: none;
+}
+body.slide:not(.menu) #touch {
+  display: block;
+}
+#touch * {
+  pointer-events: none;
+}
+#fstick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+#fstick.on {
+  opacity: 1;
+}
+#fstick::before {
+  content: "";
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  margin: -58px;
+  border-radius: 50%;
+  background: #0b102c3d;
+  box-shadow: inset 0 0 0 2.5px #ffffffa6;
+}
+#fstick i {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  margin: -25px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #0b102c66;
+}
+#swipe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  fill: #ffc91f;
+  filter: drop-shadow(0 0 5px #ffb30099);
+}
+#swipe.dn {
+  fill: #35d6ff;
+  filter: drop-shadow(0 0 5px #0098d999);
+}
+#swipe path {
+  opacity: 0.8;
+}
+#swipe circle {
+  fill: #fff;
+}
+#swipe-t {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-200px, 0);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 #0b102c,
+    0 0 10px #0b102ccc;
+}
+#swipe-t::before {
+  content: "";
+  position: absolute;
+}
+#swipe-t {
+  margin-left: -1.5em;
+}
+
+/* 縮む円 */
+#ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  --c: #fff;
+}
+#ring i,
+#ring u {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  margin: -33px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+#ring i {
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  border: 2px solid color-mix(in srgb, var(--c) 75%, transparent);
+}
+#ring u {
+  border: 4px solid var(--c);
+  box-shadow:
+    0 0 0 1.5px #0b102c59,
+    inset 0 0 0 1.5px #0b102c59;
+}
+#ring.go {
+  --c: #2cf08a;
+}
+#ring.go i {
+  background: #2cf08a5c;
+}
+#ring.late,
+#ring.ng {
+  --c: #ff4a3d;
+}
+#ring.ok {
+  --c: #2cf08a;
+}
+#ring.best {
+  --c: #ffd02e;
+}
+#ring.best i {
+  background: #ffd02e80;
+}
+body.menu #ring {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  body.slide {
+    --dk: 92px;
+    --lw: 0px;
+    --rw: 0px;
+  }
+  body.slide #pad {
+    display: none;
+  }
+}
+/* 下の帯の案内：左は動かす所、右はいまできること（タップ・上へ・下へ） */
+@media (max-width: 600px) {
+  body.slide #dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--dk);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px 0 22px;
+    pointer-events: none;
+  }
+  body.mini #dock {
+    justify-content: center;
+    padding: 0;
+  }
+  #dock .st {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2.5px dashed #ffffff66;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffffb3;
+  }
+  #dock p {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+  }
+  #dock b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 46px;
+    padding: 0 13px 0 9px;
+    border-radius: 12px;
+    background: #0b102cb3;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  #dock b::before {
+    content: attr(data-g);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 15px;
+  }
+  #dock b[data-g="▼"]::before {
+    background: #35d6ff;
+  }
+  #dock b[data-g="●"]::before {
+    background: #fff;
+    color: var(--red);
+  }
+  #dock p.no {
+    opacity: 0.35;
+  }
+}
+
+/* 得点のリプレイ（screen/game/film.js） */
+#film {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+body.film:not(.menu) #film {
+  display: block;
+}
+#film > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: clamp(28px, 7vh, 64px);
+  background: #05070f;
+  animation: bar 0.22s both;
+}
+#film > i:last-child {
+  top: auto;
+  bottom: 0;
+}
+@keyframes bar {
+  from {
+    height: 0;
+  }
+}
+body.film #ring,
+body.film #cue,
+body.film #gauge,
+body.film #msg,
+body.film #score,
+body.film #panel,
+body.film footer,
+body.film #pad,
+body.film #dock,
+body.film #bar,
+body.film #ban,
+body.film #tip {
+  opacity: 0 !important;
+}
+body.film:not(.menu)::before {
+  display: none;
+}
+body.film:not(.menu) #stage {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+#film b {
+  position: absolute;
+  left: 18px;
+  top: calc(clamp(28px, 7vh, 64px) + 14px);
+  padding: 3px 12px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: #e2231a;
+  transform: skewX(-10deg);
+}
+#film:is(.in, .out) b {
+  left: 50%;
+  top: 17%;
+  padding: 0 0.32em;
+  font-size: clamp(64px, 17vw, 120px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  translate: -50% 0;
+  animation: stamp 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#film.in b {
+  background: #0fae5b;
+}
+@keyframes stamp {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #film *,
+  #film:is(.in, .out) b {
+    animation: none;
+  }
+}

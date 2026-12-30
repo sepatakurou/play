@@ -1,0 +1,43 @@
+// 画面のすみのボタン：カメラの切りかえ、速さ
+(() => {
+  'use strict';
+  const $ = q => document.querySelector(q);
+  const flow = self.TakrawFlow;
+  const Game = self.TakrawGame;
+  if (!Game.gl) return;
+  const { LITE } = Game; // screen/game/stage.js
+  const { st, paint } = Game; // screen/game/state.js
+
+  Game.camInit = false;
+  const setCam = v => {
+    for (const b of document.querySelectorAll('#cam button'))
+      b.setAttribute('aria-pressed', b.dataset.v === v);
+    st.cam = v;
+    Game.camInit = false;
+    flow.tip?.();
+  };
+  $('#cam').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) {
+      const one =
+          b.getAttribute('aria-pressed') === 'true' &&
+          !b.parentNode.querySelector('[aria-pressed=false]').offsetWidth,
+        n = b.nextElementSibling || b.parentNode.firstElementChild;
+      setCam((one ? n : b).dataset.v);
+      b.blur();
+    }
+  });
+
+  // 得点板をタップすると、なめらかさの数字が出る
+  if (LITE)
+    $('#score').addEventListener('click', () => {
+      st.perf = !st.perf;
+      paint();
+    });
+  $('#speed').addEventListener('change', e => {
+    st.speed = +e.target.value;
+    e.target.blur();
+  });
+
+  Object.assign(Game, { setCam });
+})();
