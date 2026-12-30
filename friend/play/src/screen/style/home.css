@@ -1,4 +1,4 @@
-/* ホーム・モード選択・VS CPU 設定（#menu.front）。色は紺と金。うしろの絵と飾りは app/ の back-*.jpg・ball.webp・cloud.svg */
+/* ホーム・モード選択・VS CPU 設定（#menu.front。大会の中身は cup.css）。色は紺と金。うしろの絵と飾りは app/ の back-*.jpg・ball.webp・cloud.svg */
 #menu.front {
   --ink: #0a1250;
   --rim: #e3ab35;
@@ -348,8 +348,8 @@ body.menu:has(.front) #bar button {
   }
 }
 
-/* ---- モード選択と VS CPU 設定：うしろは、えらんだ場所のコート ---- */
-#menu:is([data-mode="mode"], [data-mode="cpu"]) {
+/* ---- モード選択・VS CPU 設定・大会：うしろは、えらんだ場所のコート ---- */
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"]) {
   --bar: 74px;
   --at: url(../../../app/back-hall.jpg);
   background:
@@ -357,7 +357,7 @@ body.menu:has(.front) #bar button {
     var(--at) center / cover,
     var(--ink);
 }
-#menu:is([data-mode="mode"], [data-mode="cpu"])[data-at="out"] {
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="out"] {
   --at: url(../../../app/back-out.jpg);
 }
 #menu.front #modes {
@@ -650,7 +650,7 @@ body.menu:has(.front) #bar button {
   #menu[data-mode="title"] .act {
     margin-bottom: auto;
   }
-  #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
+  #menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"]) .in {
     padding: 14px 32px 26px;
   }
   /* モード選択：札を横に3枚 */
@@ -771,7 +771,7 @@ body.menu:has(.front) #bar button {
     width: 40px;
     height: 40px;
   }
-  #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
+  #menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"]) .in {
     padding: 8px 20px 12px;
     gap: 8px;
   }

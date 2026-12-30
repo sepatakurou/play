@@ -61,23 +61,28 @@
     Play.age = 0;
     box.hidden = false;
     const home = mode === 'title',
-      pre = mode === 'mode' || mode === 'cpu'; // 試合の前にえらぶ2つの画面
+      cup = mode === 'cup' || mode === 'hub', // 大会：えらぶ画面と、表の画面（screen/cup.js）
+      pre = mode === 'mode' || mode === 'cpu' || cup, // 試合の前にえらぶ画面
+      C = Play.C; // いまの試合が大会の試合なら、その中身
     flow.front = home;
     box.dataset.mode = mode;
     box.classList.toggle('front', home || pre); // 見た目は style/home.css
-    box.classList.toggle('win', Play.won[0] > Play.won[1]);
+    box.classList.toggle('win', Play.won[0] > Play.won[1] || C?.mark === 1);
     document.body.classList.add('menu');
     const [a, b] = Play.sets.at(-1) || [0, 0],
       G = Play.G,
       end = mode === 'over',
       w = Play.won[0] > Play.won[1],
-      many = rule().need > 1;
+      many = rule().need > 1,
+      where = C && `${Play.cup.head()}　${Play.cup.foe()}`;
     text(
       '#mh',
       {
         title: T('せぱたくろう'),
         mode: T('モード選択'),
         cpu: T('VS CPU 設定'),
+        cup: T('大会'),
+        hub: cup && Play.cup.title(),
         first: T('はじめて遊ぶ？'),
         set: T('設定'),
         drill: T('練習'),
@@ -87,7 +92,7 @@
         done: Play.D?.id === 'tut' ? T('ぜんぶできた！') : Play.D ? T('{0}　達成！', Play.nm(Play.D.k)) : '',
         pause: T('一時停止'),
         break: T('第{0}セット', Play.sets.length),
-        result: T(w ? '勝ち' : '負け'),
+        result: C?.mark ? Play.cup.rank() : T(w ? '勝ち' : '負け'),
       }[mode]
     );
     text(
@@ -102,9 +107,17 @@
               : T('最初から3本連続で成功しました')
           : '',
         over: end && Play.mini.over()[1],
-        pause: G ? Play.mini.name() : Play.D ? T('{0}の練習', Play.nm(Play.D.k)) : '',
+        pause: C
+          ? `${where}\n${T('やめても、この試合のはじめからつづけられます')}`
+          : G
+            ? Play.mini.name()
+            : Play.D
+              ? T('{0}の練習', Play.nm(Play.D.k))
+              : '',
         break: T(a > b ? 'このセットを取りました' : 'このセットを落としました'),
-        result: many ? T('セットカウント {0} – {1}', Play.won[0], Play.won[1]) : '',
+        result: [C && where, many && T('セットカウント {0} – {1}', Play.won[0], Play.won[1])]
+          .filter(Boolean)
+          .join('\n'),
       }[mode] || ''
     );
     const big = mode === 'break' || mode === 'result';
@@ -123,7 +136,9 @@
     $('#demo').hidden = $('#mini').hidden = box.querySelector('.langs').hidden = !home;
     $('#back').hidden = !pre;
     $('#modes').hidden = mode !== 'mode';
-    $('#kind').hidden = $('#len').hidden = $('#place').hidden = mode !== 'cpu';
+    $('#kind').hidden = $('#place').hidden = mode !== 'cpu';
+    $('#len').hidden = mode !== 'cpu' && mode !== 'cup';
+    $('#cup').hidden = !cup;
     for (const q of ['#slot', '#wear']) $(q).hidden = !shop;
     $('#purse').hidden = !shop && !home && !pre;
     $('#spot').hidden = $('#card').hidden = $('#reel').hidden = true;
@@ -134,8 +149,14 @@
     bag();
     Play.daily.paint(mode);
     Play.shareButton(mode);
-    $('#opt').hidden = !(mode === 'cpu' || mode === 'drill' || set || (mode === 'pause' && !G));
-    $('#lv').parentNode.hidden = set;
+    $('#opt').hidden = !(
+      mode === 'cpu' ||
+      (mode === 'cup' && !Play.cup.busy()) ||
+      mode === 'drill' ||
+      set ||
+      (mode === 'pause' && !G)
+    );
+    $('#lv').parentNode.hidden = set || !!C;
     $('#drills').hidden = mode !== 'drill';
     $('#games').hidden = mode !== 'mini';
     if (mode === 'mini') Play.mini.list();
@@ -149,14 +170,17 @@
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
+    if (cup) Play.cup.paint(mode);
     go.textContent = flow.ready
       ? {
           title: T('試合開始'),
           cpu: T('キックオフ'),
+          cup: T(cup && Play.cup.busy() ? 'つづきから' : 'はじめる'),
+          hub: T(cup && Play.cup.busy() ? 'キックオフ' : 'もう一度'),
           first: T('操作をためす'),
           pause: T('つづける'),
           break: T('第{0}セットへ', Play.sets.length + 1),
-          result: T('もう一度'),
+          result: T(C ? 'つぎへ' : 'もう一度'),
           over: T('もう一度'),
           done: T(Play.D?.id === 'tut' ? '試合開始' : 'もう一度'),
         }[mode]
@@ -167,7 +191,7 @@
     alt.textContent = T(
       mode === 'first'
         ? 'すぐに試合'
-        : mode === 'break'
+        : mode === 'break' || (C && mode === 'pause')
           ? '試合をやめる'
           : mode === 'drill' || mode === 'mini' || shop || set
             ? 'もどる'
@@ -186,7 +210,7 @@
             : '終わりにする'
           : '数え直す'
     );
-    $('#again').hidden = mode !== 'pause';
+    $('#again').hidden = mode !== 'pause' || !!C;
     box.scrollTop = 0;
     (soft || shop ? box : mode === 'mode' ? $('#modes button') : go.hidden ? box : go).focus({
       preventScroll: true,
@@ -226,7 +250,7 @@
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
     // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
-    box.dataset.at = Play.hook.venue() ? 'out' : 'hall'; // えらんだ場所を、うしろの絵にも出す
+    box.dataset.at = box.dataset.mode === 'hub' ? Play.cup.at() : Play.hook.venue() ? 'out' : 'hall'; // えらんだ場所を、うしろの絵にも出す
     document.querySelectorAll('#ctl button').forEach((b, i) => {
       b.textContent = T((soft ? ['スライド', 'ボタン'] : ['マウス', 'キーボード'])[i]);
       b.setAttribute('aria-pressed', i === (Play.hook.ctl() ? 0 : 1));
@@ -247,9 +271,12 @@
         Play.shelf();
       }
     } else if (k === 'title') show('mode');
+    else if (k === 'cup') Play.cup.begin();
+    else if (k === 'hub') Play.cup.busy() ? wipe(Play.cup.start) : show('cup');
+    else if (k === 'result' && Play.C) wipe(Play.cup.leave);
     else if (k === 'cpu' && first()) show('first');
     else if (k === 'first') wipe(() => Play.drill('tut'));
-    else if (k === 'cpu' || k === 'result') wipe(flow.start);
+    else if (k === 'cpu' || k === 'result') wipe(() => flow.start());
     else if (k === 'over') wipe(() => Play.mini.start(Play.G.k));
     else if (k === 'done') wipe(() => (Play.D.id === 'tut' ? flow.start() : Play.drill(Play.D.id)));
     else if (k === 'pause') hide();
@@ -267,16 +294,23 @@
     }
   });
   // 1つ前の画面。ここにない画面は、ホームか、えらぶ画面へもどる
-  const BACK = { mode: 'title', cpu: 'mode', mini: 'title' };
+  const BACK = { mode: 'title', cpu: 'mode', cup: 'mode', hub: 'cup', mini: 'title' };
   alt.addEventListener('click', () => {
     const k = box.dataset.mode;
     if (k === 'first') {
       know();
-      return wipe(flow.start);
+      return wipe(() => flow.start());
     }
     if (BACK[k]) return show(BACK[k]);
     // ロッカールームの中での切りかえは、そのまま。コートからもどるときは、帯をはさむ
-    const f = () => (Play.G ? Play.mini.choose() : Play.D ? Play.pickDrill() : flow.title());
+    const f = () =>
+      Play.C && k !== 'result'
+        ? Play.cup.leave()
+        : Play.G
+          ? Play.mini.choose()
+          : Play.D
+            ? Play.pickDrill()
+            : flow.title();
     flow.mode === 'title' ? f() : wipe(f);
   });
   $('#back').addEventListener('click', () => alt.click());

@@ -164,10 +164,12 @@
     f.pose(F);
   }
 
-  const refShirt = () => f.paint(Wear.paint(self.Human.KITS[0], SHIRT));
+  // v = 上着の色。大会で、チームと色が近いとき（screen/game/rivals.js）
+  const refShirt = v =>
+    f.paint(Wear.paint(self.Human.KITS[0], v ? { ...SHIRT, id: 'referee-' + v, base: v } : SHIRT));
   // 撮影などで、審判がいないほうがいいとき true
   Game.away = false;
   // 小窓（直前の一打）には、打った人だけを写す
   const refHide = () => (f.g.visible = box.visible = false);
-  Object.assign(Game, { referee, refShirt, refHide });
+  Object.assign(Game, { referee, refShirt, refHide, REF: SHIRT.base });
 })();

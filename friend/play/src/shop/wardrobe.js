@@ -24,6 +24,7 @@
   // team = ポジションごとの選手 [サーバー, トサー, アタッカー]、pos = いま選んでいるポジション
   let D = { c: 0, own: [], uni: UNI[0].id, trail: TRAIL[0].id, team: [B0, B0, B0] };
   let seen = {};
+  let lent = null; // 代表戦のあいだだけ着る、国のユニフォーム
   let pos = 0;
   const load = () => {
     try {
@@ -63,8 +64,8 @@
     } catch (x) {}
   };
   const owns = o => !o.price || D.own.includes(o.id);
-  // いまコインでもらえるか（体験版では、soon の物はもらえない。もう持っている人は、そのまま使える）
-  const sells = o => !owns(o) && !(TakrawDemo && o.soon);
+  // いまコインでもらえるか（体験版では、soon の物はもらえない。もう持っている人は、そのまま使える）。cup は大会だけのもの
+  const sells = o => !owns(o) && !o.cup && !(TakrawDemo && o.soon);
   load();
   const api = {
     PAY,
@@ -79,7 +80,9 @@
     get: at,
 
     // いま見えているもの（試着をふくむ）
-    now: slot => at(slot, seen[slot] ?? using(slot)),
+    now: slot => (slot === 'uni' && lent) || at(slot, seen[slot] ?? using(slot)),
+    // 国のユニフォームを借りる。null なら返す（screen/game/rivals.js）
+    lend: o => (lent = o),
     worn: using,
     get pos() {
       return pos;

@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 友達に Android 版を試してもらうためのページ（一時的）。アプリは claude/android ブランチの android/ から作ったお試し版。試し終わったら friend フォルダごと消す -->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>せぱたくろう Android お試し版</title>
+    <meta property="og:title" content="せぱたくろう Android お試し版" />
+    <meta property="og:description" content="Android のスマホだけで使えます" />
+    <meta property="og:image" content="https://sepatakurou.github.io/play/friend/play/app/share.jpg" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body { min-height: 100vh; padding: 36px 22px 48px; background: #0b102c; color: #fff; font: 500 16px/1.75 system-ui, sans-serif; }
+      main { max-width: 440px; margin: auto; }
+      img { display: block; width: 96px; height: 96px; }
+      h1 { margin: 18px 0 4px; font-size: 26px; line-height: 1.35; }
+      h2 { margin: 34px 0 8px; font-size: 18px; }
+      .get { display: block; margin: 24px 0 8px; padding: 17px; border-radius: 14px; background: #ffc21a; color: #0b102c; font-size: 19px; font-weight: 700; text-align: center; text-decoration: none; }
+      .get:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      small { font-size: 14px; color: #c3cbea; }
+      ol, ul { padding-left: 1.4em; }
+      li + li { margin-top: 6px; }
+      #ios { margin: 24px 0 8px; padding: 14px 16px; border-radius: 14px; background: #232d66; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="../play/app/ball.webp" alt="" />
+      <h1>せぱたくろう<br />Android お試し版</h1>
+      <p id="ios" hidden>このアプリは Android のスマホだけで使えます。iPhone では入れられません。</p>
+      <a class="get" href="sepak-takraw-test.apk" download>アプリをダウンロード</a>
+      <small>約7MB。まだ公開前なので、ほかの人には渡さないでください。</small>
+      <h2>入れ方</h2>
+      <ol>
+        <li>ダウンロードが終わったら、ファイルを開く</li>
+        <li>「提供元不明のアプリ」の注意が出たら、設定で許可して、もどって「インストール」を押す</li>
+        <li>「せぱたくろう TEST」を開く</li>
+      </ol>
+      <h2>見てほしいところ</h2>
+      <ul>
+        <li>試合が最後までできるか</li>
+        <li>動きがなめらかか、押してから遅れないか</li>
+        <li>音が出るか、画面の端が切れていないか</li>
+      </ul>
+      <p style="margin-top: 14px">おかしいところは、スクショで送ってくれると助かります。</p>
+    </main>
+    <script>
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
+    </script>
+  </body>
+</html>

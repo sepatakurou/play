@@ -29,7 +29,7 @@
   // 棚に並べる物。いま使える物が前、体験版ではまだ使えない物がその後ろ。選手は、そのポジションの選手だけ。もう持っているほかの選手はさらに後ろに並べ、今までどおり、どのポジションでも使える
   const JOB = 'STA';
   const stock = () => {
-    const l = W.LIST[Play.slot];
+    const l = W.LIST[Play.slot].filter(o => !o.cup); // 大会だけのユニフォーム（shop/uniforms-cup.js）は出さない
     const mine = o => Play.slot !== 'man' || !o.job || o.job === JOB[W.pos];
     const sale = o => mine(o) && (W.owns(o) || W.sells(o));
     return [

@@ -37,7 +37,8 @@
   // いまの練習 { id, k, step, n, ok, run, own, end, show }。show = 速攻のお手本を見せているところ
   Play.D = null;
   const blank = () => ({ by: [{}, {}], man: [0, 0, 0, 0, 0, 0], fast: [0, 0], rally: 0, last: null });
-  const rule = () => LEN[flow.len];
+  // 大会（screen/cup.js の Play.C）では、その大会で決めた長さ
+  const rule = () => LEN[Play.C ? Play.C.len : flow.len];
   const text = (q, t) => {
     const e = $(q);
     e.textContent = t;
@@ -66,5 +67,5 @@
     }, 260);
   };
 
-  Object.assign(Play, { wipe, $, NUM, soft, box, go, alt, ban, tip, blank, rule, text });
+  Object.assign(Play, { wipe, $, LEN, NUM, soft, box, go, alt, ban, tip, blank, rule, text });
 })();
