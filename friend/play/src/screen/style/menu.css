@@ -106,7 +106,7 @@
   padding: 24px 56px 24px clamp(24px, 4vw, 60px);
 }
 /* 左の板：右のふちがななめで、金色の線が走る */
-#menu:not([data-mode="title"])::before {
+#menu:not(.front)::before {
   content: "";
   position: fixed;
   left: -80px;
@@ -141,18 +141,7 @@
 header .bl {
   display: none;
 }
-/* ホームのゲーム名の右の札 */
-#demo {
-  padding: 1px 8px 2px;
-  font: 800 12px/1.45 "M PLUS 1", Kanit, sans-serif;
-  color: var(--navy);
-  background: var(--gold);
-  transform: skewX(-10deg);
-  white-space: nowrap;
-}
-:is(:lang(th), :lang(en)) #demo {
-  font-family: Kanit, sans-serif;
-}
+
 #menu h3 {
   margin: 0 0 4px;
   font-size: 13px;
@@ -211,85 +200,6 @@ body.menu #bar {
   color: #cfd5f5;
 }
 
-/* ---- ホーム ---- */
-#menu[data-mode="title"] {
-  background:
-    linear-gradient(75deg, #0b102cd9 8%, #0b102c00 46%),
-    linear-gradient(#0b102c00 80%, #0b102c99);
-}
-#menu[data-mode="title"] .in {
-  justify-content: flex-end;
-  gap: 16px;
-  padding-right: 20px;
-  padding-bottom: 32px;
-}
-#menu[data-mode="title"] header {
-  margin-bottom: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-#menu[data-mode="title"] header .bl {
-  display: block;
-  width: 40px;
-  height: 40px;
-}
-#menu[data-mode="title"] h2 {
-  font-size: 24px;
-  text-shadow: var(--edge);
-}
-#menu[data-mode="title"] #opt {
-  grid-template-columns: 1.25fr 1fr;
-  gap: 8px 10px;
-}
-#menu[data-mode="title"] #opt .row:first-child {
-  grid-column: 1/-1;
-}
-#menu[data-mode="title"] .seg button {
-  padding: 3px 1px;
-  font-size: 13px;
-}
-/* 絵の上に直接のる見出しは、ふちをつけて読めるようにする */
-#menu[data-mode="title"] #opt h3 {
-  text-shadow: var(--edge);
-}
-#menu[data-mode="title"] .act {
-  grid-template-columns: repeat(4, 1fr);
-  gap: 17px 8px;
-}
-#menu[data-mode="title"] #go {
-  position: relative;
-  grid-column: 1/-1;
-  min-height: 84px;
-  font-size: 40px;
-  letter-spacing: 0.12em;
-  text-indent: 0.12em;
-  border-radius: 20px;
-  box-shadow: 0 8px 0 var(--side);
-  overflow: hidden;
-  isolation: isolate;
-}
-:is(:lang(th), :lang(en)) #menu[data-mode="title"] #go {
-  letter-spacing: 0.02em;
-  text-indent: 0;
-  font-weight: 800;
-  font-style: italic;
-}
-#menu[data-mode="title"] #go:active {
-  box-shadow: 0 2px 0 var(--side);
-  transform: translateY(6px);
-}
-/* ボタンの中の編みボール */
-#menu[data-mode="title"] #go::before {
-  content: "";
-  position: absolute;
-  right: -22px;
-  top: -14px;
-  width: 124px;
-  height: 124px;
-  z-index: -1;
-  background: var(--ball) center / 100%;
-}
 .act .sub:has(svg) {
   position: relative;
   display: grid;
@@ -539,7 +449,7 @@ body.menu #bar {
 #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"], [data-mode="done"]) .act {
   grid-template-columns: 1fr 1fr;
 }
-#menu:not([data-mode="title"]) #go {
+#menu:not(.front) #go {
   grid-column: 1/-1;
 }
 #menu:is([data-mode="result"], [data-mode="break"], [data-mode="done"], [data-mode="set"], [data-mode="drill"], [data-mode="shop"])
@@ -789,38 +699,14 @@ body:not(.slide) #help .kb {
     background: var(--gold);
     clip-path: polygon(0 16px, 100% 0, 100% 6px, 0 22px);
   }
-  #menu:not([data-mode="title"])::before {
+  #menu:not(.front)::before {
     display: none;
   }
-  #menu[data-mode="title"] {
-    background: linear-gradient(#0b102cd9, #0b102c59 9%, #0b102c00 17%, #0b102c00 44%, #0b102cd9 62%);
-  }
-  #menu[data-mode="title"] .in {
-    top: 0;
-    padding: 14px 16px max(20px, env(safe-area-inset-bottom));
-    background: none;
-    border: 0;
-    clip-path: none;
-  }
-  #menu[data-mode="title"] .in::before {
-    display: none;
-  }
+
   #menu h2 {
     font-size: 28px;
   }
-  #menu[data-mode="title"] h2 {
-    font-size: 19px;
-  }
-  #menu[data-mode="title"] header .bl {
-    width: 32px;
-    height: 32px;
-  }
-  /* 右のコインと重ならないように、札はゲーム名の下に置く */
-  #demo {
-    position: absolute;
-    left: 41px;
-    top: calc(100% - 1px);
-  }
+
   body.menu #bar {
     right: 14px;
     top: 12px;
@@ -930,18 +816,13 @@ body:not(.slide) #help .kb {
     font-size: 13px;
     padding: 3px;
   }
-  #menu[data-mode="title"] h2 {
-    font-size: 16px;
-  }
+
 }
 @media (max-height: 720px) and (max-width: 700px) and (orientation: portrait) {
   #menu .in {
     gap: 9px;
   }
-  #menu[data-mode="title"] #go {
-    min-height: 66px;
-    font-size: 32px;
-  }
+
   .act .sub:has(svg) {
     min-height: 64px;
   }
@@ -949,9 +830,7 @@ body:not(.slide) #help .kb {
     width: 27px;
     height: 27px;
   }
-  #menu[data-mode="title"] .act {
-    row-gap: 14px;
-  }
+
   #drills {
     gap: 9px 8px;
   }
@@ -968,31 +847,13 @@ body:not(.slide) #help .kb {
     gap: 7px;
     padding: 10px 36px 12px 20px;
   }
-  #menu:not([data-mode="title"])::before {
+  #menu:not(.front)::before {
     width: calc(min(440px, 55%) + 66px);
   }
   #menu h2 {
     font-size: 24px;
   }
-  #menu[data-mode="title"] .in {
-    padding: 10px 4px 16px 20px;
-    gap: 10px;
-    width: 50%;
-  }
-  #menu[data-mode="title"] h2 {
-    font-size: 18px;
-  }
-  #menu[data-mode="title"] header .bl {
-    width: 30px;
-    height: 30px;
-  }
-  #menu[data-mode="title"] #go {
-    min-height: 62px;
-    font-size: 30px;
-  }
-  #menu[data-mode="title"] .act {
-    gap: 14px 8px;
-  }
+
   .act .sub:has(svg) {
     min-height: 58px;
     padding: 3px 2px 4px;

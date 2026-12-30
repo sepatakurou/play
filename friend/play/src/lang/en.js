@@ -9,7 +9,6 @@ self.TakrawText.en = {
   '体育館を準備しています…': 'Preparing the arena…',
   '準備中…': 'Loading…',
   '試合開始': 'Start match',
-  '相手の強さ': 'Opponent level',
   'やさしい': 'Easy',
   'ふつう': 'Normal',
   'つよい': 'Hard',
@@ -67,7 +66,6 @@ self.TakrawText.en = {
   '勝つと 5点で{0}・1セットで{1}・3セットで{2}コイン\n負けても半分もらえます':
     'Win: {0} coins (5 points), {1} (1 set), {2} (3 sets)\nYou still get half if you lose',
   '選手と着せ替え': 'Players & style',
-  '選手と\u200b着せ替え': 'Players & style',
   '選手': 'Players',
   '技を見る': 'Watch the move',
   'サーバー': 'Server',
@@ -405,7 +403,6 @@ self.TakrawText.en = {
   '選手の絵を読み込めませんでした。ページを開き直してください。':
     'The players could not be loaded. Please reload the page.',
   // ホーム・設定・スライド操作
-  '試合': 'Play',
   '設定': 'Settings',
   '操作': 'Controls',
   '音楽': 'Music',
@@ -425,7 +422,6 @@ self.TakrawText.en = {
   'ボタン': 'Buttons',
   'マウス': 'Mouse',
   'キーボード': 'Keyboard',
-  '会場': 'Venue',
   '体育館': 'Arena',
   '屋外': 'Outdoor',
   '移動': 'Move',
@@ -554,6 +550,17 @@ self.TakrawText.en = {
   'レグ': 'Regu',
   'ダブルス': 'Doubles',
   'シングルス': 'Singles',
+  // モード選択と VS CPU 設定
+  'モード': 'Mode',
+  '難易度': 'Difficulty',
+  '場所': 'Venue',
+  'モード選択': 'Select mode',
+  'VS CPU 設定': 'VS CPU setup',
+  'コンピューターと対戦': 'Play the computer',
+  'オンライン対戦': 'Online match',
+  '世界中のプレイヤーと対戦': 'Take on players worldwide',
+  '勝ち上がって優勝を目指せ': 'Win your way to the title',
+  'キックオフ': 'Kick off',
   '3対3': '3 on 3',
   '2対2': '2 on 2',
   '1対1': '1 on 1',
@@ -561,7 +568,6 @@ self.TakrawText.en = {
   '1人で受けて、上げて、打つ。いちばん強いのはだれだ':
     'Receive, set and spike all on your own. Who is the best?',
   '大会': 'Tournament',
-  'オンライン': 'Online',
   '勝ち進んで、優勝カップをつかもう': 'Win your way through and lift the cup',
   '友達とも、世界の人とも、ネットごしに勝負':
     'Face friends far away and players around the world, across the net',

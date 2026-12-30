@@ -23,6 +23,7 @@
     deep = 0; // 自分のチームが、どれだけうしろにいるか（m）
   Game.near = 0;
   let zoom = 0;
+  let side = 0; // ホームの3人を、横へどれだけ寄せているか
   Game.kick = 0;
   Game.glide = 0;
   const hero = new T3.Vector3();
@@ -102,7 +103,7 @@
       R = !Z && Game.home() /* ロッカールームの3人 */,
       M = !Z && !R && flow.open && flow.mode === 'title',
       U = flow.huddle(),
-      wd = Game.W > 700 && Game.W > Game.H;
+      wd = (R || Game.W > 700) && Game.W > Game.H;
     if (M || U) {
       const a = still.matches ? 0.5 : Game.clock * (M ? 0.05 : 0.09) + 0.5,
         c = U ? -2.6 : 0;
@@ -110,12 +111,15 @@
       B.set(c, M ? 1.25 : 1.05, 0);
       cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / Game.H)));
     }
-    // ホーム：3人を正面から。すこしだけ左右にゆれる
+    // ホーム：3人を正面から。すこしだけ左右にゆれる。横長の画面では、ホームはボタンが右、ほかの画面は板が左なので、そのぶん寄せる
     if (R) {
+      const to = flow.front ? 0.25 : -0.175;
+      side = Game.camInit && !still.matches ? side + (to - side) * (1 - Math.exp(-dt * 7)) : to;
       const a = still.matches ? 0 : 0.13 * Math.sin(Game.clock * 0.35),
-        h = wd ? 2.66 : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
+        wide = Math.max(0, (5.4 * Game.H) / Game.W - 2.66) * Math.max(0, side / 0.25), // PC やタブレットの横：左半分に3人が入るまで引く
+        h = wd ? 2.66 + wide : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
       A.set(-5 + Math.cos(a) * 5.3, 1.22, Math.sin(a) * 5.3);
-      B.set(-5, wd ? 1.07 : 0.95, 0);
+      B.set(-5, wd ? 1.07 - wide / 2 : 0.95, 0); // 引いたぶんは下（床）を広く写す
       cam.fov = (Math.atan(h / 10.6) * 360) / Math.PI;
     }
     // 着せ替え：正面と背中を、順番にゆっくり見せる。板にかくれていない所のまん中に、全身が入るように写す
@@ -202,7 +206,7 @@
         ? Game.W / 2 - F.x - F.w / 2
         : R
           ? wd
-            ? -Game.W * 0.175
+            ? Game.W * side
             : 0
           : U
             ? wd

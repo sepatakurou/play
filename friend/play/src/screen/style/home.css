@@ -1,0 +1,839 @@
+/* ホーム・モード選択・VS CPU 設定（#menu.front）。色は紺と金。うしろの絵と飾りは app/ の back-*.jpg・ball.webp・cloud.svg */
+#menu.front {
+  --ink: #0a1250;
+  --rim: #e3ab35;
+  --bar: 112px; /* 上の紺の帯の高さ */
+}
+/* 金のふちの、紺のボタン */
+.front :is(#mini, #modes button) {
+  background: linear-gradient(#2a3fb8, #14207a 45%, #0c1558);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px var(--rim),
+    inset 0 0 14px #5b74ff66,
+    0 5px 0 #060b33,
+    0 0 16px #ffb93340;
+}
+/* 金のボタン */
+.front :is(#go, #modes [data-k="cpu"]) {
+  background: linear-gradient(#ffe669, #ffc929 48%, #f8ab05);
+  color: var(--navy);
+  box-shadow:
+    inset 0 2px 0 #fff8cf,
+    inset 0 0 0 2px #fff0a266,
+    0 7px 0 #b56b00,
+    0 0 24px #ffb4004d;
+}
+.front :is(#go, #mini, #modes button):active:not(:disabled) {
+  transform: translateY(4px);
+}
+/* まだ遊べないものの札 */
+#menu.front :is(.act, #modes, #kind) em {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  top: -10px;
+  padding: 1px 11px 2px;
+  border-radius: 99px;
+  background: linear-gradient(#ff4a35, #cf1408);
+  box-shadow: inset 0 0 0 1.5px #ffc9a8;
+  color: #fff;
+  font: 700 12px/1.45 "M PLUS 1", Kanit, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ---- 飾り：上の帯と、すみの雲 ---- */
+#deco {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.front #deco {
+  display: block;
+}
+#deco::before {
+  content: "";
+  position: absolute;
+  inset: -40px -14% auto;
+  height: calc(var(--bar) + 40px);
+  background: linear-gradient(#0a1250 40%, #101d74);
+  border-bottom: 2px solid var(--rim);
+  border-radius: 0 0 50% 50% / 0 0 34px 34px;
+  box-shadow: 0 6px 22px #0007;
+}
+#deco i {
+  position: absolute;
+  bottom: -6px;
+  left: -10px;
+  width: min(44vw, 34vh, 300px);
+  aspect-ratio: 400/330;
+  background: url(../../../app/cloud.svg) 0 100% / contain no-repeat;
+  opacity: 0.42;
+}
+#deco i:nth-child(even) {
+  left: auto;
+  right: -10px;
+  transform: scaleX(-1);
+}
+#deco i:nth-child(n + 3) {
+  bottom: auto;
+  top: calc(var(--bar) - 82px);
+  width: 86px;
+}
+
+/* ---- 並べ方（縦の画面） ---- */
+#menu.front .in {
+  inset: 0;
+  width: 100%;
+  max-height: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 12px 16px max(22px, env(safe-area-inset-bottom));
+  background: none;
+  border: 0;
+  clip-path: none;
+}
+#menu.front .in::before {
+  display: none;
+}
+.front .in > * {
+  width: 100%;
+  max-width: 520px;
+}
+#menu.front header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: none;
+}
+#menu.front h2 {
+  position: relative;
+  font-size: 21px;
+  font-style: italic;
+  white-space: nowrap;
+  text-shadow: var(--edge);
+}
+/* 筆ではらったような金の線 */
+.front :is(h2, h3, #go)::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  bottom: -5px;
+  width: 92%;
+  height: 6px;
+  background: linear-gradient(90deg, #ffc21a00, var(--gold) 30% 60%, #ffc21a00);
+  clip-path: polygon(0 62%, 100% 0, 58% 60%, 88% 58%, 24% 100%, 40% 66%);
+}
+.front[data-mode="title"] header .bl {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+#menu #back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: #0c1558;
+  box-shadow: inset 0 0 0 2px var(--rim);
+  color: var(--gold);
+}
+#back svg {
+  width: 23px;
+}
+#menu.front #demo {
+  padding: 1px 8px 2px;
+  font: 800 12px/1.45 "M PLUS 1", Kanit, sans-serif;
+  color: var(--navy);
+  background: var(--gold);
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+/* えらぶ2つの画面では、題名が長いので、音のボタンをしまってコインを右はしに置く */
+body.menu:has(.front:not([data-mode="title"])) #bar {
+  display: none;
+}
+#menu.front:not([data-mode="title"]) #purse {
+  right: 16px;
+}
+#menu.front #purse {
+  padding: 0 14px 0 8px;
+  font-size: 19px;
+  border-radius: 99px;
+  background: #0a1250d9;
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+}
+body.menu:has(.front) #bar button {
+  border-radius: 50%;
+  background: #0a1250d9;
+  box-shadow: inset 0 0 0 1.5px #e3ab35;
+}
+
+/* ---- 言語 ---- */
+.front .langs {
+  display: flex;
+  align-items: center;
+  width: auto;
+  align-self: flex-end;
+  gap: 1px;
+  margin-top: -9px;
+  padding: 3px;
+  border-radius: 99px;
+  background: #060b33b3;
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+}
+.front .langs::before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  margin: 0 3px 0 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc21a' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cellipse cx='12' cy='12' rx='4.2' ry='9.5'/%3E%3Cpath d='M2.5 12h19'/%3E%3C/svg%3E")
+    center / contain;
+}
+.front .langs button {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffffd9;
+}
+.front .langs [aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* ---- ホーム ---- */
+#menu[data-mode="title"] {
+  background: linear-gradient(#0a125000 40%, #0a1250d9 57%, #0a1250 72%);
+}
+#menu.front #day {
+  margin-top: auto;
+  grid-template-columns: 34px 1fr auto auto;
+  min-height: 60px;
+  padding: 7px 14px 8px;
+  border-radius: 18px;
+  background: #0a1250e0;
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+}
+.front #day::before {
+  content: "";
+  grid-row: 1/3;
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffc21a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 26H6.5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v6M3.5 11.5h23M9.5 3v5M20.5 3v5M9 18l2.5 2.5 4.5-5'/%3E%3Ccircle cx='24' cy='23.5' r='5.5'/%3E%3Cpath d='m21.7 23.6 1.7 1.6 2.7-3'/%3E%3C/svg%3E")
+    center / contain;
+}
+.front #day span {
+  grid-column: 2/3;
+  grid-row: 1;
+}
+.front #day b {
+  grid-column: 2/3;
+  grid-row: 2;
+}
+.front #day > :is(i, em) {
+  grid-row: 1/3;
+}
+#menu.front #day em {
+  color: var(--gold);
+  font: italic 800 18px/1.3 Kanit, sans-serif;
+}
+#menu.front .act {
+  gap: 16px 9px;
+  padding-bottom: 5px;
+}
+#menu[data-mode="title"] .act {
+  grid-template-columns: repeat(3, 1fr);
+}
+#menu.front #go {
+  position: relative;
+  isolation: isolate;
+  grid-column: 1/-1;
+  min-height: 86px;
+  padding: 0 98px 4px 14px;
+  border-radius: 26px;
+  font-size: 36px;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 0 #fff3b0;
+}
+:is(:lang(th), :lang(en)) #menu.front #go {
+  font-weight: 800;
+  letter-spacing: 0;
+}
+#menu.front #go:disabled {
+  background: #59629a;
+  box-shadow: 0 7px 0 #3a4272;
+  color: #ffffffbf;
+  text-shadow: none;
+  font-size: 24px;
+}
+/* 編みボールと、まわりを走る光 */
+.front #go::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -4px;
+  top: 50%;
+  width: 124px;
+  height: 104px;
+  transform: translateY(-50%);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 104' fill='none' stroke='%23fffbe0' stroke-linecap='round'%3E%3Cpath d='M8 78C30 98 92 86 116 34' stroke-width='3.5'/%3E%3Cpath d='M2 86c32 20 104 4 119-44' stroke-width='1.6' opacity='.8'/%3E%3Cpath d='M20 90c30 10 70 0 90-26' stroke-width='1.3' opacity='.7'/%3E%3C/svg%3E")
+      center / contain no-repeat,
+    url(../../../app/ball.webp) 58% 45% / 86px no-repeat;
+  filter: drop-shadow(0 4px 3px #7a450080);
+}
+.front #go::after {
+  z-index: -1;
+  left: 12%;
+  bottom: 12px;
+  width: 52%;
+  height: 8px;
+  background: linear-gradient(90deg, #fff0, #fffbe0 30% 60%, #fff0);
+}
+.front #go:disabled::after {
+  display: none;
+}
+#menu #mini {
+  position: relative;
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 3px 12px 5px;
+  border-radius: 18px;
+  font: 400 23px/1.25 var(--big);
+  background: linear-gradient(#5f7bff, #3650dc 48%, #2438b4);
+}
+:is(:lang(th), :lang(en)) #menu #mini {
+  font-weight: 700;
+}
+#menu #mini svg {
+  width: 48px;
+  height: 48px;
+  margin-block: -6px;
+  fill: var(--gold);
+}
+/* 光が、ときどき横切る */
+.front :is(#mini, #modes [data-k="cpu"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #fff0 42%, #ffffff59 50%, #fff0 58%) 150% 0 / 250% 100% no-repeat;
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0%,
+  65% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* ---- モード選択と VS CPU 設定：うしろは、えらんだ場所のコート ---- */
+#menu:is([data-mode="mode"], [data-mode="cpu"]) {
+  --bar: 74px;
+  --at: url(../../../app/back-hall.jpg);
+  background:
+    linear-gradient(#0a1250e6, #0c1a7a66 30%, #0c1a7a80 60%, #0a1250f0 94%),
+    var(--at) center / cover,
+    var(--ink);
+}
+#menu:is([data-mode="mode"], [data-mode="cpu"])[data-at="out"] {
+  --at: url(../../../app/back-out.jpg);
+}
+#menu.front #modes {
+  margin-block: auto;
+  display: grid;
+  gap: 20px;
+}
+#modes button {
+  position: relative;
+  display: grid;
+  grid-template: auto auto / 70px 1fr 16px;
+  align-content: center;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 98px;
+  padding: 8px 16px 11px;
+  border-radius: 22px;
+  text-align: left;
+}
+#modes svg {
+  grid-row: 1/3;
+  justify-self: center;
+  width: 58px;
+  height: 58px;
+  fill: var(--gold);
+  filter: drop-shadow(0 2px 0 #8a4f00);
+}
+#modes b {
+  align-self: end;
+  font: 400 24px/1.3 var(--big);
+}
+:is(:lang(th), :lang(en)) #modes b {
+  font-style: italic;
+  font-weight: 800;
+}
+#modes span {
+  grid-column: 2;
+  align-self: start;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+/* 右の「›」 */
+#modes button::before {
+  content: "";
+  grid-area: 1/3/3/4;
+  width: 11px;
+  height: 11px;
+  border: solid var(--gold);
+  border-width: 4px 4px 0 0;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+#modes [data-k="cpu"] {
+  grid-template-columns: 86px 1fr 16px;
+  min-height: 122px;
+}
+#modes [data-k="cpu"] svg {
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 3px 2px #7a450080);
+}
+#modes [data-k="cpu"] b {
+  font: italic 800 40px/1.1 Kanit, sans-serif;
+}
+#modes [data-k="cpu"] span {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 2px 13px 3px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+}
+#modes [data-k="cpu"]::before {
+  border-color: #6b3f00;
+}
+/* ロボット */
+#modes .ln,
+#modes .sm {
+  fill: none;
+  stroke: #ffb21a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#modes .au {
+  fill: #ff9d0a;
+}
+#modes .wh {
+  fill: #fff;
+}
+#modes .na {
+  fill: var(--ink);
+}
+#modes .cy {
+  fill: #54e3ff;
+}
+#modes .sm {
+  stroke: #54e3ff;
+  stroke-width: 2.2;
+}
+
+.front #opt {
+  margin-top: auto;
+  gap: 17px;
+}
+#menu.front h3 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin: 0 0 6px;
+  font: italic 800 17px/1.3 "M PLUS 1", Kanit, sans-serif;
+  text-shadow: var(--edge);
+}
+#menu h3 svg {
+  display: none;
+}
+#menu.front h3 svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #0c1558;
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  fill: var(--gold);
+}
+.front h3::after {
+  left: 26px;
+  bottom: 0;
+  width: calc(100% - 14px);
+  height: 5px;
+}
+.front .seg {
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+  background: #0a1250d9;
+  box-shadow:
+    inset 0 0 0 2px var(--rim),
+    0 0 14px #ffb93333;
+}
+.front .seg button {
+  position: relative;
+  min-height: 50px;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.front .seg button + button:not([aria-pressed="true"]) {
+  box-shadow: -1px 0 0 #ffffff1f;
+}
+#menu.front .seg [aria-pressed="true"] {
+  background: linear-gradient(#ffe669, #ffc929 48%, #f8ab05);
+  box-shadow:
+    inset 0 2px 0 #fff8cf,
+    0 3px 0 #b56b00;
+  color: var(--navy);
+}
+#kind button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.2;
+}
+#kind small {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+#menu.front #kind em {
+  right: 2px;
+  top: -13px;
+  padding: 0 8px 1px;
+  background: linear-gradient(#6c7191, #3c4163);
+  box-shadow: inset 0 0 0 1px #ffffff80;
+  font-size: 11px;
+}
+#menu[data-mode="cpu"] .act {
+  margin-block: 8px auto;
+}
+
+/* ---- 幅のせまいスマホ・低いスマホ（縦） ---- */
+@media (orientation: portrait) {
+  /* 帯の中：1行目に名前とコイン、2行目に札と言語 */
+  #menu.front #demo {
+    position: absolute;
+    left: 4px;
+    top: 52px;
+  }
+}
+@media (orientation: portrait) and (max-width: 385px) {
+  #menu.front h2 {
+    font-size: 18px;
+  }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  #menu.front .in {
+    gap: 11px;
+    padding-bottom: 14px;
+  }
+  #menu.front #go {
+    min-height: 70px;
+    font-size: 31px;
+  }
+  .front #go::before {
+    transform: translateY(-50%) scale(0.84);
+  }
+  #menu #mini {
+    min-height: 52px;
+    font-size: 20px;
+  }
+  #menu #mini svg {
+    width: 41px;
+    height: 41px;
+  }
+  #menu.front #modes {
+    gap: 17px;
+  }
+  #modes button {
+    min-height: 88px;
+  }
+  #modes [data-k="cpu"] {
+    min-height: 108px;
+  }
+  .front #opt {
+    gap: 11px;
+  }
+  .front .seg button {
+    min-height: 44px;
+  }
+  #deco i {
+    opacity: 0.3;
+  }
+}
+/* タブレットの縦 */
+@media (orientation: portrait) and (min-width: 701px) {
+  #menu.front {
+    --bar: 118px;
+  }
+  #menu.front .in {
+    padding: 16px 28px 44px;
+    gap: 20px;
+  }
+}
+
+/* ---- 横長の画面：ホームは左に選手、右にボタン ---- */
+@media (orientation: landscape) {
+  #menu.front {
+    --bar: 84px;
+  }
+  #menu[data-mode="title"] {
+    --bar: 15.5vh; /* 壁の大きな字が、帯のうしろにちょうど隠れる高さ */
+    background: linear-gradient(90deg, #0a125000 45%, #0a1250eb 51%, #0a1250 55%);
+  }
+  .front[data-mode="title"] #deco::before {
+    right: 44%;
+    left: -10%;
+    -webkit-mask: linear-gradient(90deg, #000 86%, #0000);
+    mask: linear-gradient(90deg, #000 86%, #0000);
+  }
+  .front[data-mode="title"] #deco i:nth-child(4) {
+    display: none;
+  }
+  #menu[data-mode="title"] .in {
+    left: auto;
+    width: 50%;
+    padding: 18px 32px 26px 20px;
+    gap: 18px;
+  }
+  #menu[data-mode="title"] header {
+    position: fixed;
+    left: 24px;
+    top: 14px;
+    width: auto;
+  }
+  .front .langs {
+    align-self: flex-start;
+    height: 44px;
+    margin: 0;
+  }
+  .front .langs button {
+    min-height: 38px;
+  }
+  #menu.front h2 {
+    font-size: 26px;
+  }
+  #menu[data-mode="title"] .act {
+    margin-bottom: auto;
+  }
+  #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
+    padding: 14px 32px 26px;
+  }
+  /* モード選択：札を横に3枚 */
+  #menu.front #modes {
+    max-width: 860px;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 16px;
+  }
+  #modes button,
+  #modes [data-k="cpu"] {
+    grid-template: 1fr auto auto / 1fr;
+    justify-items: center;
+    align-items: center;
+    gap: 6px;
+    min-height: min(300px, 58vh);
+    padding: 16px 8px 20px;
+    text-align: center;
+  }
+  #modes svg {
+    grid-row: auto;
+    width: min(96px, 21vh);
+    height: min(96px, 21vh);
+  }
+  #modes [data-k="cpu"] svg {
+    width: min(134px, 28vh);
+    height: min(134px, 28vh);
+  }
+  #modes span,
+  #modes [data-k="cpu"] span {
+    grid-column: auto;
+    justify-self: center;
+    text-wrap: balance;
+  }
+  #modes button::before {
+    display: none;
+  }
+  /* VS CPU 設定：2列。左にモードと難易度、右に長さと場所 */
+  #menu.front #opt {
+    max-width: 960px;
+    grid-template: auto auto / 1fr 1fr;
+    grid-auto-flow: column;
+    gap: 22px 40px;
+  }
+  #menu[data-mode="cpu"] .act {
+    max-width: 440px;
+    margin-block: 14px auto;
+  }
+}
+/* 横向きのスマホ */
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu.front {
+    --bar: 62px;
+  }
+  #menu[data-mode="title"] {
+    --bar: 62px;
+  }
+  #deco i:nth-child(n + 3) {
+    top: 2px;
+    width: 66px;
+  }
+  #menu[data-mode="title"] .in {
+    padding: 10px 16px 10px 14px;
+    gap: 11px;
+  }
+  #menu[data-mode="title"] header {
+    left: 14px;
+    top: 7px;
+  }
+  .front[data-mode="title"] header .bl {
+    width: 32px;
+    height: 32px;
+  }
+  #menu.front h2 {
+    font-size: 19px;
+  }
+  .front .langs button {
+    padding: 0 9px;
+  }
+  .front .langs::before {
+    margin: 0 2px 0 7px;
+  }
+  #menu.front #day {
+    grid-template-columns: 28px 1fr auto auto;
+    min-height: 46px;
+    padding: 3px 12px 4px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  .front #day::before {
+    width: 27px;
+    height: 27px;
+  }
+  .front #day span {
+    grid-column: 2/3;
+    font-size: 10.5px;
+  }
+  #menu.front .act {
+    gap: 13px 8px;
+  }
+  #menu.front #go {
+    min-height: 68px;
+    font-size: 30px;
+    border-radius: 21px;
+  }
+  .front #go::before {
+    transform: translateY(-50%) scale(0.82);
+  }
+  .front #go::after {
+    bottom: 9px;
+    height: 6px;
+  }
+  #menu #mini {
+    min-height: 50px;
+    font-size: 19px;
+    border-radius: 15px;
+  }
+  #menu #mini svg {
+    width: 40px;
+    height: 40px;
+  }
+  #menu:is([data-mode="mode"], [data-mode="cpu"]) .in {
+    padding: 8px 20px 12px;
+    gap: 8px;
+  }
+  #modes button,
+  #modes [data-k="cpu"] {
+    min-height: 218px;
+    padding: 10px 6px 14px;
+    gap: 3px;
+  }
+  #modes b {
+    font-size: 19px;
+  }
+  #modes [data-k="cpu"] b {
+    font-size: 34px;
+  }
+  #modes span {
+    font-size: 11.5px;
+  }
+  #menu.front #opt {
+    gap: 12px 26px;
+  }
+  #menu.front h3 {
+    margin-bottom: 4px;
+    font-size: 14.5px;
+  }
+  #menu.front h3 svg {
+    width: 25px;
+    height: 25px;
+    padding: 5px;
+  }
+  .front .seg button {
+    min-height: 42px;
+    font-size: 14.5px;
+    border-radius: 14px;
+  }
+  .front .seg {
+    border-radius: 14px;
+  }
+  #menu[data-mode="cpu"] .act {
+    max-width: 360px;
+  }
+  #menu[data-mode="cpu"] #go {
+    min-height: 60px;
+  }
+}
+/* 小さいスマホの横：言語とコインを1行に入れる */
+@media (orientation: landscape) and (max-width: 740px) {
+  .front .langs::before {
+    display: none;
+  }
+  .front .langs button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  #menu.front[data-mode="title"] #purse {
+    padding: 0 10px 0 6px;
+    gap: 3px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front :is(#mini, #modes [data-k="cpu"])::after {
+    animation: none;
+  }
+}

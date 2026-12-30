@@ -109,7 +109,7 @@
     else if (k === 'take') take();
     else if (k === 'copy') b.textContent = (await copyText(cut(code))) ? T('コピーしました') : cut(code);
     else if (k === 'link') {
-      const u = `${location.origin}${location.pathname}${TakrawDemo ? '?demo' : ''}#move=${code}`;
+      const u = `${location.origin}${location.pathname}${takrawHere}#move=${code}`;
       b.textContent = (await copyText(u)) ? T('コピーしました') : u;
     }
   });

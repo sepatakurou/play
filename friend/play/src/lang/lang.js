@@ -76,7 +76,9 @@
     }
     // ホーム画面に追加したときの名前も、この言葉にする
     var m = document.getElementById('app');
-    if (m) m.href = 'app/' + (TakrawDemo ? 'demo-' : '') + L.now + '.json';
+    // 合言葉つきのアドレスで開いたときは外す（付けておくと、追加したアイコンから体験版が開いてしまう）
+    if (m && takrawHere.indexOf('all=') > 0) m.parentNode.removeChild(m);
+    else if (m) m.href = 'app/' + (TakrawDemo ? 'demo-' : '') + L.now + '.json';
     var b = document.querySelectorAll('[data-l]');
     for (i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l') === L.now);
   }

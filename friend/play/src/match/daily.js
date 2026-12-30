@@ -83,7 +83,7 @@
   card.addEventListener('click', () => {
     if (!flow.ready) return;
     const q = quest();
-    q.top ? wipe(() => Play.mini.start(q.k)) : $('#go').click();
+    q.top ? wipe(() => Play.mini.start(q.k)) : Play.show('cpu');
   });
 
   Object.assign(Play, { daily: { count, point, paint, fresh: () => (moved = false) } });
