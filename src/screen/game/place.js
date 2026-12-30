@@ -4,6 +4,7 @@
   const T3 = self.THREE;
   const View = self.TakrawView;
   const Wear = self.TakrawWear;
+  const Play = self.TakrawPlay;
   const flow = self.TakrawFlow;
   const Game = self.TakrawGame;
   if (!Game.gl) return;
@@ -40,7 +41,7 @@
 
   function place() {
     locker.seat.visible = !flow.shop(); // 着せ替えでは、カメラがうしろへ回るので長いすを片づける
-    const to = home() ? 'locker' : Game.venue;
+    const to = home() ? 'locker' : (Play.C && Play.C.at) || Game.venue;
     if (to === Game.at) return;
     Game.at = to;
     if (to === 'out' && !out) {

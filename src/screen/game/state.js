@@ -4,6 +4,7 @@
   const S = self.Takraw;
   const Wear = self.TakrawWear;
   const flow = self.TakrawFlow;
+  const Play = self.TakrawPlay;
   const $ = q => document.querySelector(q);
   const { T } = self;
   const Game = self.TakrawGame;
@@ -30,9 +31,10 @@
 
   function fresh(human, goal = 15, drill = null, steady = 0) {
     Game.endFilm?.();
+    const C = human && !drill ? Play.C : null; // 大会の試合（screen/cup.js）
     Game.m = new ({ rush: S.Rush, ground: S.Ground }[drill] || S.Match)({
       seed: (Date.now() & 0xffff) + 3,
-      level: human ? st.level : 1,
+      level: human ? (C ? C.level : st.level) : 1,
       human,
       drill,
       steady,
@@ -43,6 +45,7 @@
     Game.m.flicks = human && !!Game.slide;
     Game.m.goalPts = human ? goal : 1e9;
     if (human) Game.m.team[0].forEach((p, i) => (p.ab = Wear.power(i)));
+    Game.foes(C); // screen/game/rivals.js
     paint();
   }
 
@@ -50,7 +53,11 @@
     const bd = flow.board() || flow.mini();
     [0, 1].forEach(i => {
       $(`#s${i} b`).textContent = bd ? bd[i][1] : Game.m.score[i];
-      $(`#s${i} span`).textContent = bd ? bd[i][0] : T(i ? '相手' : '自分');
+      $(`#s${i} span`).textContent = bd
+        ? bd[i][0]
+        : i && Play.C
+          ? T(Wear.get('uni', Play.C.foe.kit).name)
+          : T(i ? '相手' : '自分');
       $('#s' + i).classList.toggle('sv', !bd && Game.m.server === i);
     });
     const [t, hot] = flow.label(Game.m),

@@ -1,0 +1,612 @@
+/* 大会の画面（#cup。中身は screen/cup.js）。色と台は home.css の #menu.front と同じ */
+#cup {
+  --cell: #0a1250d9;
+  display: grid;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#cup p {
+  margin: 0;
+}
+#menu.front #cup h3,
+#cup h4 {
+  margin: 0;
+}
+#menu.front #cup h3::after {
+  display: none;
+}
+
+/* ---- えらぶ：トーナメントかリーグ戦 ---- */
+.kinds {
+  display: grid;
+  gap: 14px;
+}
+.kinds button {
+  position: relative;
+  display: grid;
+  grid-template: auto auto / 56px 1fr;
+  align-content: center;
+  gap: 0 14px;
+  min-height: 92px;
+  padding: 9px 16px 11px;
+  border-radius: 20px;
+  background: linear-gradient(#2a3fb8, #14207a 45%, #0c1558);
+  color: #fff;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 2px #e3ab3599,
+    0 5px 0 #060b33;
+}
+.kinds [aria-pressed="true"] {
+  background: linear-gradient(#ffe669, #ffc929 48%, #f8ab05);
+  color: var(--navy);
+  box-shadow:
+    inset 0 2px 0 #fff8cf,
+    0 6px 0 #b56b00,
+    0 0 22px #ffb4004d;
+}
+.kinds > button > svg {
+  grid-row: 1/3;
+  align-self: center;
+  width: 52px;
+  height: 52px;
+  fill: var(--gold);
+}
+.kinds .ln {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3.2;
+}
+.kinds [aria-pressed="true"] > svg {
+  fill: var(--ink);
+}
+.kinds [aria-pressed="true"] .ln {
+  stroke: var(--ink);
+}
+.kinds b {
+  align-self: end;
+  font: 400 23px/1.3 var(--big);
+}
+:is(:lang(th), :lang(en)) .kinds b {
+  font-style: italic;
+  font-weight: 800;
+}
+.kinds span {
+  text-wrap: balance;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.kinds :is(em, i) {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  font: italic 800 15px/22px Kanit, "M PLUS 1", sans-serif;
+}
+.kinds em {
+  padding: 0 10px;
+  border-radius: 99px;
+  background: linear-gradient(#ff4a35, #cf1408);
+  color: #fff;
+  font-size: 12.5px;
+}
+.kinds i {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.kinds i svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+#cup .on {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  font-weight: 700;
+}
+#cup .on b {
+  font: 400 20px/1.3 var(--big);
+  color: var(--gold);
+}
+:is(:lang(th), :lang(en)) #cup .on b {
+  font-weight: 700;
+}
+#anew {
+  justify-self: center;
+  background: none;
+  color: #ffffffd9;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* 賞金 */
+#cup .pay {
+  display: flex;
+  justify-content: center;
+  gap: 5px 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+#cup .pay span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#cup .pay b,
+#cup .got {
+  color: var(--gold);
+  font: italic 800 17px/1.3 Kanit, "M PLUS 1", sans-serif;
+}
+#menu[data-mode="cup"] #cup {
+  margin-top: auto;
+}
+#menu.front[data-mode="cup"] #opt {
+  order: 1;
+  margin-top: 4px;
+}
+#menu:is([data-mode="cup"], [data-mode="hub"]) .act {
+  order: 2;
+  margin-block: 8px auto;
+}
+/* 大会の中：次の相手 → ボタン → 表 の順。表が長くても、ボタンはすぐ押せる */
+#menu[data-mode="hub"] #cup {
+  display: contents;
+}
+#menu[data-mode="hub"] #cup > * {
+  width: 100%;
+  max-width: 520px;
+}
+#menu[data-mode="hub"] :is(.next, .end) {
+  flex: none;
+  margin-top: auto;
+}
+#menu:is([data-mode="cup"], [data-mode="hub"]) header {
+  margin-bottom: 6px; /* 上の帯のふちに重ならないように */
+}
+#menu[data-mode="hub"] .act {
+  margin-block: 0;
+}
+#menu[data-mode="hub"] .board {
+  order: 3;
+  margin-block: 6px auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 次の相手：2つのチームの色の板が、ななめにぶつかる ---- */
+.next {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0a1250e6;
+  box-shadow:
+    inset 0 0 0 2px var(--rim),
+    0 0 14px #ffb93333;
+}
+.next > p {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 8px 16px 6px;
+}
+.next > p b {
+  font: 400 21px/1.3 var(--big);
+  color: var(--gold);
+  white-space: nowrap;
+}
+:is(:lang(th), :lang(en)) .next > p b {
+  font-style: italic;
+  font-weight: 800;
+}
+.next > p i {
+  font: italic 800 15px/1.3 Kanit, sans-serif;
+  opacity: 0.75;
+}
+.next > p span {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+.vs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 2px;
+}
+.vs div {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 9px 20px 9px 10px;
+  background: linear-gradient(100deg, var(--b), var(--a));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+  margin-right: -8px;
+}
+.vs div:last-child {
+  padding: 9px 10px 9px 20px;
+  background: linear-gradient(100deg, var(--a), var(--b));
+  clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%);
+  margin: 0 0 0 -8px;
+}
+.vs img {
+  width: 84px;
+  height: 56px;
+  filter: drop-shadow(0 3px 3px #0008);
+}
+.vs b {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: var(--edge);
+}
+.vs i {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: italic 800 31px/1 Kanit, sans-serif;
+  color: var(--gold);
+  text-shadow: var(--edge);
+}
+.foe {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 7px 16px 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.foe img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #2a3fb8;
+  box-shadow: 0 0 0 2px var(--rim);
+}
+.foe img + p {
+  grid-column: 2;
+}
+.foe p:first-child {
+  grid-column: 1/3;
+}
+.foe b {
+  color: var(--gold);
+}
+.pow {
+  text-align: center;
+  font-size: 11px;
+}
+.pow i {
+  display: block;
+  width: 72px;
+  height: 12px;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 12px, #0000 0 15px);
+  mask: repeating-linear-gradient(90deg, #000 0 12px, #0000 0 15px);
+  background: linear-gradient(var(--red), var(--red)) 0 / calc(var(--v) * 15px) 100% no-repeat #ffffff30;
+}
+
+/* ---- 終わった大会 ---- */
+.end {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0a1250e6;
+  box-shadow: inset 0 0 0 2px var(--rim);
+  text-align: center;
+  font-weight: 700;
+}
+.end.won {
+  min-height: 310px;
+  background: linear-gradient(#0a125000 50%, #0a1250 76%);
+}
+.end img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 84%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+#menu.front #cup .end h3 {
+  font: 400 34px/1.25 var(--big);
+  color: var(--gold);
+}
+:is(:lang(th), :lang(en)) #menu.front #cup .end h3 {
+  font-style: italic;
+  font-weight: 800;
+}
+
+/* ---- トーナメント表 ---- */
+.tree {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.tree path {
+  fill: none;
+  stroke: #8f9be0;
+  stroke-width: 2.4;
+}
+.tree path.w {
+  stroke: var(--gold);
+  stroke-width: 4;
+}
+.tree rect {
+  fill: var(--cell);
+  stroke: #8f9be0;
+  stroke-width: 1.5;
+}
+.tree text {
+  fill: #fff;
+  font: 800 11.5px/1 "M PLUS 1", Kanit, sans-serif;
+}
+:is(:lang(th), :lang(en)) .tree text {
+  font-family: Kanit, "M PLUS 1", sans-serif;
+}
+.tree .n {
+  font: italic 800 13px/1 Kanit, sans-serif !important;
+  text-anchor: middle;
+  fill: #cfd5f5;
+}
+.tree .n.w {
+  fill: var(--gold);
+}
+.tree .me rect {
+  fill: #b3200b;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+}
+.tree .out {
+  opacity: 0.5;
+}
+.tree .cup path {
+  fill: #8f9be0;
+  stroke: none;
+}
+.tree .cup.w path {
+  fill: var(--gold);
+}
+
+/* ---- リーグ戦：日程、順位表、前の節の結果 ---- */
+.days {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.days li {
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 2px;
+  border-radius: 10px;
+  background: var(--cell);
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.days .now {
+  box-shadow: inset 0 0 0 2.5px var(--gold);
+}
+.days img {
+  width: 36px;
+  height: 24px;
+}
+.days b {
+  font: italic 800 15px/1.35 Kanit, "M PLUS 1", sans-serif;
+}
+.days .w b {
+  color: var(--gold);
+}
+.board table {
+  width: 100%;
+  border-spacing: 0 3px;
+  font-size: 14px;
+}
+.board :is(th, td) {
+  padding: 0 5px;
+  height: 31px;
+  text-align: center;
+  font-weight: 800;
+  background: var(--cell);
+}
+.board thead th {
+  height: 20px;
+  background: none;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.board tbody td:first-child {
+  width: 30px;
+  border-radius: 8px 0 0 8px;
+  font: italic 800 17px/1 Kanit, sans-serif;
+}
+.board tbody td:last-child {
+  border-radius: 0 8px 8px 0;
+  color: var(--gold);
+  font: italic 800 18px/1 Kanit, sans-serif;
+}
+.board tbody tr:first-child td:first-child {
+  background: var(--gold);
+  color: var(--navy);
+}
+.board tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+.board tbody th img {
+  width: 36px;
+  height: 24px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.board thead th:nth-child(2) {
+  text-align: left;
+  padding-left: 12px;
+}
+.board .me :is(th, td) {
+  background: #b3200b;
+}
+#cup h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.res {
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.res li {
+  display: grid;
+  grid-template-columns: 1fr 62px 1fr;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--cell);
+  text-align: center;
+}
+.res span {
+  opacity: 0.65;
+}
+.res .w {
+  opacity: 1;
+  color: var(--gold);
+}
+.res b {
+  font: italic 800 15px/1.4 Kanit, sans-serif;
+}
+
+/* ---- 横長の画面 ---- */
+@media (orientation: landscape) {
+  .kinds {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  #menu[data-mode="cup"] :is(#cup, #opt) {
+    max-width: 960px;
+  }
+  #menu.front[data-mode="cup"] #opt {
+    grid-template: none / 1fr 1fr;
+    grid-auto-flow: row;
+  }
+  #menu[data-mode="cup"] .act {
+    max-width: 440px;
+  }
+  /* 左に次の相手とボタン、右に表 */
+  #menu.front[data-mode="hub"] .in {
+    display: grid;
+    grid-template: auto auto 1fr / minmax(0, 0.9fr) minmax(0, 1fr);
+    justify-content: center;
+    align-items: start;
+    gap: 14px 24px;
+  }
+  #menu[data-mode="hub"] header {
+    grid-column: 1/-1;
+    margin-bottom: 16px;
+  }
+  #menu[data-mode="hub"] :is(.next, .end) {
+    grid-area: 2/1;
+    margin: 0;
+  }
+  #menu[data-mode="hub"] .board {
+    grid-area: 2/2/4/3;
+    margin: 0;
+  }
+  #menu[data-mode="hub"] .act {
+    grid-area: 3/1;
+    margin: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .kinds button {
+    min-height: 74px;
+    padding: 6px 12px 8px;
+  }
+  .kinds b {
+    font-size: 19px;
+  }
+  .kinds span {
+    font-size: 11.5px;
+  }
+  #cup {
+    gap: 8px;
+  }
+  #menu.front[data-mode="hub"] .in {
+    gap: 8px 16px;
+  }
+  #menu:is([data-mode="cup"], [data-mode="hub"]) header {
+    margin-bottom: 2px;
+  }
+  .vs div {
+    padding-block: 4px 5px;
+  }
+  .vs img {
+    width: 66px;
+    height: 44px;
+  }
+  .end.won {
+    min-height: 176px;
+  }
+  .end img {
+    height: 58%;
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+  .board :is(th, td) {
+    height: 27px;
+  }
+  .days {
+    margin-bottom: 5px;
+  }
+  #menu:is([data-mode="cup"], [data-mode="hub"]) #go {
+    min-height: 60px;
+  }
+}
+/* 幅のせまいスマホ */
+@media (orientation: portrait) and (max-height: 740px) {
+  #cup {
+    gap: 10px;
+  }
+  .kinds {
+    gap: 12px;
+  }
+  .kinds button {
+    min-height: 80px;
+  }
+}
+@media (max-width: 350px) {
+  .board table {
+    font-size: 12.5px;
+  }
+  .board :is(th, td) {
+    padding: 0 2px;
+  }
+  .board thead th {
+    font-size: 10px;
+  }
+  .board tbody th img {
+    width: 27px;
+    height: 18px;
+    margin-right: 3px;
+  }
+  .vs b {
+    font-size: 11px;
+  }
+}

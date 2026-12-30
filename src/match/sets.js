@@ -13,8 +13,10 @@
   const { PAUSE } = self.Takraw; // match/settings.js
 
   const head = () => (rule().need > 1 ? T('第{0}セット', Play.sets.length + 1) : T('試合開始'));
-  flow.start = () => {
+  // C = 大会の試合なら、その中身（screen/cup.js）。ふつうの試合では何もわたさない
+  flow.start = (C = null) => {
     Play.D = Play.G = null;
+    Play.C = C;
     Play.tight = false;
     Play.brink = [];
     Play.sets = [];
@@ -27,10 +29,11 @@
     flow.mode = 'play';
     hide();
     Play.hook.begin(rule().goal);
-    banner(head(), rule().need > 1 ? T('15点で1セット、2セット先取') : T('{0}点先取', rule().goal), 2);
+    const how = rule().need > 1 ? T('15点で1セット、2セット先取') : T('{0}点先取', rule().goal);
+    C ? banner(Play.cup.head(), `${Play.cup.foe()}　${how}`, 2.4) : banner(head(), how, 2);
   };
   flow.title = () => {
-    Play.D = Play.G = null;
+    Play.D = Play.G = Play.C = null;
     Play.tight = false;
     Play.brink = [];
     flow.mode = 'title';
@@ -73,7 +76,7 @@
         : [
             rule().need > 1
               ? T('第{0}セット', Math.min(Play.sets.length + (m.over ? 0 : 1), 3))
-              : T('{0}点先取', rule().goal),
+              : (Play.C ? Play.cup.head() + '　' : '') + T('{0}点先取', rule().goal),
             false,
           ];
   };
@@ -134,7 +137,8 @@
         e.final = m.final = Play.won[e.w] === rule().need;
         if (e.final) {
           e.big = m.big = 0;
-          Play.gain = W.earn(flow.len, e.w === 0);
+          Play.gain = W.earn(Play.C ? Play.C.len : flow.len, e.w === 0);
+          if (Play.C) Play.gain += Play.cup.done(Play.sets);
           if (e.w === 0) Play.daily.count('win');
         }
         Play.wait = e.final ? 3.6 : 2.8;
