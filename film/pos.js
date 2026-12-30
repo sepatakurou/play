@@ -1,0 +1,3 @@
+// node pos.js seed sv t0 t1 dt : 6人の腰・向き・動きと球
+const S=require('../tests/game.js');const [,,seed,sv,a,b,d]=process.argv.map(Number);const m=new S.Match({seed,level:1,human:false});m.server=sv;m.newPoint();const f=v=>v.toFixed(2);
+for(let i=0;i<=b*240;i++){const t=i/240;if(t>=a&&Math.abs((t-a)/d-Math.round((t-a)/d))<.5/240/d)console.log(f(t),'球',[m.ball.p.x,m.ball.p.y,m.ball.p.z].map(f).join(),m.all.map((p,j)=>j+'['+[p.p.x,p.pelY,p.p.z,p.yaw].map(f).join()+(p.act?' '+p.act.type+(p.airborne?'*':''):'')+']').join(' '));m.step();for(const e of m.events.splice(0))if(e.t!=='step')console.log('   ',f(m.k/240),e.t,e.type||'',e.p&&m.all.indexOf(e.p)>=0?m.all.indexOf(e.p):'',e.kind||'')}
