@@ -26,7 +26,7 @@
   let move = null; // スティックの指
 
   // ---- 選ぶ：スライドか、ボタンか。この端末に覚える ----
-  const KEY = 'takraw-ctl';
+  const KEY = takrawKey('ctl');
   Game.slide = (() => {
     try {
       const v = localStorage.getItem(KEY);
@@ -315,7 +315,7 @@
   }
 
   // ---- はじめのうちだけ出す案内：同じ操作を何回かしたら消す ----
-  const SEEN = 'takraw-seen';
+  const SEEN = takrawKey('seen');
   const seen = (() => {
     try {
       return JSON.parse(localStorage.getItem(SEEN)) || {};

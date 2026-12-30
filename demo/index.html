@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- 体験版のリンク：人に送るのは、このページ。ゲーム本体（1つ上のフォルダ）を、体験版の印（?demo）を付けて開く。中身はここにはないので、ゲームを直しても、ここは直さなくてよい（印を読むのは src/edition.js） -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sepak Takraw Demo</title>
+    <meta name="description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
+    <meta property="og:title" content="เซปักตะกร้อ เดโม | Sepak Takraw Demo | せぱたくろう 体験版">
+    <meta property="og:description" content="เกมเซปักตะกร้อ 3 ต่อ 3 แบบ 3 มิติ เล่นได้เลยบนมือถือ ไม่ต้องติดตั้ง / 3-on-3 sepak takraw in 3D, right in your browser / 3対3のセパタクローを、スマホでそのまま遊べます。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sepatakurou.github.io/play/demo/">
+    <meta property="og:image" content="https://sepatakurou.github.io/play/app/share-demo.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+      // 言葉（?lang=th など）や引き継ぎコード（#move=…）が付いていたら、そのまま渡す
+      location.replace('../?demo' + location.search.replace(/^\?/, '&') + location.hash);
+    </script>
+  </head>
+  <body>
+    <a href="../?demo">Sepak Takraw Demo</a>
+  </body>
+</html>

@@ -14,7 +14,7 @@
   const store = {
     get() {
       try {
-        return JSON.parse(localStorage.getItem('takraw-set')) || {};
+        return JSON.parse(localStorage.getItem(takrawKey('set'))) || {};
       } catch (x) {
         return {};
       }
@@ -22,7 +22,7 @@
     set() {
       try {
         localStorage.setItem(
-          'takraw-set',
+          takrawKey('set'),
           JSON.stringify({
             level: st.level,
             len: flow.len,

@@ -73,7 +73,11 @@ body.gate :is(#menu, #bar) {
   filter: drop-shadow(0 calc(var(--s) * 0.07) 0 var(--navy));
   animation: roll 9s linear infinite;
 }
-/* 「体験版」の札：ロゴの右下に、ななめに重ねる */
+/* 「体験版」の札は、体験版（edition.js）のときだけ */
+:root:not(.demo) :is(.logo em, #demo) {
+  display: none;
+}
+/* ロゴの右下に、ななめに重ねる */
 .logo em {
   position: absolute;
   right: 0;

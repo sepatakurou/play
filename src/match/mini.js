@@ -29,7 +29,7 @@
   const DAY = 100; // 1日にもらえるコイン
 
   // 記録：{ best: { rush, ground }, day: '日付', got: きょうもらったコイン }
-  const KEY = 'takraw-mini';
+  const KEY = takrawKey('mini');
   const today = () => new Date().toLocaleDateString('sv');
   const load = () => {
     let o = null;

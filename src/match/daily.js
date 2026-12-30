@@ -27,7 +27,7 @@
     SCIS = ['fall', 'scis'];
 
   // 記録：{ day: '日付', n: いまの数, ok: もらったか }
-  const KEY = 'takraw-day';
+  const KEY = takrawKey('day');
   const today = () => new Date().toLocaleDateString('sv');
   const quest = () => LIST[Math.floor(Date.parse(today()) / 864e5) % LIST.length];
   const load = () => {
