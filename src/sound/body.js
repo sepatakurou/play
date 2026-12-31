@@ -27,8 +27,10 @@
     const b = m.ball,
       vy = b.v ? b.v.y : 0;
     if (by < -0.3 && vy > 0 && b.p.y < 0.25 && (m.phase === 'rally' || m.phase === 'dead')) {
-      Sound.play(Sound.street ? 'thud' : 'floor', cl(-by / 7, 0.05, 1) ** 0.8, b.p, {
-        rate: 1.03 - cl(-by / 40, 0, 0.1),
+      // ストリート：コンクリートでは少しかたい音、まわりの土ではにぶい音
+      const mud = Sound.street && !Sound.firm?.(b.p);
+      Sound.play(mud ? 'thud' : 'floor', cl(-by / 7, 0.05, 1) ** 0.8, b.p, {
+        rate: (Sound.street && !mud ? 1.13 : 1.03) - cl(-by / 40, 0, 0.1),
       });
       Sound.touch?.('ball', cl(-by / 7), b.p);
     }

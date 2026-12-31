@@ -1,11 +1,11 @@
-// ストリートの部品：土の地面、石灰の白線、手作りの支柱、塀、店、木、屋台、バイク、机とびん
+// ストリートの部品：拾った木の棒の支柱、塀、木、物干し、バイク、机とびん、犬、がらくた
 (() => {
   'use strict';
   const S = self.Takraw;
   const T3 = self.THREE;
   const View = self.TakrawView;
   if (!T3) return;
-  const { V3, rnd, SIGN, canvasTex } = View; // screen/world/parts.js
+  const { V3, rnd, canvasTex } = View; // screen/world/parts.js
 
   const TAU = Math.PI * 2;
   const any = l => l[(rnd() * l.length) | 0];
@@ -104,319 +104,135 @@
     return K;
   }
 
-  // ---- 土の地面 ----
-  // X・Z = 絵を敷く広さの半分（m）。ふちは同じ色にして、その外まで続ける
-  const X = 22,
-    Z = 18;
-  // SHADE = 日の向きで決まる、高さ1mあたりの影のずれ
-  const SHADE = [0.526, -0.547];
+  // 石やブロックのかけら
+  const rock = (K, r, x, y, z, color = 0x8d8576) => {
+    const q = new T3.SphereGeometry(r, 6, 4);
+    q.scale(1.1 + rnd() * 0.3, 0.7 + rnd() * 0.2, 0.9 + rnd() * 0.3);
+    K.add(q, color, x, y, z, rnd(), rnd() * TAU, rnd());
+  };
 
-  // shades = 影を落とす物 [x, z, 半径, 高さ, 濃さ]、trees = 木もれ日を落とす木 [x, z, 半径, 高さ]
-  function ground(g, lite, shades, trees) {
-    const W = lite ? 1024 : 2048,
-      H = Math.round((W * Z) / X),
-      k = W / (2 * X),
-      T = canvasTex(W, H, c => {
-        const blob = (x, z, r, css, a, q = 1) => {
-          c.save();
-          c.translate((x + X) * k, (z + Z) * k);
-          c.scale(r * k, r * k * q);
-          const v = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-          v.addColorStop(0, `rgba(${css},${a})`);
-          v.addColorStop(0.55, `rgba(${css},${a * 0.6})`);
-          v.addColorStop(1, `rgba(${css},0)`);
-          c.fillStyle = v;
-          c.fillRect(-1, -1, 2, 2);
-          c.restore();
-        };
-        c.fillStyle = '#b0835a';
-        c.fillRect(0, 0, W, H);
-        for (let i = 0; i < 150; i++)
-          blob(
-            (rnd() * 2 - 1) * (X - 4),
-            (rnd() * 2 - 1) * (Z - 4),
-            0.8 + rnd() * 3,
-            any(['92,58,34', '222,186,140', '150,96,58']),
-            0.05 + rnd() * 0.12,
-            0.5 + rnd() * 0.7
-          );
-        // 毎日ふまれて、白っぽく固まったコート
-        for (let i = 0; i < 46; i++)
-          blob(
-            (rnd() * 2 - 1) * 6.6,
-            (rnd() * 2 - 1) * 3,
-            1 + rnd() * 2.2,
-            '226,190,146',
-            0.07 + rnd() * 0.08,
-            0.8
-          );
-        for (const s of [-1, 1]) blob(s * S.SERVE_X, 0, 0.9, '120,78,48', 0.24);
-        // タイヤの跡
-        c.lineCap = 'round';
-        for (const [x0, z0, x1, z1, b] of [
-          [-20, 9, 8, 13.5, 2],
-          [-19, 10, 9, 12.2, 1.4],
-          [9.4, -15, 9, 15, -0.8],
-          [8.7, -14, 9.7, 15, 0.7],
-          [-14, -13, -12.4, 14, 1.4],
-        ])
-          for (const [w, a] of [
-            [0.2, 0.16],
-            [0.09, 0.2],
-          ]) {
-            c.strokeStyle = `rgba(86,54,32,${a})`;
-            c.lineWidth = w * k;
-            c.beginPath();
-            c.moveTo((x0 + X) * k, (z0 + Z) * k);
-            c.quadraticCurveTo(
-              ((x0 + x1) / 2 + b + X) * k,
-              ((z0 + z1) / 2 + b + Z) * k,
-              (x1 + X) * k,
-              (z1 + Z) * k
-            );
-            c.stroke();
-          }
-        // 足あとと、足をすった跡
-        for (let i = 0; i < 620; i++) {
-          const x = (rnd() * 2 - 1) * 9.5,
-            z = (rnd() * 2 - 1) * 5.4,
-            a = rnd() * TAU,
-            slide = rnd() < 0.22,
-            l = slide ? 0.25 + rnd() * 0.35 : 0.13;
-          c.strokeStyle =
-            rnd() < 0.6 ? `rgba(98,62,38,${(slide ? 0.05 : 0.09) + rnd() * 0.08})` : 'rgba(240,208,166,.12)';
-          c.lineWidth = (slide ? 0.025 : 0.055 + rnd() * 0.03) * k;
-          c.beginPath();
-          c.moveTo((x + X) * k, (z + Z) * k);
-          c.quadraticCurveTo(
-            (x + Math.cos(a) * l * 0.5 + (rnd() - 0.5) * 0.1 + X) * k,
-            (z + Math.sin(a) * l * 0.5 + (rnd() - 0.5) * 0.1 + Z) * k,
-            (x + Math.cos(a) * l + X) * k,
-            (z + Math.sin(a) * l + Z) * k
-          );
-          c.stroke();
-        }
-        // はしの草
-        for (let i = 0; i < 3400; i++) {
-          const s = rnd() < 0.5,
-            x = s ? (rnd() * 2 - 1) * X : any([-1, 1]) * (11.5 + rnd() ** 0.6 * 9),
-            z = s ? any([-1, 1]) * (8.6 + rnd() ** 0.6 * 8) : (rnd() * 2 - 1) * Z;
-          if (Math.sin(x * 0.9 + 2) + Math.sin(z * 1.3 + x * 0.3) < 0.35) continue;
-          c.fillStyle = `rgba(${70 + rnd() * 60},${92 + rnd() * 46},${34 + rnd() * 20},${0.3 + rnd() * 0.4})`;
-          c.fillRect((x + X) * k, (z + Z) * k, (0.03 + rnd() * 0.09) * k, (0.05 + rnd() * 0.12) * k);
-        }
-        // 落ち葉
-        for (let i = 0; i < 240; i++) {
-          const x = (rnd() * 2 - 1) * 16,
-            z = any([-1, 1]) * (4.4 + rnd() * 9);
-          c.fillStyle = any(['#8a5a20', '#a8782c', '#6f7a2c', '#7a3f1c', '#c09a4a']);
-          c.save();
-          c.translate((x + X) * k, (z + Z) * k);
-          c.rotate(rnd() * TAU);
-          c.scale(1, 0.45);
-          c.beginPath();
-          c.arc(0, 0, (0.035 + rnd() * 0.04) * k, 0, TAU);
-          c.fill();
-          c.restore();
-        }
-        for (const [x, z, r, h, a] of shades) {
-          blob(x + SHADE[0] * h * 0.5, z + SHADE[1] * h * 0.5, r * 1.25, '50,28,20', a);
-          blob(x + SHADE[0] * h, z + SHADE[1] * h, r, '50,28,20', a * 0.8);
-        }
-        for (const [x, z, r, h] of trees) {
-          const cx = x + SHADE[0] * h,
-            cz = z + SHADE[1] * h;
-          for (let i = 0; i < 210; i++) {
-            const a = rnd() * TAU,
-              q = r * Math.sqrt(rnd());
-            blob(cx + Math.cos(a) * q, cz + Math.sin(a) * q, 0.3 + rnd() * 0.75, '46,30,26', 0.24, 0.8);
-          }
-          for (let i = 0; i < 70; i++) {
-            const a = rnd() * TAU,
-              q = r * 0.95 * Math.sqrt(rnd());
-            blob(cx + Math.cos(a) * q, cz + Math.sin(a) * q, 0.1 + rnd() * 0.2, '255,220,166', 0.5, 0.8);
-          }
-        }
-        // ふちは、外へ続く1つの色に
-        const e = 2.5 * k;
-        for (const [x0, y0, x1, y1] of [
-          [0, 0, e, 0],
-          [W, 0, W - e, 0],
-          [0, 0, 0, e],
-          [0, H, 0, H - e],
-        ]) {
-          const v = c.createLinearGradient(x0, y0, x1, y1);
-          v.addColorStop(0, 'rgba(160,120,84,1)');
-          v.addColorStop(0.15, 'rgba(160,120,84,1)');
-          v.addColorStop(1, 'rgba(160,120,84,0)');
-          c.fillStyle = v;
-          c.fillRect(0, 0, W, H);
-        }
-      }),
-      // こまかい砂と小石。くり返して重ねる
-      fine = canvasTex(
-        512,
-        512,
-        (c, w) => {
-          c.fillStyle = '#808080';
-          c.fillRect(0, 0, w, w);
-          for (let i = 0; i < 30000; i++) {
-            const v = rnd() < 0.5 ? 40 : 225;
-            c.fillStyle = `rgba(${v},${v},${v},${0.05 + rnd() * 0.16})`;
-            c.fillRect(rnd() * w, rnd() * w, 1 + rnd() * 2, 1 + rnd() * 2);
-          }
-          for (let i = 0; i < 150; i++) {
-            const x = 6 + rnd() * (w - 12),
-              y = 6 + rnd() * (w - 12),
-              r = 1 + rnd() * 2.6;
-            c.fillStyle = 'rgba(30,30,30,.4)';
-            c.beginPath();
-            c.ellipse(x + r * 0.5, y - r * 0.5, r * 1.1, r * 0.8, 0, 0, TAU);
-            c.fill();
-            c.fillStyle = `rgba(${170 + rnd() * 60},${170 + rnd() * 50},170,.75)`;
-            c.beginPath();
-            c.ellipse(x, y, r, r * 0.75, 0, 0, TAU);
-            c.fill();
-          }
-        },
-        false
-      );
-    fine.wrapS = fine.wrapT = T3.RepeatWrapping;
-    const m = new T3.MeshLambertMaterial({ map: T });
-    m.onBeforeCompile = s => {
-      s.uniforms.uFine = { value: fine };
-      s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vG;')
-        .replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nvG = ( modelMatrix * vec4( position, 1. ) ).xz;'
-        );
-      s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vG; uniform sampler2D uFine;')
-        .replace(
-          '#include <map_fragment>',
-          '#include <map_fragment>\ndiffuseColor.rgb *= mix( .62, 1.38, texture2D( uFine, vG * .43 ).r ) * mix( .85, 1.15, texture2D( uFine, vG * .11 + .3 ).g );'
-        );
-    };
-    const B = 90,
-      q = new T3.PlaneGeometry(B, B),
-      uv = q.attributes.uv;
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(i, 0.5 + ((uv.getX(i) - 0.5) * B) / (2 * X), 0.5 + ((uv.getY(i) - 0.5) * B) / (2 * Z));
-    const o = new T3.Mesh(q, m);
-    o.rotation.x = -Math.PI / 2;
-    o.receiveShadow = true;
-    o.userData.flat = true;
-    g.add(o);
-  }
-
-  // ---- 石灰で引いた白線：まっすぐすぎず、所々かすれる ----
-  function lines(g) {
-    const P = [],
-      U = [],
-      I = [],
-      { CL, CW } = S,
-      w = 0.034;
-    const path = (at, len) => {
-      const n = Math.max(6, Math.round(len / 0.16)),
-        u0 = rnd() * 9,
-        b = P.length / 3,
-        ph = rnd() * 9;
-      for (let i = 0; i <= n; i++) {
-        const [x, z] = at(i / n),
-          [x2, z2] = at(Math.min(1, (i + 0.01) / n)),
-          [x1, z1] = at(Math.max(0, (i - 0.01) / n)),
-          l = Math.hypot(x2 - x1, z2 - z1),
-          nx = -(z2 - z1) / l,
-          nz = (x2 - x1) / l,
-          s = (i / n) * len,
-          off = 0.012 * Math.sin(s * 1.9 + ph) + (rnd() - 0.5) * 0.008,
-          h = w * (0.92 + 0.22 * Math.sin(s * 3.1 + ph * 2));
-        for (const q of [-1, 1]) {
-          P.push(x + nx * (off + q * h), 0.004, z + nz * (off + q * h));
-          U.push(s / 1.6 + u0, q * 0.5 + 0.5);
-        }
-        if (i < n) {
-          const a = b + i * 2;
-          I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-        }
-      }
-    };
-    const go = (x0, z0, x1, z1) =>
-      path(t => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], Math.hypot(x1 - x0, z1 - z0));
-    const e = w * 0.5;
-    for (const s of [-1, 1]) {
-      go(-CL, s * (CW - e), CL, s * (CW - e));
-      go(s * (CL - e), -CW, s * (CL - e), CW);
-      path(t => [s * S.SERVE_X + 0.32 * Math.cos(t * TAU), 0.32 * Math.sin(t * TAU)], 0.32 * TAU);
-      for (const q of [-1, 1])
-        path(
-          t => [s * 0.88 * Math.cos((t * TAU) / 4), q * (CW - 0.88 * Math.sin((t * TAU) / 4))],
-          (0.88 * TAU) / 4
-        );
-    }
-    go(0, -CW, 0, CW);
-    const t = canvasTex(512, 64, (c, W, H) => {
-      c.clearRect(0, 0, W, H);
-      for (let y = 0; y < H; y++) {
-        const a = Math.min(1, Math.min(y, H - 1 - y) / 13);
-        c.fillStyle = `rgba(250,246,236,${a * 0.9})`;
-        c.fillRect(0, y, W, 1);
-      }
-      c.globalCompositeOperation = 'destination-out';
-      for (let i = 0; i < 1500; i++) {
-        c.fillStyle = `rgba(0,0,0,${rnd() * 0.5})`;
-        c.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 5, 1 + rnd() * 3);
-      }
-      for (let i = 0; i < 9; i++) {
-        c.fillStyle = `rgba(0,0,0,${0.15 + rnd() * 0.3})`;
-        c.beginPath();
-        c.ellipse(rnd() * W, rnd() * H, 8 + rnd() * 26, 5 + rnd() * 12, 0, 0, TAU);
-        c.fill();
-      }
-    });
-    t.wrapS = T3.RepeatWrapping;
-    const q = new T3.BufferGeometry();
-    q.setAttribute('position', new T3.Float32BufferAttribute(P, 3));
-    q.setAttribute(
-      'normal',
-      new T3.Float32BufferAttribute(
-        P.map((_, i) => (i % 3 === 1 ? 1 : 0)),
-        3
-      )
-    );
-    q.setAttribute('uv', new T3.Float32BufferAttribute(U, 2));
-    q.setIndex(I);
-    const o = new T3.Mesh(
-      q,
-      new T3.MeshLambertMaterial({
-        map: t,
-        transparent: true,
-        depthWrite: false,
-        side: T3.DoubleSide,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-      })
-    );
-    o.receiveShadow = true;
-    o.userData.flat = true;
-    g.add(o);
-  }
-
-  // ---- 手作りの支柱：古タイヤにコンクリートを流して、竹を立てたもの ----
+  // ---- 支柱：その辺で拾った木の枝と、角材。ひもとぼろ布で、網をしばりつける ----
   function posts(K) {
+    const bark = 0x7b5f44,
+      cutC = 0xcdb083,
+      cord = 0xe4d9b4;
+    // 枝分かれした木の枝。さびたペンキの缶に、石をつめて立てる
+    K.at(0, 0, -3.38);
+    // [x, y, z, 太さ] の列
+    const go = pts => {
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1],
+          b = pts[i],
+          A = V3(...a),
+          D = V3(...b).sub(A),
+          q = new T3.CylinderGeometry(b[3], a[3], D.length() + 0.012, 7);
+        q.applyQuaternion(new T3.Quaternion().setFromUnitVectors(V3(0, 1, 0), D.clone().normalize()));
+        K.add(q, bark, ...A.addScaledVector(D, 0.5).toArray());
+      }
+    };
+    go([
+      [0.04, 0, -0.03, 0.055],
+      [-0.03, 0.42, 0.01, 0.05],
+      [0.035, 0.86, -0.02, 0.046],
+      [-0.012, 1.25, 0.005, 0.043],
+      [0.01, 1.5, 0, 0.04],
+    ]);
+    go([
+      [0.01, 1.48, 0, 0.034],
+      [0.09, 1.66, -0.03, 0.028],
+      [0.12, 1.86, -0.1, 0.02],
+    ]);
+    go([
+      [0.01, 1.48, 0, 0.032],
+      [-0.08, 1.64, 0.02, 0.026],
+      [-0.1, 1.78, 0.07, 0.02],
+    ]);
+    go([
+      [0.03, 0.9, -0.02, 0.026],
+      [0.13, 1.02, -0.07, 0.018],
+    ]);
+    K.can(0.021, 0.021, 0.006, 7, cutC, 0.123, 1.865, -0.107, 0.3, 0, -0.1);
+    K.can(0.019, 0.019, 0.006, 7, cutC, 0.137, 1.026, -0.074, 0.5, 0, -0.8);
+    K.can(0.165, 0.175, 0.34, 14, 0xb9b2a0, 0, 0.17, 0);
+    for (const [y, c] of [
+      [0.02, 0x7a4426],
+      [0.21, 0x3f6f8c],
+      [0.335, 0x8a5434],
+    ])
+      K.can(0.179, 0.179, 0.035, 14, c, 0, y, 0);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * TAU;
+      rock(
+        K,
+        0.05 + rnd() * 0.02,
+        Math.cos(a) * 0.105,
+        0.35,
+        Math.sin(a) * 0.105,
+        any([0x8d8576, 0xa39a88, 0x766e60])
+      );
+    }
+    // 角材。ペンキの残った古い柱を、ブロックとレンガではさむ
+    K.at(0, 0, 3.38);
+    K.box(0.085, 1.78, 0.05, 0xa9875a, 0.012, 0.88, 0.018, 0.022, 0.12, -0.014);
+    K.box(0.087, 0.5, 0.052, 0x6f97a0, 0.02, 0.46, 0.012, 0.022, 0.12, -0.014);
+    K.box(0.02, 0.07, 0.012, 0x4a4038, 0, 1.55, -0.03, 0.4);
+    const block = (x, y, z, ry, c = 0xa29c90) => {
+      K.box(0.39, 0.19, 0.17, c, x, y, z, 0, ry);
+      for (const q of [-0.09, 0.09])
+        K.box(0.12, 0.194, 0.09, 0x4c463e, x + Math.cos(ry) * q, y, z - Math.sin(ry) * q, 0, ry);
+    };
+    block(0.02, 0.095, -0.14, 0.05);
+    block(-0.03, 0.095, 0.17, -0.1);
+    block(0.01, 0.285, 0.15, 0.16, 0xada698);
+    for (const [x, y, z, a] of [
+      [0.16, 0.035, 0.02, 1.4],
+      [-0.17, 0.035, 0.02, 1.7],
+      [-0.02, 0.225, -0.14, 0.3],
+    ])
+      K.box(0.2, 0.065, 0.095, any([0xa8643f, 0xb97450]), x, y, z, 0, a);
+    rock(K, 0.08, 0.3, 0.04, 0.2);
+    // ななめの、つっかえ棒
+    K.rod([0.02, 0.98, 0.04], [0.5, 0.02, 0.42], 0.02, 0x8a6b48, 6);
+    // ひも：網の上と下をしばり、外へ引っぱって、石に結ぶ
     for (const s of [-1, 1]) {
-      K.at(0, 0, s * 3.36);
-      K.add(new T3.TorusGeometry(0.27, 0.105, 8, 20), 0x24221f, 0, 0.1, 0, Math.PI / 2);
-      K.can(0.2, 0.2, 0.15, 14, 0x9c968a, 0, 0.09, 0);
-      K.can(0.042, 0.036, 1.66, 10, 0xb9984e, 0, 0.83, 0);
-      for (const y of [0.34, 0.68, 1.02, 1.36]) K.can(0.047, 0.047, 0.018, 10, 0x8a6c30, 0, y, 0);
-      for (const y of [0.86, 1.5]) K.can(0.05, 0.05, 0.05, 8, 0xe8e0cc, 0, y, 0);
-      K.rod([0, 1.52, 0], [0, 1.5, -s * 0.18], 0.009, 0xe8e0cc, 4);
-      K.rod([0, 0.86, 0], [0, 0.86, -s * 0.18], 0.009, 0xe8e0cc, 4);
-      // 引っぱるロープと、くい
-      K.rod([0, 1.54, 0], [0, 0.06, s * 1.25], 0.008, 0xd8ceb4, 4);
-      K.can(0.025, 0.02, 0.2, 6, 0x6a4a2c, 0, 0.08, s * 1.27, s * 0.35);
+      const z = s * 3.38;
+      K.at(0, 0, 0);
+      for (const [y, n] of [
+        [1.545, 4],
+        [0.84, 3],
+      ]) {
+        for (let i = 0; i < n; i++)
+          K.add(
+            new T3.TorusGeometry(s < 0 ? 0.047 : 0.055, 0.0085, 4, 12),
+            cord,
+            0.005,
+            y - 0.02 + i * 0.016,
+            z,
+            Math.PI / 2 + (rnd() - 0.5) * 0.3
+          );
+        K.rod([0, y, z], [0, y - 0.004, s * 3.17], 0.009, cord, 4);
+      }
+      K.rod([0.02, 1.52, z], [0.04, 1.3, z + s * 0.03], 0.006, cord, 4); // 余ったひも
+      K.rod([0, 1.55, z], [0.1, 0.07, s * 4.62], 0.007, cord, 4);
+      rock(K, 0.13, 0.1, 0.07, s * 4.66, 0x8f8778);
+    }
+    // 上のひもに結んだ、ぼろ布。網の高さが見えやすい
+    for (const [z, c, l] of [
+      [-2.62, 0xc8402e, 0.15],
+      [-1.71, 0xf0ebdc, 0.11],
+      [-0.66, 0x3a6fa8, 0.14],
+      [0.42, 0xf0ebdc, 0.13],
+      [1.38, 0xd8a532, 0.12],
+      [2.51, 0xc8402e, 0.14],
+    ]) {
+      const y = S.netTop(z) - 0.006;
+      K.box(0.022, 0.03, 0.036, c, 0, y - 0.01, z);
+      for (const [d, m] of [
+        [-0.018, 1],
+        [0.02, 0.72],
+      ])
+        for (const f of [0.012, -0.012])
+          K.tri([f, y, z + d - 0.014], [f * 1.6, y - l * m, z + d * 1.7], [f, y, z + d + 0.014], c);
     }
   }
 
@@ -480,117 +296,6 @@
     View.bake(g, list);
   }
 
-  // ---- 2階建ての店と家。絵は4軒ぶんで、何度も使う ----
-  function shops(g, lite, K, list) {
-    const q = lite ? 1 : 2,
-      N = 5,
-      t = canvasTex(1280 * q, 352 * q, c => {
-        c.scale(q, q);
-        const wall = ['#e8c98e', '#8fb8b0', '#e0a48c', '#d9d3bf', '#a9bcd0'],
-          trim = ['#7a4a2a', '#2f5a5c', '#7a3a34', '#5a5a4a', '#37507a'],
-          word = ['ก๋วยเตี๋ยว', 'กาแฟเย็น', 'ส้มตำ', 'ซ่อมรถ', 'น้ำแข็ง'];
-        for (let i = 0; i < N; i++) {
-          c.save();
-          c.translate(i * 256, 0);
-          c.beginPath();
-          c.rect(0, 0, 256, 352);
-          c.clip();
-          c.fillStyle = wall[i];
-          c.fillRect(0, 0, 256, 352);
-          // 雨のしみ
-          for (let j = 0; j < 40; j++) {
-            const x = rnd() * 256,
-              y = any([0, 150, 176]),
-              l = 20 + rnd() * 90,
-              v = c.createLinearGradient(0, y, 0, y + l);
-            v.addColorStop(0, `rgba(60,50,40,${0.08 + rnd() * 0.18})`);
-            v.addColorStop(1, 'rgba(60,50,40,0)');
-            c.fillStyle = v;
-            c.fillRect(x, y, 3 + rnd() * 16, l);
-          }
-          // 2階のまど（よろい戸）
-          for (const x of [26, 144]) {
-            c.fillStyle = trim[i];
-            c.fillRect(x - 5, 40, 96, 92);
-            const open = rnd() < 0.5;
-            c.fillStyle = open ? '#1d2126' : trim[(i + 1) % N];
-            c.fillRect(x, 45, 86, 82);
-            c.fillStyle = open ? 'rgba(255,220,160,.35)' : 'rgba(0,0,0,.28)';
-            for (let y = 50; y < 124; y += open ? 40 : 7) c.fillRect(x + 3, y, 80, open ? 3 : 2.5);
-            c.fillStyle = trim[i];
-            c.fillRect(x + 41, 45, 4, 82);
-          }
-          // 1階：開いた店か、しまったシャッター
-          c.fillStyle = '#6a5c4a';
-          c.fillRect(0, 160, 256, 9);
-          if (i % 5 === 3) {
-            for (let y = 200; y < 346; y += 8) {
-              c.fillStyle = (y / 8) % 2 ? '#9aa3a6' : '#7d878a';
-              c.fillRect(20, y, 216, 8);
-            }
-          } else {
-            const v = c.createLinearGradient(0, 196, 0, 352);
-            v.addColorStop(0, '#3a2a1c');
-            v.addColorStop(1, '#171210');
-            c.fillStyle = v;
-            c.fillRect(18, 196, 220, 156);
-            for (const y of [226, 256, 286]) {
-              c.fillStyle = '#7a5a36';
-              c.fillRect(30, y, 128, 4);
-              for (let x = 34; x < 152; x += 9 + rnd() * 6) {
-                c.fillStyle = any(['#c8442c', '#e8b83a', '#4a8a5a', '#d8d0b8', '#3a6a9a', '#c87a3a']);
-                const h = 8 + rnd() * 12;
-                c.fillRect(x, y - h, 6, h);
-              }
-            }
-            const L = c.createRadialGradient(200, 216, 2, 200, 216, 60);
-            L.addColorStop(0, 'rgba(255,236,190,.95)');
-            L.addColorStop(0.2, 'rgba(255,214,140,.5)');
-            L.addColorStop(1, 'rgba(255,190,110,0)');
-            c.fillStyle = L;
-            c.fillRect(130, 160, 126, 130);
-          }
-          // 手描きの看板（どこにでもある言葉だけ：めん、つめたいコーヒー、サラダ、修理、氷）
-          c.fillStyle = ['#c8362a', '#f0e6cc', '#2f7a4a', '#f0c232', '#2a62a8'][i];
-          c.fillRect(24, 170, 208, 30);
-          c.fillStyle = i === 1 || i === 3 ? '#7a2a1c' : '#fff6de';
-          c.font = '700 22px Kanit,"Noto Sans Thai",Thonburi,sans-serif';
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          c.fillText(word[i], 128, 186, 190);
-          const d = c.createLinearGradient(0, 300, 0, 352);
-          d.addColorStop(0, 'rgba(110,74,46,0)');
-          d.addColorStop(1, 'rgba(110,74,46,.6)');
-          c.fillStyle = d;
-          c.fillRect(0, 300, 256, 52);
-          c.restore();
-        }
-      }),
-      l = [];
-    // list = [x, z, 向き, 幅, 高さ, 絵の番号]
-    for (const [x, z, ry, w, h, i] of list) {
-      const p = new T3.PlaneGeometry(w, h),
-        a = p.attributes.uv;
-      for (let j = 0; j < a.count; j++) a.setX(j, (a.getX(j) + i) / N);
-      const o = new T3.Mesh(p, null);
-      o.position.set(x, h / 2, z);
-      o.rotation.y = ry;
-      g.add(o);
-      l.push(o);
-      K.at(x, 0, z, ry);
-      // 屋根・日よけ・室外機
-      K.box(w + 0.3, 0.16, 1.5, any([0x8a4a34, 0x7d8688, 0x6a6f6a]), 0, h + 0.05, -0.4, -0.12);
-      K.box(w, h, 0.05, 0x9a8c74, 0, h / 2, -3);
-      for (const s of [-1, 1]) K.box(0.05, h, 3, 0xb0a084, (s * w) / 2, h / 2, -1.5);
-      const col = any([0xc8442c, 0x2f7a6a, 0xd8a83a, 0x3a5f94, 0xb8b4a6]);
-      for (let k = 0; k < 6; k++)
-        K.box(w / 6, 0.03, 1.5, k % 2 ? col : 0xefe6d0, (-0.5 + (k + 0.5) / 6) * w, h * 0.51, 0.7, 0.32);
-      K.box(0.7, 0.5, 0.35, 0xd0cfc6, w * 0.28 * any([-1, 1]), h * 0.6, 0.2);
-    }
-    l[0].material = day(0xffffff, { map: t });
-    View.bake(g, l);
-  }
-
   // ---- 大きな木：幹は部品、葉は、葉のかたまりの絵を何枚も重ねる ----
   function trees(g, lite, K, list) {
     const t = canvasTex(256, 256, (c, w) => {
@@ -629,7 +334,7 @@
       K.at(x, 0, z);
       const bark = 0x6a5038;
       K.can(0.34, 0.24, h * 0.62, 8, bark, 0, h * 0.31, 0, 0.03, 0, 0.05);
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 5 && r > 2; i++) {
         const a = (i / 5) * TAU + rnd();
         K.rod(
           [0, h * 0.52, 0],
@@ -639,7 +344,7 @@
         );
       }
       // 平たい丸のまわりに葉のかたまりを置く。面の向きは中心から外へそろえ、丸く日を受けるようにする
-      const n = lite ? 46 : 90;
+      const n = (lite ? 46 : 90) * (r < 2 ? 0.32 : 1); // 低いしげみは少なめ
       for (let i = 0; i < n; i++) {
         const y = 1 - ((i + 0.5) / n) * 1.55,
           a = i * 2.4 + rnd() * 0.5,
@@ -666,54 +371,24 @@
   }
 
   // ---- まわりの物 ----
-  // パラソル：r = 半径、h = 高さ
-  function parasol(K, r, h, a, b) {
-    K.can(0.03, 0.03, h, 6, 0xc9c6bc, 0, h / 2, 0);
-    for (let i = 0; i < 8; i++)
-      K.add(
-        new T3.ConeGeometry(r, r * 0.36, 1, 1, true, (i / 8) * TAU, TAU / 8),
-        i % 2 ? a : b,
-        0,
-        h - r * 0.1,
-        0
-      );
-  }
-
-  // 飲み物の台：低い机、びん、コップ、氷のバケツ
+  // 小さな机：びんとコップ
   function table(K, x, z) {
-    const c = any([0xc23a2c, 0x2a5fae, 0xd8d4c6]);
-    K.at(x, 0, z, rnd() * TAU);
-    K.can(0.36, 0.36, 0.03, 12, c, 0, 0.44, 0);
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU;
-      K.rod(
-        [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3],
-        [Math.cos(a) * 0.24, 0.43, Math.sin(a) * 0.24],
-        0.018,
-        c
-      );
+    K.at(x, 0, z, 0.3);
+    // さかさにした木箱
+    K.box(0.6, 0.05, 0.44, 0xa07a4e, 0, 0.42, 0);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++)
+        K.box(0.58, 0.09, 0.02, any([0xa07a4e, 0x8f6b43, 0xae875a]), 0, 0.08 + i * 0.13, s * 0.2);
+      K.box(0.03, 0.4, 0.4, 0x8a6640, s * 0.28, 0.2, 0);
     }
-    const n = 2 + ((rnd() * 3) | 0);
-    for (let i = 0; i < n; i++) bottle(K, (rnd() - 0.5) * 0.4, 0.455, (rnd() - 0.5) * 0.4);
-    for (let i = 0; i < 3; i++) {
-      const a = rnd() * TAU;
-      K.can(
-        0.026,
-        0.034,
-        0.1,
-        7,
-        any([0xd89a30, 0xdfe6e4, 0xd89a30]),
-        Math.cos(a) * 0.26,
-        0.505,
-        Math.sin(a) * 0.26
-      );
-    }
-    K.can(0.1, 0.09, 0.025, 10, 0xf0ece0, 0.08, 0.465, -0.05);
-    if (rnd() < 0.6) {
-      K.can(0.11, 0.15, 0.24, 10, any([0x2f7fc0, 0xd8d8d0, 0xc8402e]), 0.52, 0.12, 0.1);
-      K.can(0.13, 0.13, 0.02, 10, 0xeaf4f6, 0.52, 0.235, 0.1);
-      bottle(K, 0.52, 0.14, 0.12, 0.25);
-    }
+    bottle(K, -0.14, 0.445, 0.05);
+    bottle(K, 0.02, 0.445, -0.1);
+    for (const [a, b] of [
+      [0.17, 0.08],
+      [-0.02, 0.13],
+    ])
+      K.can(0.026, 0.034, 0.1, 7, 0xd89a30, a, 0.495, b);
+    K.can(0.09, 0.075, 0.03, 10, 0xe9e4d4, 0.19, 0.46, -0.1);
   }
   // びん：無地の茶色か緑（商品の名前や絵は入れない）
   function bottle(K, x, y, z, tilt = 0) {
@@ -750,36 +425,6 @@
     K.box(0.18, 0.06, 0.04, 0xc8281c, 0, 0.62, -0.67);
   }
 
-  // 食べ物の屋台
-  function cart(K, x, z, ry, c) {
-    K.at(x, 0, z, ry);
-    K.box(1.9, 0.7, 0.8, c, 0, 0.72, 0);
-    K.box(2.0, 0.05, 0.95, 0xc9ccca, 0, 1.09, 0);
-    for (const q of [-0.62, 0.62]) {
-      K.add(new T3.TorusGeometry(0.28, 0.03, 5, 14), 0x26262a, q, 0.31, 0.44);
-      K.add(new T3.TorusGeometry(0.28, 0.03, 5, 14), 0x26262a, q, 0.31, -0.44);
-    }
-    for (const q of [-0.92, 0.1]) K.rod([q, 1.1, -0.35], [q, 1.62, -0.35], 0.015, 0xb8bcba);
-    for (const q of [-0.92, 0.1]) K.rod([q, 1.1, 0.35], [q, 1.62, 0.35], 0.015, 0xb8bcba);
-    K.box(1.08, 0.03, 0.76, 0xb8bcba, -0.41, 1.63, 0);
-    K.box(1.02, 0.02, 0.7, 0xd8dcd8, -0.41, 1.36, 0);
-    for (let i = 0; i < 16; i++) {
-      const y = i % 2 ? 1.12 : 1.375;
-      K.box(
-        0.1 + rnd() * 0.05,
-        0.07 + rnd() * 0.06,
-        0.16,
-        any([0xd86a2c, 0xc8a03a, 0x5a8a3a, 0xb83a2a, 0xe8dcb8]),
-        -0.86 + ((i / 2) | 0) * 0.125,
-        y + 0.05,
-        0.18 - rnd() * 0.3
-      );
-    }
-    K.can(0.2, 0.2, 0.2, 12, 0x9ea4a4, 0.6, 1.2, 0.05);
-    K.can(0.2, 0.05, 0.07, 12, 0xb8bebe, 0.6, 1.33, 0.05);
-    for (let i = 0; i < 4; i++) bottle(K, 0.3 + i * 0.09, 1.11, 0.34);
-  }
-
   // 日なたで寝ている犬
   function dog(K, x, z, ry) {
     const c = 0xb98a55,
@@ -802,110 +447,227 @@
     K.rod([-0.25, 0.07, 0], [-0.4, 0.03, 0.14], 0.018, c);
   }
 
-  // 布の看板（手描き）
-  function cloths(g, list) {
-    const t = canvasTex(1024, 192, (c, w, h) => {
-      c.fillStyle = '#efe6d0';
-      c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 40; i++) {
-        const x = rnd() * w,
-          v = c.createLinearGradient(x, 0, x + 40, 0);
-        v.addColorStop(0, 'rgba(90,60,30,0)');
-        v.addColorStop(0.5, `rgba(90,60,30,${0.04 + rnd() * 0.08})`);
-        v.addColorStop(1, 'rgba(90,60,30,0)');
-        c.fillStyle = v;
-        c.fillRect(x, 0, 40, h);
-      }
-      c.strokeStyle = '#c8362a';
-      c.lineWidth = 9;
-      c.strokeRect(16, 16, w - 32, h - 32);
-      c.font = '800 104px Kanit,"M PLUS 1",sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillStyle = '#c8362a';
-      c.fillText(SIGN, w / 2 + 4, h / 2 + 9, w * 0.86);
-      c.fillStyle = '#1f3f7a';
-      c.fillText(SIGN, w / 2, h / 2 + 5, w * 0.86);
-    });
-    const l = [];
-    for (const [x, y, z, ry, w] of list) {
-      const p = new T3.PlaneGeometry(w, w * 0.19, 14, 1),
-        a = p.attributes.position;
-      for (let i = 0; i < a.count; i++) {
-        const k = a.getX(i) / w;
-        a.setY(i, a.getY(i) - 0.16 * (1 - 4 * k * k));
-        a.setZ(i, 0.05 * Math.sin(k * 21));
-      }
-      p.computeVertexNormals();
-      const o = new T3.Mesh(p, null);
-      o.position.set(x, y, z);
-      o.rotation.y = ry;
-      g.add(o);
-      l.push(o);
-    }
-    l[0].material = day(0xffffff, { map: t, side: T3.DoubleSide });
-    View.bake(g, l);
-  }
-
-  // チョークの得点板。数字は試合の得点
-  function chalk(g, K, x, z, ry) {
-    const t = canvasTex(256, 192, () => {}),
-      c = t.image.getContext('2d');
-    let was = null;
-    const o = new T3.Mesh(new T3.PlaneGeometry(0.8, 0.6), day(0xffffff, { map: t }, 0.5));
-    o.position.set(x, 0.78, z);
-    o.rotation.set(0, ry, 0);
-    o.rotateX(-0.16);
-    g.add(o);
-    K.at(x, 0, z, ry);
-    K.box(0.88, 0.68, 0.03, 0x7a5232, 0, 0.78, -0.022, -0.16);
-    for (const s of [-1, 1]) {
-      K.rod([s * 0.34, 0, 0.12], [s * 0.34, 1.08, -0.08], 0.018, 0x7a5232);
-      K.rod([s * 0.34, 0, -0.42], [s * 0.34, 1.06, -0.09], 0.018, 0x7a5232);
-    }
-    return (a, b) => {
-      if (was === a + '-' + b) return;
-      was = a + '-' + b;
-      c.fillStyle = '#25392f';
-      c.fillRect(0, 0, 256, 192);
-      for (let i = 0; i < 24; i++) {
-        c.fillStyle = `rgba(220,230,220,${0.02 + Math.random() * 0.04})`;
-        c.beginPath();
-        c.ellipse(Math.random() * 256, Math.random() * 192, 50, 14, Math.random() - 0.5, 0, TAU);
-        c.fill();
-      }
-      c.strokeStyle = 'rgba(240,240,226,.8)';
-      c.lineWidth = 4;
-      c.beginPath();
-      c.moveTo(129, 34);
-      c.lineTo(126, 160);
-      c.stroke();
-      c.fillStyle = 'rgba(248,246,232,.95)';
-      c.font = '700 104px Kanit,"M PLUS 1",sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(a, 66, 104, 100);
-      c.fillText(b, 192, 100, 100);
-      t.needsUpdate = true;
+  // めんどりと、ひよこ
+  function hen(K, x, z, ry, s = 1, c = 0xb4622e) {
+    K.at(x, 0, z, ry, s);
+    const b = (r, sx, sy, sz, col, ...at) => {
+      const q = new T3.SphereGeometry(r, 8, 6);
+      q.scale(sx, sy, sz);
+      K.add(q, col, ...at);
     };
+    b(0.1, 1.35, 1, 0.9, c, 0, 0.2, 0);
+    b(0.05, 0.9, 1.7, 0.9, c, 0.12, 0.29, 0);
+    b(0.034, 1.1, 1, 0.9, s < 0.6 ? c : 0xc27a3e, 0.145, 0.365, 0);
+    K.add(new T3.ConeGeometry(0.012, 0.035, 4), 0xe0a83a, 0.19, 0.36, 0, 0, 0, -Math.PI / 2);
+    if (s > 0.6) {
+      K.box(0.05, 0.03, 0.01, 0xd0281c, 0.145, 0.41, 0);
+      K.add(new T3.ConeGeometry(0.06, 0.18, 5), 0x4a2c1a, -0.16, 0.28, 0, 0, 0, 0.9);
+    }
+    for (const q of [-1, 1]) K.rod([0, 0.12, q * 0.035], [0.02, 0, q * 0.04], 0.007, 0xd8a040, 4);
   }
 
-  View.Street = {
+  // 物干し：棒から棒へひもをわたして、洗たく物を干す
+  function laundry(K, a, b, list) {
+    K.at(0, 0, 0);
+    const A = V3(...a),
+      D = V3(...b).sub(A),
+      L = D.length(),
+      ux = D.x / L,
+      uz = D.z / L;
+    for (const p of [a, b]) K.rod([p[0], 0, p[2]], [p[0], p[1] + 0.12, p[2]], 0.025, 0x8a6b48, 6);
+    const at = t => [A.x + D.x * t, A.y + D.y * t - 0.5 * t * (1 - t), A.z + D.z * t];
+    for (let i = 0; i < 8; i++) K.rod(at(i / 8), at((i + 1) / 8), 0.006, 0xd8d0b8, 4);
+    // kind = 0 上着、1 布、2 ズボン
+    list.forEach(([kind, c, w, h], i) => {
+      const [x, y, z] = at((i + 0.7) / (list.length + 0.4)),
+        tilt = 0.05 + rnd() * 0.09;
+      const quad = (u0, v0, u1, v1) => {
+        const P = [
+          [u0, v0],
+          [u1, v0],
+          [u1, v1],
+          [u0, v1],
+        ].map(([u, v]) => [x + ux * u - uz * tilt * v, y - v, z + uz * u + ux * tilt * v]);
+        K.tri(P[0], P[3], P[2], c);
+        K.tri(P[0], P[2], P[1], c);
+      };
+      if (kind === 0) {
+        quad(-w / 2, 0, w / 2, h);
+        quad(-w * 0.78, 0.02, -w / 2, h * 0.36);
+        quad(w / 2, 0.02, w * 0.78, h * 0.36);
+      } else if (kind === 1) quad(-w / 2, 0, w / 2, h);
+      else {
+        quad(-w / 2, 0, w / 2, h * 0.36);
+        quad(-w / 2, h * 0.36, -w * 0.04, h);
+        quad(w * 0.04, h * 0.36, w / 2, h);
+      }
+    });
+  }
+
+  // バナナの木：大きな葉が、弓なりにたれる
+  function banana(K, x, z, h) {
+    K.at(x, 0, z);
+    K.can(0.13, 0.09, h * 0.62, 8, 0x8a8a4c, 0, h * 0.31, 0, 0.04);
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + rnd() * 0.5,
+        l = h * (0.55 + rnd() * 0.25),
+        w = 0.2 + rnd() * 0.08,
+        up = 0.75 + rnd() * 0.6,
+        c = any([0x5f8f38, 0x4f7f32, 0x74a044, 0x6a8c34]),
+        cx = Math.cos(a),
+        cz = Math.sin(a),
+        at = (t, s) => {
+          const u = l * t * (1 - 0.2 * t),
+            v = h * 0.6 + l * (up * t - 1.15 * t * t),
+            q = s * w * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) ** 0.6;
+          return [cx * u - cz * q, v - Math.abs(q) * 0.35, cz * u + cx * q];
+        };
+      for (let j = 0; j < 5; j++)
+        for (const s of [-1, 1]) {
+          const p = [at(j / 5, 0), at((j + 1) / 5, 0), at((j + 1) / 5, s), at(j / 5, s)];
+          K.tri(p[0], p[1], p[2], c);
+          K.tri(p[0], p[2], p[3], c);
+        }
+    }
+  }
+
+  // かべぎわの草
+  function weeds(K, list) {
+    K.at(0, 0, 0);
+    for (const [x0, z0, x1, z1, n] of list)
+      for (let i = 0; i < n; i++) {
+        const t = rnd(),
+          x = x0 + (x1 - x0) * t + (rnd() - 0.5) * 0.25,
+          z = z0 + (z1 - z0) * t + (rnd() - 0.5) * 0.25,
+          c = any([0x6f8f3a, 0x5a7a30, 0x86984a]);
+        for (let j = 0; j < 4; j++) {
+          const a = rnd() * TAU,
+            l = 0.1 + rnd() * 0.22;
+          K.tri(
+            [x - Math.sin(a) * 0.014, 0, z + Math.cos(a) * 0.014],
+            [x + Math.sin(a) * 0.014, 0, z - Math.cos(a) * 0.014],
+            [x + Math.cos(a) * l * 0.5, l, z + Math.sin(a) * l * 0.5],
+            c
+          );
+        }
+      }
+  }
+
+  // その辺に置いてある物
+  const junk = {
+    drum(K, x, z, c = 0x2f62a0) {
+      K.at(x, 0, z);
+      K.can(0.28, 0.28, 0.86, 16, c, 0, 0.43, 0);
+      for (const y of [0.02, 0.3, 0.58, 0.85]) K.can(0.292, 0.292, 0.03, 16, c, 0, y, 0);
+      K.can(0.26, 0.26, 0.01, 14, 0x20303a, 0, 0.862, 0);
+    },
+    tyres(K, x, z, n) {
+      K.at(x, 0, z);
+      for (let i = 0; i < n; i++)
+        K.add(
+          new T3.TorusGeometry(0.25, 0.09, 7, 16),
+          0x2a2826,
+          (rnd() - 0.5) * 0.06,
+          0.09 + i * 0.17,
+          (rnd() - 0.5) * 0.06,
+          Math.PI / 2
+        );
+    },
+    ladder(K, x, z, ry) {
+      K.at(x, 0, z, ry);
+      for (const s of [-0.2, 0.2]) K.rod([s, 0, 0.62], [s * 0.86, 2.55, 0.06], 0.026, 0x9a7a4c, 6);
+      for (let i = 1; i < 8; i++) {
+        const t = i / 8;
+        K.rod([-0.2, 2.55 * t, 0.62 - 0.56 * t], [0.2, 2.55 * t, 0.62 - 0.56 * t], 0.017, 0x8a6b42, 5);
+      }
+    },
+    broom(K, x, z, ry) {
+      K.at(x, 0, z, ry);
+      K.rod([0, 0.3, 0.2], [0, 1.4, 0.04], 0.013, 0xb99a62, 5);
+      K.add(new T3.ConeGeometry(0.1, 0.36, 8), 0xa88a4c, 0, 0.17, 0.215, -0.14);
+    },
+    pots(K, x, z, n) {
+      for (let i = 0; i < n; i++) {
+        K.at(x + i * 0.36 + (rnd() - 0.5) * 0.08, 0, z + (rnd() - 0.5) * 0.08, rnd() * TAU);
+        K.can(0.09, 0.12, 0.2, 9, any([0xa85a38, 0xc9c4b2, 0x4a7a86, 0xa85a38]), 0, 0.1, 0);
+        for (let j = 0; j < 9; j++) {
+          const a = (j / 9) * TAU + rnd(),
+            l = 0.16 + rnd() * 0.16;
+          K.tri(
+            [Math.sin(a) * 0.03, 0.2, -Math.cos(a) * 0.03],
+            [-Math.sin(a) * 0.03, 0.2, Math.cos(a) * 0.03],
+            [Math.cos(a) * l, 0.22 + l * 1.1, Math.sin(a) * l],
+            any([0x5a8a38, 0x74a044, 0x4a7a34])
+          );
+        }
+      }
+    },
+    // 選手がぬいだぞうり、水のペットボトル、リュック
+    slippers(K, x, z, ry, c) {
+      K.at(x, 0, z, ry);
+      for (const [s, a] of [
+        [-0.07, 0.1],
+        [0.08, -0.25],
+      ]) {
+        const q = new T3.CylinderGeometry(1, 1, 1, 12);
+        q.scale(0.046, 0.022, 0.128);
+        K.add(q, c, s, 0.013, a * 0.2, 0, a);
+        K.rod([s - 0.03, 0.025, a * 0.2 - 0.01], [s, 0.045, a * 0.2 + 0.05], 0.007, 0xf0ece0, 4);
+        K.rod([s + 0.03, 0.025, a * 0.2 - 0.01], [s, 0.045, a * 0.2 + 0.05], 0.007, 0xf0ece0, 4);
+      }
+    },
+    water(K, x, z, down) {
+      K.at(x, 0, z, rnd() * TAU);
+      if (down) K.can(0.032, 0.032, 0.18, 8, 0xc4dbe2, 0, 0.032, 0, 0, 0, Math.PI / 2);
+      else {
+        K.can(0.032, 0.032, 0.17, 8, 0xc4dbe2, 0, 0.085, 0);
+        K.can(0.03, 0.012, 0.04, 8, 0xc4dbe2, 0, 0.19, 0);
+        K.can(0.013, 0.013, 0.02, 7, 0x3a78c0, 0, 0.215, 0);
+      }
+    },
+    sack(K, x, z, ry, c) {
+      K.at(x, 0, z, ry);
+      const q = new T3.SphereGeometry(0.18, 9, 7);
+      q.scale(0.95, 1.2, 0.7);
+      K.add(q, c, 0, 0.2, 0, -0.15);
+      const f = new T3.SphereGeometry(0.11, 8, 6);
+      f.scale(1.1, 0.9, 0.6);
+      K.add(f, c, 0, 0.14, 0.12, -0.1);
+      for (const s of [-0.07, 0.07]) K.rod([s, 0.38, -0.05], [s * 1.6, 0.12, -0.14], 0.014, 0x1f2126, 4);
+    },
+  };
+
+  // 屋根より高い、テレビのアンテナの棒（まっすぐ立っていない）
+  function antenna(K, x, z, h) {
+    K.at(x, 0, z);
+    K.rod([0, 0, 0], [0.12, h * 0.5, 0.02], 0.032, 0xbfc0ba, 7);
+    K.rod([0.12, h * 0.5, 0.02], [0.42, h, 0.06], 0.022, 0xbfc0ba, 6);
+    const y = h - 0.12,
+      c = 0x9a9ea0;
+    K.rod([0.4, y, -0.62], [0.4, y + 0.06, 0.74], 0.01, c, 4);
+    for (let i = 0; i < 8; i++) {
+      const l = 0.36 - i * 0.026,
+        z1 = -0.6 + i * 0.185;
+      K.rod([0.4 - l, y + 0.03, z1], [0.4 + l, y + 0.03, z1], 0.007, c, 4);
+    }
+  }
+
+  Object.assign(View.Street, {
     day,
     kit,
-    ground,
-    lines,
+    rock,
     posts,
     fence,
-    shops,
     trees,
-    parasol,
     table,
-    bottle,
     bike,
-    cart,
     dog,
-    cloths,
-    chalk,
-  };
+    hen,
+    laundry,
+    banana,
+    weeds,
+    junk,
+    antenna,
+  });
 })();

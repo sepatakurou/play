@@ -39,10 +39,10 @@
       glow: [0.16, 0.1, 0.03],
     },
     street: {
-      sun: [3.7, 0xffe0ae],
-      fill: [0.8, 0xbfd8ff],
-      sky: [1.15, 0xcfe0ff, 0xb07a50],
-      floor: [1.5, 1.6, 1.8],
+      sun: [3.5, 0xffeccb],
+      fill: [0.7, 0xcfdcf0],
+      sky: [1.2, 0xdfe8f4, 0xa08464],
+      floor: [1.6, 1.65, 1.75],
       glow: [0, 0, 0],
       dir: [-0.5, 0.95, 0.52],
     },
@@ -67,6 +67,7 @@
     locker.seat.visible = !flow.shop(); // 着せ替えでは、カメラがうしろへ回るので長いすを片づける
     const to = home() ? 'locker' : (Play.C && Play.C.at) || Game.venue;
     show(made[to]);
+    Game.clothes(to === 'street' && !flow.shop());
     if (to === Game.at) return;
     Game.at = to;
     if (MAKE[to] && !made[to]) {
@@ -80,8 +81,10 @@
     for (const k in made) made[k].group.visible = to === k;
     netG.visible = !room;
     net.posts.visible = to !== 'street';
+    net.look(to === 'street');
     Sound.setting(to === 'street');
     Sound.touch = made[to]?.dust || null; // 土ぼこり
+    Sound.firm = made[to]?.firm || null; // かたい地面の所か（ストリートのコンクリート）
     sunDir.copy(NOON);
     if (L.dir) sunDir.set(...L.dir).normalize();
     sun.intensity = L.sun[0];

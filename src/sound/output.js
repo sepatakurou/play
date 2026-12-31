@@ -27,14 +27,21 @@
     peep: [-19, 0.5],
     fweet: [-18, 0.55],
     beat: [-10, 0.5],
+    // ストリートに居合わせた数人（data/street-data.js）
+    yay: [-6, 0.1],
+    huh: [-7, 0.1],
+    claps: [-7, 0.1],
+    tap: [-9, 0.1],
   };
+  // ストリートでは、大ぜいの歓声や拍手を、数人のものに替える
+  const FEW = { cheer: 'yay', aah: 'huh', ooh: 'huh', clap: 'claps', beat: 'tap' };
   let out;
   let room;
   let echo; // 響きの量
   let seats;
   Sound.calm = undefined;
   Sound.wild = undefined;
-  Sound.yard = undefined; // ストリートの、近くの見物人の声
+  Sound.yard = undefined; // ストリートの、近くの数人の声と、まわりの音
   let clips = {};
   let ear = { x: -10, y: 3.7, z: 0, rx: 0, rz: 1 };
   let busy = 0;
@@ -114,6 +121,7 @@
 
   // k：音の種類、v：強さ 0..1、p：鳴る場所、o：{rate, wait}
   Sound.play = (k, v = 1, p, o = {}) => {
+    if (Sound.street) k = FEW[k] || k;
     if (Sound.log) Sound.log.push([k, +v.toFixed(2)]);
     if (
       !Sound.on ||
@@ -167,7 +175,7 @@
     };
     n.start(Sound.now() + (o.wait || 0));
   };
-  // 会場：土のストリート（true）では、響きを消し、足音とはねる音を土の音に、審判の笛をなしにする
+  // 会場：ストリート（true）では、響きを消し、足音を砂のうく地面の音に、客席を数人の声に、審判の笛をなしにする
   Sound.setting = street => {
     Sound.street = !!street;
     if (echo) echo.gain.setTargetAtTime(street ? 0.12 : 1, Sound.now(), 0.1);
