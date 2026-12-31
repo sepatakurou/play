@@ -22,6 +22,7 @@
 
   let shot = null, // 直前の決め手になりそうな一打
     plan = null, // これから流すもの
+    filmed = false, // 直前の点で、リプレイを流したか
     turn = 0;
 
   // ラインからの距離（内側が＋）。どのラインに近いかも返す
@@ -37,6 +38,7 @@
 
   function watch(e) {
     const m = Game.m;
+    if (e.t === 'point') filmed = false;
     if (st.demo || Game.reel || flow.mode !== 'play') return;
     if (e.t === 'hit') shot = e;
     else if (e.t === 'block') shot = { ...e, type: 'block', hit: e.hit };
@@ -133,6 +135,7 @@
       say: false,
     };
     plan = null;
+    filmed = true;
     turn++;
     softs.forEach(s => s.reset());
     Game.camInit = false;
@@ -260,5 +263,14 @@
   mark.renderOrder = 7;
   scene.add(mark);
 
-  Object.assign(Game, { watch, project, cut, lens, filmPose: pose, filmSpot: spot, endFilm: stop });
+  Object.assign(Game, {
+    replaying: () => !!plan || !!Game.film || filmed,
+    watch,
+    project,
+    cut,
+    lens,
+    filmPose: pose,
+    filmSpot: spot,
+    endFilm: stop,
+  });
 })();

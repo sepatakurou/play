@@ -406,6 +406,11 @@ self.TakrawText.en = {
   // ホーム・設定・スライド操作
   '設定': 'Settings',
   '操作': 'Controls',
+  'カメラの動き': 'Camera motion',
+  '大きく': 'Bold',
+  'ひかえめ': 'Calm',
+  'サーブやアタックで、カメラが打つ人のうしろへ回りこみます':
+    'On serves and attacks, the camera swings in behind the player',
   '音楽': 'Music',
   'あり': 'On',
   'なし': 'Off',

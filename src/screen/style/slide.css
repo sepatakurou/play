@@ -223,6 +223,15 @@ body.film:not(.menu) #film {
     height: 0;
   }
 }
+/* 点のあと、選手の顔を大きく写しているとき：得点の文字は、顔の上へ */
+body.face #msg {
+  top: 13%;
+}
+@media (max-aspect-ratio: 1) {
+  body.face #msg {
+    top: max(16%, 126px);
+  }
+}
 body.film #ring,
 body.film #cue,
 body.film #gauge,
