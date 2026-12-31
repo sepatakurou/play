@@ -13,6 +13,8 @@
   Sound.oohAt = -9;
   Sound.heat = 0;
   let by = 0;
+  // 体やボールが床に当たったことを知らせる先（土ぼこり：screen/world/dust.js）
+  Sound.touch = null;
   Sound.watch = (m, I) => {
     if (++tick & 3) return;
     Sound.clock += 1 / 60;
@@ -24,8 +26,12 @@
     }
     const b = m.ball,
       vy = b.v ? b.v.y : 0;
-    if (by < -0.3 && vy > 0 && b.p.y < 0.25 && (m.phase === 'rally' || m.phase === 'dead'))
-      Sound.play('floor', cl(-by / 7, 0.05, 1) ** 0.8, b.p, { rate: 1.03 - cl(-by / 40, 0, 0.1) });
+    if (by < -0.3 && vy > 0 && b.p.y < 0.25 && (m.phase === 'rally' || m.phase === 'dead')) {
+      Sound.play(Sound.street ? 'thud' : 'floor', cl(-by / 7, 0.05, 1) ** 0.8, b.p, {
+        rate: 1.03 - cl(-by / 40, 0, 0.1),
+      });
+      Sound.touch?.('ball', cl(-by / 7), b.p);
+    }
     by = vy;
     m.all.forEach((p, n) => {
       const w = W[n],
@@ -58,9 +64,10 @@
             const drop = -f.fall,
               big = f.hi > 0.42 && drop > 1.6;
             if (big) Sound.play('land', cl(drop / 5, 0.3, 1), pos);
+            Sound.touch?.(big ? 'land' : 'step', big ? cl(drop / 5, 0.3, 1) : cl(sp / 5), pos);
             if (Sound.clock - stAt > 0.035 || big) {
               stAt = Sound.clock;
-              Sound.play('step', cl(0.16 + drop * 0.16 + sp * 0.06, 0.1, 1), pos);
+              Sound.play(Sound.street ? 'grit' : 'step', cl(0.16 + drop * 0.16 + sp * 0.06, 0.1, 1), pos);
             }
           }
           f.hi = 0;
@@ -88,6 +95,7 @@
         if (y < 0.075 && h.hi > 0.3) {
           const v = cl(-h.fall / 6, 0.2, 1);
           Sound.play('palm', v, { x: c[i], y, z: c[i + 2] });
+          Sound.touch?.('palm', v, { x: c[i], y, z: c[i + 2] });
           if (-h.fall > 2.2) Sound.play('land', v * 0.6, { x: c[i], y, z: c[i + 2] });
           h.hi = 0;
         }

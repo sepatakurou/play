@@ -1,4 +1,4 @@
-// 場所の切りかえ：開始画面と着せ替えはロッカールーム、試合はえらんだ会場（体育館・スタジアム）。光も場所ごとに変える
+// 場所の切りかえ：開始画面と着せ替えはロッカールーム、試合はえらんだ会場（体育館・スタジアム・屋外・ストリート）。光も場所ごとに変える
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -6,14 +6,16 @@
   const Wear = self.TakrawWear;
   const Play = self.TakrawPlay;
   const flow = self.TakrawFlow;
+  const Sound = self.TakrawSound;
   const Game = self.TakrawGame;
   if (!Game.gl) return;
-  const { scene, hall, netG, sun, fill, Look, mirror, LITE } = Game; // screen/game/stage.js
+  const { scene, hall, net, netG, sun, sunDir, fill, Look, mirror, LITE } = Game; // screen/game/stage.js
 
   const sky = scene.children.find(o => o.isHemisphereLight);
   const locker = View.makeLocker(scene, LITE);
   // sun = 上からの強い光 [強さ, 色]、fill = 横からの光、sky = まわりの明るさ [強さ, 上の色, 下の色]、
   // floor = 床が受ける空の明るさ、glow = 看板の光が床にうつる色
+  // dir = 強い光の来る向き（ないときは、ほぼ真上）
   const LIGHT = {
     hall: {
       sun: [3.1, 0xfff6ea],
@@ -22,44 +24,66 @@
       floor: [2.1, 2.1, 2.05],
       glow: [0.045, 0.198, 0.171],
     },
-    out: {
+    stadium: {
       sun: [3.3, 0xf3f7ff],
       fill: [2.1, 0x8fb2ff],
       sky: [0.5, 0xb4c4ff, 0x3a6ea6],
       floor: [2.0, 2.1, 2.3],
       glow: [0.05, 0.08, 0.5],
     },
+    out: {
+      sun: [2.9, 0xfff0dc],
+      fill: [1.5, 0xffa468],
+      sky: [0.62, 0xb9b4ff, 0x5a5a52],
+      floor: [1.55, 1.45, 1.75],
+      glow: [0.16, 0.1, 0.03],
+    },
+    street: {
+      sun: [3.7, 0xffe0ae],
+      fill: [0.8, 0xbfd8ff],
+      sky: [1.15, 0xcfe0ff, 0xb07a50],
+      floor: [1.5, 1.6, 1.8],
+      glow: [0, 0, 0],
+      dir: [-0.5, 0.95, 0.52],
+    },
     locker: { sun: [2.1, 0xfff6ea], fill: [1.5, 0xdce8ff], sky: [1.15, 0xfff1dc, 0x39406e] },
   };
+  const NOON = sunDir.clone();
 
   Game.gate = true; // 「TAP TO START」の画面か
   Game.at = 'hall';
   Game.venue = 'hall'; // えらんだ会場
-  let out = null; // スタジアムは、初めて行くときに作る
+  // 体育館のほかの会場は、初めて行くときに作る
+  const MAKE = { stadium: View.makeStadium, out: View.makeOutdoor, street: View.makeStreet };
+  const made = { hall };
 
   // 大きな画面の数字は、画面の上の得点と同じ（練習では、成功した数と連続の数）
   const nums = ['#s0 b', '#s1 b'].map(q => document.querySelector(q));
-  const show = () => out.screen(...nums.map(e => e.textContent));
+  const show = o => o?.screen?.(...nums.map(e => e.textContent));
 
   const home = () => flow.open && flow.mode === 'title' && !Game.gate && !Game.reel;
 
   function place() {
     locker.seat.visible = !flow.shop(); // 着せ替えでは、カメラがうしろへ回るので長いすを片づける
     const to = home() ? 'locker' : (Play.C && Play.C.at) || Game.venue;
-    if (to === 'out' && out) show();
+    show(made[to]);
     if (to === Game.at) return;
     Game.at = to;
-    if (to === 'out' && !out) {
-      out = View.makeStadium(scene, LITE, hall);
-      show();
-      if (mirror) out.group.traverse(o => o.userData.flat && mirror.hide.push(o));
+    if (MAKE[to] && !made[to]) {
+      const o = (made[to] = MAKE[to](scene, LITE, hall));
+      show(o);
+      if (mirror) o.group.traverse(o => o.userData.flat && mirror.hide.push(o));
     }
     const room = to === 'locker',
       L = LIGHT[to];
     locker.group.visible = room;
-    hall.group.visible = to === 'hall';
-    if (out) out.group.visible = to === 'out';
+    for (const k in made) made[k].group.visible = to === k;
     netG.visible = !room;
+    net.posts.visible = to !== 'street';
+    Sound.setting(to === 'street');
+    Sound.touch = made[to]?.dust || null; // 土ぼこり
+    sunDir.copy(NOON);
+    if (L.dir) sunDir.set(...L.dir).normalize();
     sun.intensity = L.sun[0];
     sun.color.set(L.sun[1]);
     fill.intensity = L.fill[0];

@@ -44,6 +44,9 @@
       bot = new T3.Mesh(botG, mat(0xf6f3ea, 0.7, { side: T3.DoubleSide }));
     tape.castShadow = bot.castShadow = true;
     scene.add(tape, bot);
+    // 支柱：ストリートでは、別の手作りの支柱に替わる（screen/world/street.js）
+    const posts = new T3.Group();
+    scene.add(posts);
     const post = mat(0x2a5fae, 0.4, { metalness: 0.3 }),
       // ポールをおおう、白いガード。文字は、たてに入れる
       pad = mat(0xffffff, 0.7, {
@@ -69,16 +72,16 @@
       const c = new T3.Mesh(new T3.CylinderGeometry(0.045, 0.045, 1.58, 18), post);
       c.position.set(0, 0.79, s * 3.3);
       c.castShadow = true;
-      scene.add(c);
+      posts.add(c);
       const w = new T3.Mesh(new T3.CylinderGeometry(0.105, 0.105, 1.3, 20), pad);
       w.position.set(0, 0.7, s * 3.31);
       w.rotation.y = Math.PI / 2;
       w.castShadow = true;
-      scene.add(w);
+      posts.add(w);
       const b = new T3.Mesh(new T3.BoxGeometry(0.7, 0.05, 0.4), post);
       b.position.set(0, 0.025, s * 3.45);
       b.castShadow = true;
-      scene.add(b);
+      posts.add(b);
     }
     const H = { a: 0, z: 0, y: 1.3, t: 0 },
       off = (z, y) => {
@@ -114,6 +117,7 @@
     put();
     // 揺れていないときは、たまに動かすだけでよい
     return {
+      posts,
       hit(p, v) {
         H.a = Math.min(0.24, 0.02 + Math.abs(v) * 0.014);
         H.z = p.z;

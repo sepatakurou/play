@@ -314,8 +314,14 @@ body.menu #bar button {
     var(--at) center / cover,
     var(--ink);
 }
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="stadium"] {
+  --at: url(../../../app/back-stadium.jpg);
+}
 #menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="out"] {
   --at: url(../../../app/back-out.jpg);
+}
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="street"] {
+  --at: url(../../../app/back-street.jpg);
 }
 #menu.front #modes {
   margin-block: auto;
@@ -459,6 +465,12 @@ body.menu #bar button {
   font-size: 16px;
   font-weight: 800;
 }
+/* 会場は4つならぶので、字を少し小さく */
+#place button {
+  padding-inline: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
 #kind button {
   display: grid;
   align-content: center;
@@ -537,6 +549,9 @@ body.menu #bar button {
 }
 /* タブレットの縦 */
 @media (orientation: portrait) and (min-width: 701px) {
+  #place button {
+    font-size: 16px;
+  }
   #menu.front {
     --bar: 118px;
   }
@@ -759,6 +774,9 @@ body.menu #bar button {
 }
 /* 小さいスマホの横：言語とコインを1行に入れる */
 @media (orientation: landscape) and (max-width: 740px) {
+  #place button {
+    font-size: 12.5px;
+  }
   .front .langs::before {
     display: none;
   }

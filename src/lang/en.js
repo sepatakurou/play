@@ -425,6 +425,8 @@ self.TakrawText.en = {
   'キーボード': 'Keyboard',
   '体育館': 'Arena',
   'スタジアム': 'Stadium',
+  '屋外': 'Outdoor',
+  'ストリート': 'Street',
   '移動': 'Move',
   '左': 'L',
   '投げる': 'Toss up',

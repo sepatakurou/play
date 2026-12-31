@@ -198,7 +198,8 @@
 
   function referee(dt) {
     const M = Game.m,
-      see = !Game.reel && Game.at !== 'locker' && !Game.away && Game.m.mini !== 'ground';
+      see =
+        !Game.reel && Game.at !== 'locker' && Game.at !== 'street' && !Game.away && Game.m.mini !== 'ground';
     // カメラと見る所のあいだに入ったら、じゃまなので消す
     const a = cam.position,
       l = Game.cLook,

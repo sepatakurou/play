@@ -15,6 +15,8 @@
     body: [-4, 0.26],
     floor: [-6, 0.3],
     step: [-23, 0.16],
+    thud: [-7, 0.1],
+    grit: [-20, 0.05],
     land: [-13, 0.24],
     palm: [-15, 0.24],
     boom: [-7, 0.2],
@@ -28,9 +30,11 @@
   };
   let out;
   let room;
+  let echo; // 響きの量
   let seats;
   Sound.calm = undefined;
   Sound.wild = undefined;
+  Sound.yard = undefined; // ストリートの、近くの見物人の声
   let clips = {};
   let ear = { x: -10, y: 3.7, z: 0, rx: 0, rz: 1 };
   let busy = 0;
@@ -79,7 +83,8 @@
     }
     room = ac.createConvolver();
     room.buffer = h;
-    room.connect(g(1, out));
+    room.connect((echo = g(1, out)));
+    Sound.setting(Sound.street);
     seats = g(1, out);
     for (const k in bank) clips[k] = bank[k].map(d => (d.getChannelData ? d : toBuf(ac, d)));
     return Promise.all(
@@ -97,8 +102,7 @@
           q.loopEnd = c.b;
           q.connect(v);
           q.start(0, c.a + Math.random() * (c.b - c.a));
-          if (k === 'murmur') Sound.calm = v;
-          else Sound.wild = v;
+          Sound[{ murmur: 'calm', tense: 'wild', street: 'yard' }[k]] = v;
         }
       })
     )
@@ -162,6 +166,11 @@
       busy--;
     };
     n.start(Sound.now() + (o.wait || 0));
+  };
+  // 会場：土のストリート（true）では、響きを消し、足音とはねる音を土の音に、審判の笛をなしにする
+  Sound.setting = street => {
+    Sound.street = !!street;
+    if (echo) echo.gain.setTargetAtTime(street ? 0.12 : 1, Sound.now(), 0.1);
   };
   Sound.volume = v => {
     Sound.vol = v;
