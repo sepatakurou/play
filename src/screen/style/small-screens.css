@@ -55,8 +55,10 @@
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 4px 0 #8d95c4;
+    background: var(--f-white);
+    box-shadow:
+      inset 0 -5px 4px -2px #e0bf85,
+      0 4px 6px #0008;
     pointer-events: none;
   }
   #btns {
@@ -77,13 +79,30 @@
     font-size: 14px;
     font-weight: 800;
     opacity: 0.42;
+    /* 色の名前は button.css */
+    border: 3px solid transparent;
+    background:
+      var(--face, var(--f-blue)) padding-box,
+      var(--cream) border-box;
+    color: #fff;
+    text-shadow: var(--edge);
+    box-shadow:
+      inset 0 0 0 1px #0a1a5c73,
+      inset 0 2px 1px var(--hi, #a9ccff),
+      inset 0 -6px 3px -1px var(--low, #0f3db0),
+      0 0 0 var(--ring, 0px) var(--gold),
+      0 4px 7px #0007;
     transition:
       opacity 0.12s,
-      box-shadow 0.12s;
+      transform 0.06s;
+  }
+  #btns button:active {
+    transform: translateY(3px) scale(0.98);
   }
   #btns [data-k="K"] {
-    background: var(--red);
-    color: #fff;
+    --face: var(--f-red);
+    --low: #9c1502;
+    --hi: #ffc4b3;
     grid-column: 1/-1;
     font: 400 18px/1 var(--big);
   }
@@ -92,10 +111,10 @@
   }
   #btns .now {
     opacity: 1;
-    box-shadow: 0 0 0 4px var(--gold);
+    --ring: 4px;
   }
 
-  /* 下の帯：編み目の模様 */
+  /* 下の帯 */
   body:not(.menu)::before {
     content: "";
     position: fixed;
@@ -104,10 +123,7 @@
     bottom: 0;
     height: var(--dk);
     border-top: 5px solid var(--gold);
-    background:
-      repeating-linear-gradient(60deg, #ffffff0d 0 5px, #0000 5px 9px, #ffffff0d 9px 14px, #0000 14px 34px),
-      repeating-linear-gradient(-60deg, #ffffff0d 0 5px, #0000 5px 9px, #ffffff0d 9px 14px, #0000 14px 34px),
-      var(--deep);
+    background: linear-gradient(#1f2a78, var(--deep) 45%, #0d1238);
   }
 }
 @media (max-width: 600px) {

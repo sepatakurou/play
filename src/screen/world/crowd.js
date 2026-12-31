@@ -168,7 +168,10 @@
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          '#include <common>\nuniform float uT, uC; uniform vec2 uB; attribute float part; attribute vec2 tall; attribute vec3 skinC, hairC, legC, up;'
+          (s.vertexShader.includes('uniform float uT, uC;')
+            ? '#include <common>'
+            : '#include <common>\nuniform float uT, uC;') +
+            '\nuniform vec2 uB; attribute float part; attribute vec2 tall; attribute vec3 skinC, hairC, legC, up;'
         )
         .replace(
           '#include <color_vertex>',

@@ -1,4 +1,4 @@
-// 審判：ネットの横の台に立って球を目で追い、点が決まったら笛をふいて、入った側へ腕を伸ばす
+// 審判：ネットの横の高い台のいすに座って球を目で追い、点が決まったら笛をふいて、入った側へ腕を伸ばす
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -8,9 +8,12 @@
   const { scene, KIT, LITE, cam } = Game; // screen/game/stage.js
   const { Life, Soft, POSE, damp } = self.TakrawLife; // screen/body/life.js・soft.js
   const Wear = self.TakrawWear;
+  const { bake } = self.TakrawView; // screen/world/crowd.js
 
-  // 立つ所（中継のカメラから見て、ネットの向こう側）と、台の高さ
-  const AT = { x: 0, z: -4.1, y: 0.55 };
+  // 台の場所（中継のカメラから見て、ネットの向こう側）と、足を置く所の高さ
+  const AT = { x: 0, z: -4.3, y: 0.96 };
+  // 座る姿勢：足もとから股関節までの高さ、ひざを開く幅、いすに深く座るぶん
+  const SEAT = { hip: 0.52, open: 0.05, deep: 0.24 };
   const both = (place, from, to) => ['L', 'R'].map(side => [place, side, from, to]);
   const LOOK = {
     id: 'referee',
@@ -24,8 +27,8 @@
   };
   const SHIRT = {
     id: 'referee',
-    base: 0xc9e23c,
-    trim: 0x14161f,
+    base: 0x17181c,
+    trim: 0xe8e4d8,
     low: 0x14161f,
     hem: 0x14161f,
     shoe: 0x14161f,
@@ -49,7 +52,15 @@
     th: [-0.3, 0.1, -0.95],
     c: 0.95,
   };
-  const REST = { from: 'sho', at: [0.1, -0.485, 0.05], el: [0.35, 0, -1], c: 0.35 };
+  // ふだんは、手をももの上に置く
+  const REST = {
+    from: 'kne',
+    at: [0.0, 0.085, -0.12],
+    el: [0.7, -0.2, -1],
+    hd: [-0.12, -0.2, 0.97],
+    th: [-0.9, 0.3, 0.1],
+    c: 0.3,
+  };
   POSE.callL = { armL: OUT, armR: BLOW };
   POSE.callR = { armR: OUT, armL: BLOW };
   POSE.stand = { arm: REST };
@@ -60,24 +71,54 @@
     o.bindMode = T3.DetachedBindMode;
     if (LITE) o.castShadow = false;
   });
-  f.g.position.set(AT.x, AT.y, AT.z + 4.25);
+  const SIT_Z = AT.z + 4.25 - SEAT.deep;
+  f.g.position.set(AT.x, AT.y, SIT_Z);
   f.g.rotation.y = -Math.PI / 2;
 
-  const box = new T3.Group(),
-    navy = new T3.MeshStandardMaterial({ color: 0x1d3f7d, roughness: 0.6 }),
-    top = new T3.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.8 });
-  const slab = (w, h, d, x, y, z, m) => {
-    const o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m);
-    o.position.set(x, y, z);
-    o.castShadow = !LITE;
-    o.receiveShadow = true;
-    box.add(o);
-  };
-  slab(0.86, 0.05, 0.66, 0, AT.y - 0.025, 0, top);
-  slab(0.8, AT.y - 0.05, 0.6, 0, (AT.y - 0.05) / 2, 0, navy);
-  slab(0.86, AT.y / 2, 0.3, 0, AT.y / 4, -0.46, navy);
-  box.position.set(AT.x, 0, AT.z);
+  // 台：太い柱のある土台、うしろの階段、ひじかけのあるいす。同じ材質どうしを1つの形にまとめる
+  const box = new T3.Group();
   scene.add(box);
+  const part = (color, o, list) => {
+    const m = new T3.MeshStandardMaterial({ color, roughness: 0.55, ...o });
+    const all = list.map(([w, h, d, x, y, z]) => {
+      const b = new T3.Mesh(new T3.BoxGeometry(w, h, d), m);
+      b.position.set(AT.x + x, y + h / 2, AT.z + z);
+      b.castShadow = !LITE;
+      b.receiveShadow = true;
+      box.add(b);
+      return b;
+    });
+    bake(box, all);
+  };
+  const two = (w, h, d, x, y, z) => [
+    [w, h, d, x, y, z],
+    [w, h, d, -x, y, z],
+  ];
+  const Y = AT.y,
+    S0 = Y + SEAT.hip - 0.18; // 座る所の、クッションの下
+  part(0x191c26, {}, [
+    [1.36, 0.14, 1.12, 0, 0, 0],
+    [1.02, Y - 0.2, 0.86, 0, 0.14, 0],
+    ...two(0.2, Y - 0.1, 0.2, 0.52, 0.02, 0.4),
+    ...two(0.2, Y - 0.1, 0.2, 0.52, 0.02, -0.4),
+    [0.86, 0.3, 0.3, 0, 0, -0.98],
+    [0.86, 0.62, 0.3, 0, 0, -0.7],
+    [0.4, S0 - Y, 0.36, 0, Y, -0.22],
+    [0.6, 0.66, 0.08, 0, S0 + 0.08, -0.46],
+    ...two(0.07, 0.26, 0.07, 0.31, S0, -0.02),
+    ...two(0.07, 0.26, 0.07, 0.31, S0, -0.4),
+  ]);
+  part(0xaab2c6, { metalness: 0.35, roughness: 0.4 }, [
+    [1.28, 0.06, 1.06, 0, Y - 0.06, 0],
+    ...two(0.1, 0.05, 0.5, 0.31, S0 + 0.26, -0.2),
+    [0.9, 0.03, 0.32, 0, 0.3, -0.98],
+    [0.9, 0.03, 0.32, 0, 0.62, -0.7],
+  ]);
+  part(0xffc21a, {}, [[0.84, 0.07, 0.03, 0, Y - 0.2, 0.425], ...two(0.03, 0.07, 0.6, 0.515, Y - 0.2, 0)]);
+  part(0x2b3142, { roughness: 0.85 }, [
+    [0.56, 0.09, 0.5, 0, S0, -0.18],
+    [0.52, 0.56, 0.05, 0, S0 + 0.13, -0.405],
+  ]);
 
   // 選手と同じ体の計算を、1人だけの小さな試合で使う
   const ball = S.V(0, 1.4, 0),
@@ -85,11 +126,13 @@
     p = new S.Player(m, -1, 0),
     life = new Life(9),
     soft = new Soft(),
-    F = new Float32Array(S.FRAME);
+    F = new Float32Array(S.FRAME),
+    sit = seated(p.cur);
   p.ready = 0;
   p.spread = 0;
   life.rdy = 0;
-  life.w = life.ws = life.q = 1;
+  life.w = life.q = 1;
+  life.ws = 0.15; // 座っているので、重心はほとんど動かさない
   life.wl = 1;
   life.look = { p: { heaP: ball } };
   life.g = { name: 'stand', t: 0, dur: 1e9, w: 1, in: 0.3 };
@@ -100,10 +143,49 @@
     late = 0;
   const eye = new T3.Vector3();
 
+  // 立った姿勢の1コマを、いすに座った形に直す：腰を下ろし、ももを前へ、すねを下へ
+  function seated(cur) {
+    const o = Float32Array.from(cur),
+      at = n => new T3.Vector3().fromArray(o, S.IDX[n]),
+      put = (n, v) => v.toArray(o, S.IDX[n]);
+    const f = at('pelF').setY(0).normalize(),
+      out = new T3.Vector3(f.z, 0, -f.x), // 左の向き
+      low = at('hipL').y - SEAT.hip,
+      legs = ['L', 'R'].map(c => {
+        const h = at('hip' + c),
+          k = at('kne' + c),
+          a = at('ank' + c);
+        return { c, h, T: h.distanceTo(k), S: k.distanceTo(a), y: a.y };
+      });
+    if (out.dot(at('hipL').sub(at('hipR'))) < 0) out.negate();
+    for (const n of ['pel', 'che', 'nec', 'hea', 'shoL', 'shoR', 'elbL', 'elbR', 'hanL', 'hanR'])
+      put(n, at(n).setY(at(n).y - low));
+    for (const { c, h, T, S: s, y } of legs) {
+      const w = c === 'L' ? SEAT.open : -SEAT.open;
+      h.y -= low;
+      const up = y + s * 0.985 - h.y,
+        k = h
+          .clone()
+          .addScaledVector(out, w)
+          .addScaledVector(f, Math.sqrt(T * T - up * up - w * w));
+      k.y += up;
+      put('hip' + c, h);
+      put('kne' + c, k);
+      put(
+        'ank' + c,
+        k
+          .clone()
+          .addScaledVector(f, s * 0.172)
+          .setY(y)
+      );
+    }
+    return o;
+  }
+
   // 画面に入っていないときは描かない（スマホの縦の画面では、ふだん入らない）
   const sees = new T3.Frustum(),
     seeM = new T3.Matrix4(),
-    body = [0.4, 1.2, 2].map(y => new T3.Sphere(new T3.Vector3(AT.x, y, AT.z), LITE ? 0.5 : 1.6));
+    body = [0.4, 1.3, 2.2].map(y => new T3.Sphere(new T3.Vector3(AT.x, y, AT.z), LITE ? 0.5 : 1.6));
   const inView = () => {
     sees.setFromProjectionMatrix(seeM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     return body.some(b => sees.intersectsSphere(b));
@@ -137,7 +219,7 @@
     dt = Math.min(late, 0.1);
     late = 0;
     const b = Game.ball.position;
-    eye.set(b.z - AT.z - 4.25, b.y - AT.y, AT.x - b.x);
+    eye.set(b.z - SIT_Z, b.y - AT.y, AT.x - b.x);
     ball.x += (eye.x - ball.x) * damp(14, dt);
     ball.y += (eye.y - ball.y) * damp(14, dt);
     ball.z += (eye.z - ball.z) * damp(14, dt);
@@ -153,7 +235,7 @@
     life.ph = (life.ph + dt * 0.28) % 1;
     life.br = 0.5 - 0.5 * Math.cos(life.ph * 2 * Math.PI);
     life.eye = [ball.x, ball.y, ball.z];
-    F.set(p.cur);
+    F.set(sit);
     life.apply(F);
     soft.tick(F, dt);
     soft.hands(F, dt, { type: undefined, sp: 0, cheer: 0, id: 1, hov: life.hov, grip: false, q: 1 });

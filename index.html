@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="src/screen/style/daily-share.css?v=26">
 <link rel="stylesheet" href="src/screen/style/home.css?v=26">
 <link rel="stylesheet" href="src/screen/style/cup.css?v=26">
+<link rel="stylesheet" href="src/screen/style/button.css?v=26">
 <link rel="stylesheet" href="src/screen/style/small-screens.css?v=26">
 <link rel="stylesheet" href="src/screen/style/slide.css?v=26">
 </head>
@@ -112,7 +113,7 @@
     <div class="row" id="kind"><h3><svg viewBox="0 0 24 24"><path d="M7.5 6.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM16.5 6.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM4.4 7.8h6.2l1.4 1.3 1.4-1.3h6.2l1.6 6.4-2 .5-1-3.6V22h-2.3v-6h-1v6h-2.3V11.4L12 12l-.6-.6V22H9.1v-6h-1v6H5.8V11.1l-1 3.6-2-.5z"/></svg>モード</h3><div class="seg"><button aria-pressed="true"><span>レグ</span><small>3対3</small></button><button data-k="double"><span>ダブルス</span><small>2対2</small><em>開発中</em></button><button data-k="single"><span>シングルス</span><small>1対1</small><em>開発中</em></button></div></div>
     <div class="row"><h3><svg viewBox="0 0 24 24"><path d="M3 15h3.6v6H3zM8.2 11h3.6v10H8.2zM13.4 7H17v14h-3.6zM18.6 3h3.6v18h-3.6z"/></svg>難易度</h3><div class="seg" id="lv"><button>やさしい</button><button>ふつう</button><button>つよい</button></div></div>
     <div class="row" id="len"><h3><svg viewBox="0 0 24 24"><path d="M10 1.5h4v2.4a9.2 9.2 0 1 1-4 0zM12 6a6.8 6.8 0 1 0 0 13.6A6.8 6.8 0 0 0 12 6zm-1.2 2.4h2.2v4l2.9 2-1.2 1.8-3.9-2.6z"/></svg>試合の長さ</h3><div class="seg" id="ln"><button>5点</button><button>1セット</button><button>3セット</button></div></div>
-    <div class="row" id="place"><h3><svg viewBox="0 0 24 24"><path d="M12 1.5a7.6 7.6 0 0 1 7.6 7.6c0 5.4-7.6 13.4-7.6 13.4S4.4 14.5 4.4 9.1A7.6 7.6 0 0 1 12 1.5zm0 4.6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>場所</h3><div class="seg"><button>体育館</button><button>屋外</button></div></div>
+    <div class="row" id="place"><h3><svg viewBox="0 0 24 24"><path d="M12 1.5a7.6 7.6 0 0 1 7.6 7.6c0 5.4-7.6 13.4-7.6 13.4S4.4 14.5 4.4 9.1A7.6 7.6 0 0 1 12 1.5zm0 4.6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>場所</h3><div class="seg"><button>体育館</button><button>スタジアム</button></div></div>
     <div class="row" id="mv"><h3>動き</h3><div class="seg"><button>おまかせ</button><button>自分で</button></div><p>レシーブとトスは円まで走る。アタックは打ち方をえらぶ</p></div>
     <div class="row" id="ctl"><h3>操作</h3><div class="seg"><button>スライド</button><button>ボタン</button></div></div>
     <div class="row" id="bgm"><h3>音楽</h3><div class="seg"><button>あり</button><button>なし</button></div></div>
@@ -140,15 +141,15 @@
       <dt><i>左</i>移動</dt>
       <dd class="t">画面の左がわを押したまま動かす</dd>
       <dd class="k">矢印キー</dd>
-      <dt><i>▲</i>サーブ</dt>
+      <dt><i>↑</i>サーブ</dt>
       <dd>タップで投げ、円が光ったら上へはじく。左右でコース、速くはじくほど深く入る。下へはじくと、ネットの手前に落とすフェイントサーブ</dd>
       <dt><i>●</i>レシーブ</dt>
       <dd>円が白く光ったらタップ。ぴったりだと金色に広がり、きれいに上がる</dd>
-      <dt><i>▲</i>トス</dt>
+      <dt><i>↑</i>トス</dt>
       <dd>上へスライド。短くはじくと速攻、長いほど高いトス。左右でコース。下へスライドすると自分へ</dd>
-      <dt><i>▲</i>アタック</dt>
+      <dt><i>↑</i>アタック</dt>
       <dd>足が球に当たる瞬間に上へはじく。左右でコース。下へはじくとフェイント</dd>
-      <dt><i>▲</i>ブロック</dt>
+      <dt><i>↑</i>ブロック</dt>
       <dd>相手が打つ瞬間に上へはじく</dd>
     </dl>
     <dl class="tp">
@@ -354,7 +355,9 @@ addEventListener('error', function (e) {
 <script src="src/screen/world/crowd.js?v=26"></script>
 <script src="src/screen/world/court.js?v=26"></script>
 <script src="src/screen/world/hall.js?v=26"></script>
-<script src="src/screen/world/outdoor.js?v=26"></script>
+<script src="src/screen/world/light-show.js?v=26"></script>
+<script src="src/screen/world/big-screen.js?v=26"></script>
+<script src="src/screen/world/stadium.js?v=26"></script>
 <script src="src/screen/world/locker.js?v=26"></script>
 <script src="src/screen/world/trail.js?v=26"></script>
 <script src="src/screen/look/light.js?v=26"></script>

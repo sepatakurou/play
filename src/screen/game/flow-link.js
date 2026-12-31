@@ -51,7 +51,7 @@
       return st.level;
     },
     keep: () => store.set(),
-    // 会場：0 = 体育館、1 = 屋外
+    // 会場：0 = 体育館、1 = スタジアム
     venue: i => {
       if (i !== undefined) {
         Game.venue = ['hall', 'out'][i];

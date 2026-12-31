@@ -6,8 +6,6 @@
   gap: 0 12px;
   padding: 7px 14px 8px;
   border-radius: 14px;
-  background: #0b102ccc;
-  box-shadow: inset 0 0 0 2px #ffc21a99;
   color: #fff;
   text-align: left;
   font-size: 15px;
@@ -40,7 +38,7 @@
   min-width: 58px;
   padding: 0 8px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--go) calc(var(--v) * 100%), #ffffff30 0);
+  background: linear-gradient(90deg, var(--go) calc(var(--v) * 100%), #0a1c60 0);
   font: italic 800 15px/23px Kanit, sans-serif;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -61,7 +59,6 @@
 
 /* ---- 記録のシェア ---- */
 #menu #share {
-  --side: #0b102c;
   position: absolute;
   right: 0;
   bottom: 4px;
@@ -71,15 +68,8 @@
   min-height: 42px;
   padding: 0 15px 0 11px;
   border-radius: 13px;
-  background: #fff;
-  color: var(--blue);
   font-size: 15px;
   font-weight: 800;
-  box-shadow: 0 4px 0 var(--side);
-}
-#menu #share:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--side);
 }
 #share svg {
   width: 21px;
@@ -137,27 +127,15 @@
 }
 #send .way button,
 #code .way button {
-  --side: #0b102c;
   min-height: 46px;
   padding: 4px 8px;
-  border: 0;
-  border-radius: 13px;
-  background: #fff;
-  color: var(--navy);
+  border-radius: 14px;
   font-size: 15px;
   font-weight: 800;
-  box-shadow: 0 5px 0 var(--side);
   overflow-wrap: anywhere;
 }
-#send .way button:active,
-#code .way button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--side);
-}
 #send [data-k="go"] {
-  --side: var(--rust);
   grid-column: 1/-1;
-  background: var(--gold);
   font-size: 19px;
   min-height: 54px;
 }
@@ -176,10 +154,6 @@
   gap: 8px;
   padding: 0;
   background: none;
-}
-#move .seg button {
-  background: #fff;
-  color: var(--navy);
 }
 #code .way {
   width: min(400px, 100%);
@@ -273,9 +247,7 @@
   color: var(--gold);
 }
 #code .way :is([data-k="copy"], [data-k="take"]) {
-  --side: var(--rust);
   grid-column: 1/-1;
-  background: var(--gold);
   font-size: 18px;
   min-height: 54px;
 }
@@ -370,14 +342,10 @@
   word-break: keep-all;
 }
 #tease [data-k="end"] {
-  --side: #0b102c;
   min-height: 48px;
-  border-radius: 13px;
-  background: #fff;
-  color: var(--navy);
+  border-radius: 14px;
   font-size: 16px;
   font-weight: 800;
-  box-shadow: 0 5px 0 var(--side);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   /* 横のスマホは縦がせまいので、ホームでも1行につめる */

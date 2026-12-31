@@ -34,5 +34,21 @@
     return t;
   }
 
-  Object.assign(View, { V3, mat, lathe, rnd, SIGN, canvasTex });
+  // 自分で光る面（看板・照明）。k = 明るさ。背景ぼかしの目印もつける
+  function led(m, k) {
+    m.color.setScalar(k);
+    m.onBeforeCompile = s => {
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <opaque_fragment>',
+          '#include <opaque_fragment>\ngl_FragColor.a = 1. - .65 * uMark;'
+        )
+        .replace('#include <common>', '#include <common>\nuniform float uMark;');
+      s.uniforms.uMark = self.TakrawLook.FL.uMark;
+    };
+    m.customProgramCacheKey = () => 'led';
+    return m;
+  }
+
+  Object.assign(View, { V3, mat, lathe, rnd, SIGN, canvasTex, led });
 })();

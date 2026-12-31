@@ -5,7 +5,7 @@
   const T3 = self.THREE;
   const View = self.TakrawView;
   if (!T3) return;
-  const { mat, canvasTex } = View; // screen/world/parts.js
+  const { mat, SIGN, canvasTex } = View; // screen/world/parts.js
 
   // ---- ネット：当たったところが揺れる ----
 
@@ -44,12 +44,37 @@
       bot = new T3.Mesh(botG, mat(0xf6f3ea, 0.7, { side: T3.DoubleSide }));
     tape.castShadow = bot.castShadow = true;
     scene.add(tape, bot);
-    const post = mat(0x2a5fae, 0.4, { metalness: 0.3 });
+    const post = mat(0x2a5fae, 0.4, { metalness: 0.3 }),
+      // ポールをおおう、白いガード。文字は、たてに入れる
+      pad = mat(0xffffff, 0.7, {
+        map: canvasTex(512, 1024, (c, w, h) => {
+          c.fillStyle = '#f7f5ee';
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = '#141a4a';
+          c.fillRect(0, 0, w, 34);
+          c.fillRect(0, h - 34, w, 34);
+          c.font = 'italic 800 104px Kanit,"M PLUS 1",sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          for (const x of [0.25, 0.75]) {
+            c.save();
+            c.translate(w * x, h / 2);
+            c.rotate(-Math.PI / 2);
+            c.fillText(SIGN, 0, 0, h * 0.8);
+            c.restore();
+          }
+        }),
+      });
     for (const s of [-1, 1]) {
       const c = new T3.Mesh(new T3.CylinderGeometry(0.045, 0.045, 1.58, 18), post);
       c.position.set(0, 0.79, s * 3.3);
       c.castShadow = true;
       scene.add(c);
+      const w = new T3.Mesh(new T3.CylinderGeometry(0.105, 0.105, 1.3, 20), pad);
+      w.position.set(0, 0.7, s * 3.31);
+      w.rotation.y = Math.PI / 2;
+      w.castShadow = true;
+      scene.add(w);
       const b = new T3.Mesh(new T3.BoxGeometry(0.7, 0.05, 0.4), post);
       b.position.set(0, 0.025, s * 3.45);
       b.castShadow = true;

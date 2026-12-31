@@ -1,4 +1,4 @@
-// 場所の切りかえ：開始画面と着せ替えはロッカールーム、試合はえらんだ会場（体育館・屋外）。光も場所ごとに変える
+// 場所の切りかえ：開始画面と着せ替えはロッカールーム、試合はえらんだ会場（体育館・スタジアム）。光も場所ごとに変える
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -23,11 +23,11 @@
       glow: [0.045, 0.198, 0.171],
     },
     out: {
-      sun: [2.9, 0xfff0dc],
-      fill: [1.5, 0xffa468],
-      sky: [0.62, 0xb9b4ff, 0x5a5a52],
-      floor: [1.55, 1.45, 1.75],
-      glow: [0.16, 0.1, 0.03],
+      sun: [3.3, 0xf3f7ff],
+      fill: [2.1, 0x8fb2ff],
+      sky: [0.5, 0xb4c4ff, 0x3a6ea6],
+      floor: [2.0, 2.1, 2.3],
+      glow: [0.05, 0.08, 0.5],
     },
     locker: { sun: [2.1, 0xfff6ea], fill: [1.5, 0xdce8ff], sky: [1.15, 0xfff1dc, 0x39406e] },
   };
@@ -35,24 +35,30 @@
   Game.gate = true; // 「TAP TO START」の画面か
   Game.at = 'hall';
   Game.venue = 'hall'; // えらんだ会場
-  let out = null; // 屋外は、初めて行くときに作る
+  let out = null; // スタジアムは、初めて行くときに作る
+
+  // 大きな画面の数字は、画面の上の得点と同じ（練習では、成功した数と連続の数）
+  const nums = ['#s0 b', '#s1 b'].map(q => document.querySelector(q));
+  const show = () => out.screen(...nums.map(e => e.textContent));
 
   const home = () => flow.open && flow.mode === 'title' && !Game.gate && !Game.reel;
 
   function place() {
     locker.seat.visible = !flow.shop(); // 着せ替えでは、カメラがうしろへ回るので長いすを片づける
     const to = home() ? 'locker' : (Play.C && Play.C.at) || Game.venue;
+    if (to === 'out' && out) show();
     if (to === Game.at) return;
     Game.at = to;
     if (to === 'out' && !out) {
-      out = View.makeOutdoor(scene, LITE, hall).group;
-      if (mirror) out.traverse(o => o.userData.flat && mirror.hide.push(o));
+      out = View.makeStadium(scene, LITE, hall);
+      show();
+      if (mirror) out.group.traverse(o => o.userData.flat && mirror.hide.push(o));
     }
     const room = to === 'locker',
       L = LIGHT[to];
     locker.group.visible = room;
     hall.group.visible = to === 'hall';
-    if (out) out.visible = to === 'out';
+    if (out) out.group.visible = to === 'out';
     netG.visible = !room;
     sun.intensity = L.sun[0];
     sun.color.set(L.sun[1]);

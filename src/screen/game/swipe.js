@@ -344,16 +344,16 @@
       dink = flow.only() === 'L';
     if (m.phase === 'hold' && m.server === 0 && !m.feed) return new_('throw') ? 'タップで投げる' : '';
     if (m.phase === 'throw' && m.sv.live && m.sv.held)
-      return new_('serve') ? (dink ? '▼ 光ったら下へはじく' : '▲ 光ったら上へはじく') : '';
+      return new_('serve') ? (dink ? '↓ 光ったら下へはじく' : '↑ 光ったら上へはじく') : '';
     if (n === 0 && m.leave) return 'アウト！見送ろう';
     if (m.onFoot(m.next) && n >= 0 && new_('walk') && !m.inReach()) return '円まで走る';
     if (m.mini) return m.count < 4 && m.beat() ? '光ったらタップ' : '';
     if (n === 0) return new_('recv') && m.beat() ? '光ったらタップ' : '';
     if (m.mayPick()) return new_('jump') ? '◀ ロール　▶ シザース' : '';
     if (n === 1 && !m.arm && !(m.feed && m.drill === 'block'))
-      return new_('toss') ? (flow.board() && Game.isQuick() ? '▲ 短くはじく' : '▲ 上へスライドでトス') : '';
+      return new_('toss') ? (flow.board() && Game.isQuick() ? '↑ 短くはじく' : '↑ 上へスライドでトス') : '';
     if (n === 2 && m.beat())
-      return new_('hit') ? (flow.want() ? '▼ 下へはじく' : '▲ 光ったら上へはじく') : '';
+      return new_('hit') ? (flow.want() ? '↓ 下へはじく' : '↑ 光ったら上へはじく') : '';
     if (
       n < 0 &&
       m.phase === 'rally' &&
@@ -364,7 +364,7 @@
     ) {
       const a = m.next?.p.act;
       if (flow.board() && m.lob !== 'low' && !m.user.act)
-        return a && a.K && a.kc - m.k < 0.44 * 240 && a.kc > m.k - 8 ? '▲ いま！' : 'ブロック準備';
+        return a && a.K && a.kc - m.k < 0.44 * 240 && a.kc > m.k - 8 ? '↑ いま！' : 'ブロック準備';
     }
     return '';
   }
@@ -373,24 +373,24 @@
   const DOCK = {
     throw: [['●', '投げる']],
     serve: [
-      ['▲', 'サーブ'],
-      ['▼', 'フェイント'],
+      ['↑', 'サーブ'],
+      ['↓', 'フェイント'],
     ],
     recv: [['●', 'レシーブ']],
     kick: [['●', '蹴る']],
     toss: [
-      ['▲', 'トス'],
-      ['▼', '自分へ'],
+      ['↑', 'トス'],
+      ['↓', '自分へ'],
     ],
     hit: [
-      ['▲', 'アタック'],
-      ['▼', 'フェイント'],
+      ['↑', 'アタック'],
+      ['↓', 'フェイント'],
     ],
     jump: [
       ['◀', 'ロール'],
       ['▶', 'シザース'],
     ],
-    block: [['▲', 'ブロック']],
+    block: [['↑', 'ブロック']],
   };
   const dock = $('#dock p');
   let shown = '';

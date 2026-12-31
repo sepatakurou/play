@@ -1,38 +1,18 @@
 /* ホーム・設定・一時停止・結果・練習・着せ替えの画面（どの大きさの画面も、ここ1つで決める） */
 
 /* ---- 部品 ---- */
-/* 押すと沈む、厚みのあるボタン */
+/* ボタンの色と厚みは button.css */
 .act button,
 #drills button,
 #menu #reel {
-  --side: #aab2dc;
-  background: #fff;
-  color: var(--navy);
-  border-radius: 14px;
-  box-shadow: 0 5px 0 var(--side);
-  transition: transform 0.05s;
-}
-:is(.act button, #drills button, #menu #reel):active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--side);
+  border-radius: 16px;
 }
 #menu #go {
-  --side: var(--rust);
-  background: var(--gold);
   font: 400 22px/1.2 var(--big);
   min-height: 58px;
 }
-#menu #go:disabled {
-  --side: #3a4272;
-  background: #59629a;
-  color: #ffffffbf;
-}
-/* 正式リリースで使える選手：押せないが、予告として目立たせる */
+/* 正式リリースで使える選手 */
 #menu.soon[data-mode="shop"] #go {
-  --side: #0b102c;
-  background: #141c54;
-  color: var(--gold);
-  box-shadow: inset 0 0 0 2.5px var(--gold);
   word-break: keep-all;
 }
 :is(:lang(th), :lang(en)) #menu #go {
@@ -60,16 +40,6 @@
 .seg [aria-pressed="true"] {
   background: #fff;
   color: var(--navy);
-}
-#lv [aria-pressed="true"]:nth-child(1) {
-  background: #35d07f;
-}
-#lv [aria-pressed="true"]:nth-child(2) {
-  background: var(--gold);
-}
-#lv [aria-pressed="true"]:nth-child(3) {
-  background: var(--red);
-  color: #fff;
 }
 .co {
   display: inline-block;
@@ -154,10 +124,6 @@ header .bl {
 #menu[data-mode="set"] #lang {
   grid-column: 1/-1;
 }
-#add button {
-  background: var(--gold);
-  color: var(--navy);
-}
 #opt .row p {
   margin: 6px 2px 0;
   font-size: 12px;
@@ -182,8 +148,7 @@ header .bl {
   height: 44px;
   padding: 0 16px 0 10px;
   border-radius: 14px;
-  background: #0b102c8f;
-  font: italic 800 22px/43px Kanit, sans-serif;
+  font: italic 800 22px/38px Kanit, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 body.menu #bar {
@@ -225,12 +190,11 @@ body.menu #bar {
   position: absolute;
   right: -5px;
   top: -9px;
-  width: 25px;
-  height: 25px;
+  width: 29px;
+  height: 29px;
   border-radius: 50%;
-  background: var(--red);
   color: #fff;
-  font: italic 800 18px/25px Kanit, sans-serif;
+  font: italic 800 18px/24px Kanit, sans-serif;
   text-align: center;
   text-indent: -2px;
 }
@@ -243,15 +207,12 @@ body.menu #bar {
   padding-bottom: 5px;
 }
 #drills button {
-  --side: #0b102c;
   display: grid;
   align-content: center;
   gap: 1px;
   min-height: 58px;
   padding: 6px 12px;
   text-align: left;
-  background: #3447c4;
-  color: #fff;
 }
 #drills b {
   font-size: 15px;
@@ -266,10 +227,7 @@ body.menu #bar {
   color: #dfe4ff;
 }
 #drills button:first-child {
-  --side: var(--rust);
   grid-column: 1/-1;
-  background: var(--gold);
-  color: var(--navy);
 }
 #drills button:first-child b {
   font: 400 20px/1.25 var(--big);
@@ -284,7 +242,6 @@ body.menu #bar {
   gap: 14px;
 }
 #games button {
-  --side: #0b102c;
   position: relative;
   display: grid;
   align-content: center;
@@ -292,14 +249,7 @@ body.menu #bar {
   min-height: 92px;
   padding: 10px 92px 11px 16px;
   text-align: left;
-  border-radius: 16px;
-  background: #3447c4;
-  color: #fff;
-  box-shadow: 0 6px 0 var(--side);
-}
-#games button:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 var(--side);
+  border-radius: 18px;
 }
 #games b {
   font: 400 21px/1.25 var(--big);
@@ -494,7 +444,6 @@ body.menu #bar {
   gap: 1px;
   min-height: 88px;
   padding: 6px 2px;
-  background: #3447c4;
   color: #fff;
   border-radius: 12px;
   font-size: 12px;
@@ -516,9 +465,6 @@ body.menu #bar {
 #wear .own span {
   font-weight: 500;
   color: #dfe4ff;
-}
-#wear button:not(.own) {
-  background: #202a78;
 }
 #wear button:not(.own) span {
   color: var(--gold);
@@ -603,11 +549,6 @@ body.menu #bar {
   border: solid transparent;
   border-width: 6px 0 6px 10px;
   border-left-color: var(--red);
-}
-#menu #reel.on {
-  background: var(--red);
-  color: #fff;
-  box-shadow: none;
 }
 #menu #reel.on::before {
   display: none;
