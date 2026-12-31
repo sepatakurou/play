@@ -304,10 +304,10 @@ self.TakrawText.en = {
     'Hold the red button and the ball is thrown. Release when the circle lights up to land it. Use the stick to aim',
   'K を押したままにすると、球を投げます。円が光ったときに離すと入ります。矢印で、ねらう場所が変わります':
     'Hold K and the ball is thrown. Release when the circle lights up to land it. Use the arrows to aim',
-  '足もとの円が光ったら、左のボタンで受けます。早いと前へ流れ、おそいと低くそれます':
-    'Press the left button when the circle at your feet lights up. Too early and the ball drifts forward; too late and it goes low and wide.',
-  '足もとの円が光ったら、Jで受けます。早いと前へ流れ、おそいと低くそれます':
-    'Press J when the circle at your feet lights up. Too early and the ball drifts forward; too late and it goes low and wide.',
+  '足もとの円が光ったら、左のボタンで受けます。早いと横へ飛び、おそいと低くそれます':
+    'Press the left button when the circle at your feet lights up. Too early and the ball flies off to the side; too late and it goes low and wide.',
+  '足もとの円が光ったら、Jで受けます。早いと横へ飛び、おそいと低くそれます':
+    'Press J when the circle at your feet lights up. Too early and the ball flies off to the side; too late and it goes low and wide.',
   '投げられた球を、左のボタンで味方へトス。長く押すほど高く上がります':
     'Set the thrown ball to a teammate with the left button. Hold longer for a higher set.',
   '投げられた球を、J で味方へトス。長く押すほど高く上がります':
@@ -462,8 +462,8 @@ self.TakrawText.en = {
   '光ったらタップしよう': 'Tap when it lights up',
   'タップで球を投げ、円が光ったら上へはじきます。左右にはじくとコース、速くはじくほど深く入ります':
     'Tap to toss the ball, then flick up when the circle lights up. Flick left or right to aim, faster to go deeper',
-  '円が白く光ったらタップ。早いと前へ流れ、おそいと低くそれます。ぴったりだと金色に広がります':
-    'Tap when the circle lights up white. Too early drifts forward, too late stays low. Perfect timing spreads gold',
+  '円が白く光ったらタップ。早いと横へ飛び、おそいと低くそれます。ぴったりだと金色に広がります':
+    'Tap when the circle lights up white. Too early flies off to the side, too late stays low. Perfect timing spreads gold',
   '投げられた球を、上へスライドして味方へトス。長くスライドするほど高く上がります':
     'Swipe up to set the thrown ball to a teammate. The longer the swipe, the higher the set',
   'トスが上がったら、足が球に当たる瞬間に、打ちたい方向へ上へはじきます。早いとネット、おそいと空振り':

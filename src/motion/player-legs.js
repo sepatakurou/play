@@ -5,6 +5,7 @@
   const { DT, ANK, THIGH, SHIN, HIPW } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, cross, len, hlen, norm, mix, perp, UP, dirOf, rightOf } = Takraw; // core/math.js
   const { clamp, lerp, smooth, wrap, herm, spin, inWay } = Takraw; // core/math.js
+  const { CROUCH, SIT } = Takraw; // motion/form-ready.js
   const { cyc, dutyOf, dg, LEG, easeTo } = Takraw; // motion/gait.js
   const { APR } = Takraw; // match/settings.js
 
@@ -78,7 +79,11 @@
         if (down < 1)
           X.t +=
             clamp(
-              (W ? (W.K ? LEG.out1 : X.t) : lerp(LEG.out0, LEG.out1, smooth((hlen(this.v) - 0.8) / 2.2))) -
+              (W
+                ? W.K
+                  ? LEG.out1
+                  : X.t
+                : lerp(lerp(LEG.out0, CROUCH.toe, this.lowT), LEG.out1, smooth((hlen(this.v) - 0.8) / 2.2))) -
                 X.t,
               -4 * DT,
               4 * DT
@@ -201,6 +206,23 @@
         }
       }
 
+      // 低いまま頭で受けるときの、足を着く所と順番。動く向きの足が前に出る。まっすぐなら、いま前にある足
+      sitFeet(A) {
+        const { f, r, rootC: c, sit: S } = A,
+          d = dot(sub(c, this.p), r),
+          [q0, q1] = this.feet.map(F => dot(sub(F.pos, this.p), f)),
+          n = Math.abs(d) > 0.12 ? (d > 0 ? 1 : 0) : q0 > q1 + 0.05 ? 0 : 1;
+        S.feet = this.feet.map(F => {
+          const on = F.i === n,
+            [x, z] = on ? SIT.lead : SIT.rear;
+          return {
+            to: add(add(add(c, f, x), r, F.sg * z), UP, ANK),
+            go: on ? SIT.go.lead : SIT.go.rear,
+            knee: on ? SIT.knee.lead : SIT.knee.rear,
+          };
+        });
+      }
+
       shinDir(F) {
         const c = F.kn || F.pos,
           d = V(c.x - F.pos.x, c.y - F.pos.y, c.z - F.pos.z);
@@ -214,7 +236,7 @@
           vdir = sp > 0.3 ? mul(this.v, 1 / sp) : f,
           A = this.act,
           k = this.k,
-          wide = 0.115 + 0.05 * this.ready;
+          wide = lerp(0.115 + 0.05 * this.ready, CROUCH.wide, this.lowT);
         const Z = this.tz,
           zw = Z ? smooth(Z.w) : 0;
         const moving = (!A && (sp > 0.35 || hlen(this.vd) > 0.5)) || (A && k < A.kw && sp > 0.35),
@@ -279,7 +301,10 @@
                 Q.tc = null;
                 Q.heel = 0;
               }
-              if (!A.kj) {
+              if (A.sit)
+                for (const Q of this.feet)
+                  Q.hold = Q.st === 'stance' && hlen(sub(Q.pos, A.sit.feet[Q.i].to)) < 0.09;
+              else if (!A.kj) {
                 const S = this.feet[1 - A.foot];
                 S.hold =
                   A.keep ||
@@ -294,18 +319,23 @@
             if (A.G) this.groundFoot(F, A, Q, k, kick);
             else if (A.kj) this.airFoot(F, A, Q, k, kick);
             else {
-              const to = kick ? add(add(A.rootC, A.out, 0.13), UP, ANK) : A.plant;
-              if (kick && !F.hold && F.k0 && Q.p.y < ANK + 0.02 && hlen(sub(Q.p, to)) < 0.16)
+              const S = A.sit && A.sit.feet[F.i],
+                [kf, kr, ku] = S ? S.knee : [];
+              if (S) F.pole = add(add(mul(A.f, kf), A.r, F.sg * kr), UP, ku);
+              const to = S ? S.to : kick ? add(add(A.rootC, A.out, 0.13), UP, ANK) : A.plant;
+              if (!S && kick && !F.hold && F.k0 && Q.p.y < ANK + 0.02 && hlen(sub(Q.p, to)) < 0.16)
                 ((F.hold = true), (F.plant = { ...Q.p, y: ANK }));
               if (!F.hold) {
-                const kp = kick ? A.kp + 10 : A.kp,
-                  s = clamp((k - A.kw) / (kp - A.kw || 1), 0, 1),
+                const T = A.kc - A.kw,
+                  kv = S ? A.kw + S.go[0] * T : A.kw,
+                  kp = S ? A.kw + S.go[1] * T : kick ? A.kp + 10 : A.kp,
+                  s = clamp((k - kv) / (kp - kv || 1), 0, 1),
                   e = smooth(s);
                 F.pos = mix(Q.p, to, e);
                 F.pos.y =
                   ANK +
                   (Q.p.y - ANK) * (1 - e) +
-                  Math.min(0.13, 0.03 + hlen(sub(to, Q.p)) * 0.13) * Math.sin(Math.PI * s);
+                  Math.min(S ? 0.07 : 0.13, 0.03 + hlen(sub(to, Q.p)) * 0.13) * Math.sin(Math.PI * s);
                 F.a = norm(mix(Q.a, dirOf(A.yaw0 + A.dYaw), smooth(s * 1.15)));
                 F.u = perp(mix(Q.u, UP, smooth(s * 1.15)), F.a);
                 if (k >= kp) {
@@ -363,7 +393,7 @@
             let g = add(
               add(this.p, this.v, tr),
               r,
-              F.sg * (moving ? lerp(0.13, 0.06, clamp(sp / 5, 0, 1)) : wide)
+              F.sg * (moving ? lerp(lerp(0.13, 0.06, clamp(sp / 5, 0, 1)), SIT.wide, this.lowT) : wide)
             );
             g = moving
               ? add(g, vdir, Math.min(0.33, sp * du * C * 0.5))
@@ -383,7 +413,7 @@
               );
             }
             F.g = g = F.g ? mix(F.g, g, 1 - Math.exp(-DT * 45)) : g;
-            const up = lerp(0.06, 0.34, clamp((sp - 0.5) / 5.5, 0, 1));
+            const up = lerp(0.06, 0.34, clamp((sp - 0.5) / 5.5, 0, 1)) * (1 - 0.75 * this.lowT);
             F.pos = AP && F.tg ? herm(F.from, F.tg.v0, g, V(), F.tg.t - F.tg.t0, s) : mix(F.from, g, e);
             if (AP && F.tg)
               F.pos.y = Math.max(ANK, F.pos.y + 0.075 * Math.sin(Math.PI * Math.pow(s, 0.9)) ** 2);
@@ -415,6 +445,7 @@
                 -clamp(sp / 5, 0.25, 1) *
                 Math.max(0, dot(vdir, f)) *
                 1.1 *
+                (1 - 0.7 * this.lowT) *
                 Math.pow(1 - s, 1.4) *
                 Math.sin(Math.PI * Math.min(1, s * 1.5 + 0.25)),
               bl = s > 0.88 ? 1 - Math.exp(-DT * 90) : 1 - Math.exp(-DT * 26);

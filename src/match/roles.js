@@ -2,11 +2,12 @@
 (() => {
   'use strict';
   const { addMethods, Match } = Takraw;
-  const { DT, CL, CW } = Takraw; // core/constants.js
+  const { HZ, DT, CL, CW } = Takraw; // core/constants.js
   const { V, sub, mul, dot, hlen, flat, rightOf, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { keyAt } = Takraw; // core/math.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, snug, JOB, APR, STAND } = Takraw; // match/settings.js
+  const { CROUCH, SIT } = Takraw; // motion/form-ready.js
+  const { LOWT, snug, JOB, APR, STAND, TIP } = Takraw; // match/settings.js
 
   addMethods(
     Match,
@@ -112,8 +113,14 @@
         // 読みが外れて逆へ動いた選手は、切り返すぶん遅れる。読んで先に動いた選手はすぐ反応できる
         if (this.dink && cross) {
           const q = this.dink.wall,
-            read = this.rnd() < L0.cover + (this.rd ? 0.2 : 0) + (s ? this.coverMore() : 0);
-          N.wait = q && !read ? 0.47 + L0.read * 0.55 + 0.12 * this.rnd() : 0.08 + L0.read * 0.3;
+            read = this.rnd() < L0.cover + (this.rd ? 0.2 : 0) + (s ? this.coverMore() : 0),
+            late = this.rnd();
+          // あなたのチームはいつも同じ：ブロックに跳ばなければすぐ、跳んだら一拍おくれて取りにいく
+          N.wait = N.auto
+            ? q && !read
+              ? 0.47 + L0.read * 0.55 + 0.12 * late
+              : 0.08 + L0.read * 0.3
+            : TIP[q ? 1 : 0];
         } /* ブロックの陰に隠れたフェイントは、後ろの選手が気づくのが遅れる */ else if (cross && this.rd)
           N.wait = this.rd.p === N.p ? 0.12 + L0.read * 0.5 : this.rd.q === N.p ? 0 : 0.08 + L0.read * 0.5;
         this.rd = null;
@@ -152,6 +159,39 @@
             );
           }
         }
+      }
+
+      // サーブを待つアタッカーは、低く構える。頭で受けるなら低いまま足で動いて受け、ほかの受け方なら動き出したら起き上がる
+      crouch(p) {
+        const ph = this.phase,
+          N = this.next,
+          sit = p.act
+            ? !!p.act.sit
+            : ph === 'rally' &&
+              !!N &&
+              N.p === p &&
+              this.headFirst(p) &&
+              !!N.c &&
+              N.c.type === 'head' &&
+              N.c.B.y < SIT.top,
+          on =
+            sit ||
+            (p.job === 'A' &&
+              (p.side > 0 ? 1 : 0) !== this.server &&
+              !this.feed &&
+              !(this.bench && p.side > 0) &&
+              !p.act &&
+              hlen(p.v) < CROUCH.go &&
+              (ph === 'hold' ||
+                ph === 'throw' ||
+                (ph === 'rally' &&
+                  (this.lastHit === 'serve' || this.lastHit === 'dink') &&
+                  this.k - this.hitK < CROUCH.stay * HZ)));
+        p.lowT = !on ? 0 : sit && !p.act ? clamp(1.15 - hlen(p.v) / (SIT.fast * 3), 0.5, 1) : 1;
+        p.low += (p.lowT - p.low) * (on ? CROUCH.down : CROUCH.up) * DT;
+        if (!on && p.low < 1e-3) p.low = 0;
+        p.knel += ((on && !this.released && p.low > 0.4 ? 1 : 0) - p.knel) * CROUCH.grip * DT;
+        if (p.knel < 1e-3) p.knel = 0;
       }
 
       // アタックの前に構える側（z の向き）：シザースが得意なら後ろから見て右、ロールが得意なら左（左足で蹴る選手なら、どちらも逆）。どちらでもなければ 0

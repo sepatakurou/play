@@ -158,7 +158,8 @@
           L = this.lvl(s > 0 ? 1 : 0);
         if (
           this.k - N.t0 < (N.wait ?? L.read * (SPK[this.lastHit] ? 0.3 : 1)) * HZ &&
-          (N.auto || !(this.arm || hlen(this.stick) > 0.15)) &&
+          // 自分で押したらすぐ動く。ただし、フェイントのアタックは、押しても出足は変わらない
+          (N.auto || !((this.arm && !(this.dink && !this.dink.serve)) || hlen(this.stick) > 0.15)) &&
           (T.n === 0 || this.offBlk)
         )
           return;

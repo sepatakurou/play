@@ -170,7 +170,7 @@
         srv = p === m.srv,
         b = m.ball.p;
       this.t += dt;
-      this.rdy = p.ready;
+      this.rdy = Math.max(p.ready, p.low);
       this.ch = p.cheer || 0;
       // 静かにしている度合い：技の動きに入ったらすぐ消し、当たる少し前には完全に 0
       const quiet =
@@ -239,7 +239,7 @@
         this.idle = 1 + this.rnd() * 3;
         this.lk = 0.3 + this.rnd() * 0.7;
       }
-      if (ph === 'hold' && !srv && !hold && (this.idle -= dt) < 0 && !this.g) {
+      if (ph === 'hold' && !srv && !hold && !p.lowT && (this.idle -= dt) < 0 && !this.g) {
         const r = this.rnd();
         this.idle = 3 + this.rnd() * 5;
         this.start(r < 0.45 ? 'shake' : 'hips', 0, r < 0.45 ? 1.1 : 2.4 + this.rnd() * 2);

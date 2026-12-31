@@ -1,6 +1,7 @@
 // 跳ぶ技：踏み切り、空中の体の向き、ブロックの跳び方
 (() => {
   'use strict';
+  const { SIT } = Takraw; // motion/form-ready.js
   const { addMethods, Player } = Takraw;
   const { HZ, DT, G, R, FR, AX, ANK, HR, THIGH, SHIN, FULL, HIPW, TH } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, cross, hlen, norm, mix, perp, UP, flat, dirOf, rightOf } = Takraw; // core/math.js
@@ -220,6 +221,15 @@
             py: clamp(pel.y, G.h[0], G.h[1]),
             plant: add(add(add(c, out, G.pl[0]), f, G.pl[1]), UP, ANK),
           };
+        }
+        if (type === 'head' && A.sit) {
+          // 腰の高さで合わせ、足りないぶんだけ上体をたおす
+          const T = SIT.trunk,
+            hip = clamp(S.head.y - T * Math.cos(SIT.lean), ...SIT.hip),
+            an = Math.acos(clamp((S.head.y - hip) / T, 0.3, 0.95)),
+            c = add(V(S.head.x, 0, S.head.z), f, -T * Math.sin(an) - 0.02);
+          A.sit.tilt = Math.tan(an);
+          return { root: c, plant: add(c, UP, ANK), py: hip };
         }
         if (type === 'head') {
           const c = add(V(S.head.x, 0, S.head.z), f, -0.1);

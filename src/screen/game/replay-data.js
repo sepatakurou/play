@@ -116,7 +116,7 @@
       paint();
       Game.cheer = 1;
       const c = e.cause
-        ? { low: 'ネット', over: 'アウト', side: 'アウト' }[e.cause]
+        ? { low: '早くてネット', over: 'おそくてアウト', side: '端をねらいすぎてアウト' }[e.cause]
         : {
             out: 'アウト',
             net: 'ネット',

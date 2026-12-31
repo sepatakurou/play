@@ -1,6 +1,7 @@
 // 選手1人の土台：技を始める、走る、1歩（1/240秒）進める
 (() => {
   'use strict';
+  const { SIT } = Takraw; // motion/form-ready.js
   const { STYLE } = Takraw;
   const { HZ, DT, G, FR, HEEL, TOE, AX, ANK, HR } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, hlen, norm, mix, UP, flat, dirOf, rightOf, yawOf } = Takraw; // core/math.js
@@ -39,6 +40,12 @@
       this.look = V(0, 0, 0);
       this.act = null;
       this.ready = 1;
+      // サーブを待つ低い構え：low = いまの低さ、lowT = 向かう先、knel = 手をひざに置いている度合い
+      this.low = this.lowT = this.knel = 0;
+      // となりの人と手を合わせる（左手, 右手）：pat = 度合い、patT = 向かう先、patAt = 手の行き先
+      this.pat = [0, 0];
+      this.patT = [0, 0];
+      this.patAt = [V(), V()];
       this.spread = 0.3;
       this.tz = null;
       this.goal = null;
@@ -152,6 +159,7 @@
       }
       A.ready = !!meta && !!meta.ready;
       if (A.G) A.wf = [out, UP, f];
+      if (type === 'head' && B.y < SIT.top && this.m.headFirst(this)) A.sit = {};
       A.vout = launch(B);
       A.spec = this.spec(type, A, B, A.vout);
       const g = this.geom(type, A, B, A.spec);
@@ -161,7 +169,7 @@
       const W = A.G
           ? [A.G.pre, 0.12, A.G.post]
           : {
-              head: [0.3, 0.1, 0.14],
+              head: A.sit ? [0.42, 0.1, SIT.stay] : [0.3, 0.1, 0.14],
               roll: [0.34, 0.05, 0.1],
               slide: [0.34, 0.06, 0.1],
               scis: [0.27, 0.12, 0.1],
@@ -175,6 +183,7 @@
       A.rk = kc;
       A.vh = V();
       if (A.G) this.groundKeys(A, pre);
+      if (A.sit) this.sitFeet(A);
       if (type === 'head') {
         const rise = A.spec.head.y - 1.585;
         if (rise > 0.05) {
@@ -373,7 +382,7 @@
             o = dot(vd, w);
           vd = add(add(vd, w, o < 0 ? -o : 0), this.av);
         }
-        if (A) vd = mul(vd, 0.2);
+        if (A) vd = mul(vd, A.sit ? 0.05 : 0.2);
         this.vd = vd;
         const dv = sub(vd, this.v),
           l = hlen(dv),
@@ -473,6 +482,11 @@
     step() {
       this.old.set(this.cur);
       if (this.sq) this.sq *= 1 - 4.5 * DT;
+      for (const i of [0, 1]) {
+        const w = this.pat[i] + (this.patT[i] - this.pat[i]) * 8 * DT;
+        this.pat[i] = w < 1e-3 ? 0 : w;
+        this.patT[i] = 0;
+      }
       this.move();
       this.legs();
       this.pose();

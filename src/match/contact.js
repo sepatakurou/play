@@ -3,15 +3,15 @@
   'use strict';
   const { addMethods, Match } = Takraw;
   const { HZ, R, MAX_GAP } = Takraw; // core/constants.js
-  const { V, add, sub, mul, dot, cross, len, hlen, norm, flat, rightOf, clamp } = Takraw; // core/math.js
+  const { V, add, sub, mul, dot, cross, len, hlen, norm, flat, rightOf, clamp, mix, smooth } = Takraw; // core/math.js
   const { ballStep } = Takraw; // core/ball.js
-  const { LOWT, LUCK } = Takraw; // match/settings.js
+  const { LOWT, LUCK, BWALL } = Takraw; // match/settings.js
 
   addMethods(
     Match,
     class {
-      // 体にめり込んだボールを押し戻し、当たった面で跳ね返す。k = 跳ね返りの強さ、vb = 体が動いている速さ
-      bump(p, k = 1, vb = V()) {
+      // 体にめり込んだボールを押し戻し、当たった面で跳ね返す。k = 跳ね返りの強さ、vb = 体が動いている速さ、W = ブロックの壁（match/settings.js の BWALL）
+      bump(p, k = 1, vb = V(), W = null) {
         let part = null,
           at = null,
           dvMax = 0;
@@ -39,6 +39,9 @@
           if (vn < 0) {
             const vt = add(u, n, -vn);
             b.v = add(add(add(u, n, -(1 + e * k) * vn), vt, -0.2), vb);
+            // ブロックは、正面で当たるほど壁のように働く：勢いを止めて、相手側へ弱く落とす。端をかすめた球は、それたまま
+            const f = W ? smooth((-n.x * p.side - W.face[0]) / (W.face[1] - W.face[0])) : 0;
+            if (f > 0) b.v = mix(b.v, V(-W.back * u.x, u.y * W.fall, u.z * W.side), f);
             b.dip = 0;
             if (-vn > dvMax) {
               dvMax = -vn;
@@ -249,7 +252,7 @@
         for (const p of this.all) {
           const A = p.act;
           if (!A || A.type !== 'block' || this.k <= A.kj || this.phase === 'throw') continue;
-          const { part, at, dvMax } = this.bump(p);
+          const { part, at, dvMax } = this.bump(p, 1, V(), BWALL);
 
           // 軌道が変わったので、蹴り始めていた人は空振り扱いにしない
           if (part) {
