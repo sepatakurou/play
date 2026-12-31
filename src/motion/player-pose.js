@@ -398,12 +398,20 @@
             jy = smooth((this.cheer - 0.12) / 0.88),
             jb = Math.sin(k * DT * 15 + this.role * 2.1 + s * 0.25),
             si1 = s === (this.dom ? 1 : -1) ? smooth(this.sig || 0) : 0,
-            kn = smooth(this.knel),
+            kn = smooth(
+              smooth(this.knel)
+            ) /* まっすぐな腕は、少し曲げるだけでひじが大きく動く。出だしを特にゆっくりに */,
             pt = smooth(this.pat[s < 0 ? 0 : 1]),
             gd = A && A.sit ? smooth((k - A.kw) / 40) * (1 - smooth((k - A.kc - 6) / 50)) : 0,
             T1 = tc > 1e-4 || zw > 1e-4 || si1 > 1e-4 || kn > 1e-4 || pt > 1e-4 || gd > 1e-4,
-            w0 = Math.max(bk, tc, zw, si1, aw, kn, pt, gd),
-            T = T0 || T1 || hw > 0 || aw > 0 || (A && A.pa && k < A.kc);
+            w1 = Math.max(bk, tc, zw, si1, aw),
+            wq = Math.max(
+              kn,
+              pt,
+              gd,
+              smooth(this.low / CROUCH.turn)
+            ) /* ひじの向きは、手より先に回しはじめる */,
+            T = T0 || T1 || wq > 1e-4 || hw > 0 || aw > 0 || (A && A.pa && k < A.kc);
           const si = s < 0 ? 0 : 1,
             rol = false,
             ep = (this.ep ||= [null, null]);
@@ -479,6 +487,16 @@
             if (A && (A.X || (A.G && A.G.pr))) ha = V(ha.x, Math.max(0.034, ha.y), ha.z);
             let d = sub(ha, sh),
               l = len(d);
+            // 待つ構えの腕は、のびきる手前からやわらかく止める（急に止まると、ひじだけがはねる）
+            if (l > 0.48 && wq > 0) {
+              const to = lerp(
+                l,
+                0.48 + 0.055 * Math.tanh((l - 0.48) / 0.055),
+                smooth(wq) * (1 - pt) * (1 - gd)
+              );
+              d = mul(d, to / l);
+              l = to;
+            }
             if (l > 0.545) {
               d = mul(d, 0.545 / l);
               l = 0.545;
@@ -513,7 +531,13 @@
               ),
               pk = we > 0 ? perp(mix(pk0, this.gkey(EK, k), we), dn) : pk0,
               pf = perp(sub(el, sh), dn),
-              to = rol || Math.max(w0, hw) > 0.3 ? pk : pf;
+              // 待つ構え・手合わせ・低いレシーブの手は、ひじの向きも少しずつ移す（途中で切りかえると細かくゆれる）
+              to =
+                rol || Math.max(w1, hw) > 0.3
+                  ? pk
+                  : wq > 0
+                    ? spin(pf, dn, Math.atan2(dot(cross(pf, pk), dn), dot(pf, pk)) * smooth(wq))
+                    : pf;
             // 肘の向きは急に裏返らないよう、回す速さに上限をつけて追いかける
             let pl = to;
             if (!rol) {

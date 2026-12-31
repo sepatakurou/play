@@ -190,7 +190,8 @@
         p.lowT = !on ? 0 : sit && !p.act ? clamp(1.15 - hlen(p.v) / (SIT.fast * 3), 0.5, 1) : 1;
         p.low += (p.lowT - p.low) * (on ? CROUCH.down : CROUCH.up) * DT;
         if (!on && p.low < 1e-3) p.low = 0;
-        p.knel += ((on && !this.released && p.low > 0.4 ? 1 : 0) - p.knel) * CROUCH.grip * DT;
+        const kn = on && !this.released && p.low > 0.3 ? 1 : 0;
+        p.knel += (kn - p.knel) * (kn ? CROUCH.grip : CROUCH.free) * DT;
         if (p.knel < 1e-3) p.knel = 0;
       }
 
