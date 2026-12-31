@@ -1,4 +1,4 @@
-// カメラ：後方・中継・コート際（「ななめ」は chase.js）、開始画面、着せ替え、得点のあとの寄り
+// カメラ：後方・中継・コート際（「迫力」は cine.js）、開始画面、着せ替え、得点のあとの寄り
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -53,8 +53,8 @@
       asp = (wide ? r.left : Game.W) / Game.H,
       far = Math.max(Game.cnr ? 1.17 : 1, 1.12 / asp) /* スマホでは少し引いて、足もとまで写す */,
       z = Math.max(-1, Math.min(1, b.z / 4));
-    // カメラの動き：大きく（screen/game/cine.js）
-    const big = (Game.big = !Game.calm && !still.matches && !st.demo && !flow.open && !Game.m.mini);
+    // カメラ「迫力」で、人が試合をしているとき（screen/game/cine.js）
+    const big = (Game.big = st.cam === 'chase' && !still.matches && !st.demo && !flow.open && !Game.m.mini);
     cam.fov = 38;
 
     // 縦長の画面：下がりすぎると客席の裏に入るので、客席の上から球を追う
@@ -68,14 +68,12 @@
       A.set(b.x * 0.12, 2.5 + d * 0.1, d);
       B.set(b.x * 0.16, 1.55, 0);
     } else if (st.cam === 'chase') {
-      cam.fov = Game.chase(A, B, dt, asp); // screen/game/chase.js
+      cam.fov = Game.cineBase(A, B, dt, asp); // screen/game/cine.js
     } else if (st.cam === 'low') {
       const u = Game.m.user.p;
       A.set(-7.7, 1.15, 4.1 * Math.max(1, 0.8 / asp));
       B.set(0.2, 1.65 + Math.max(0, b.y - 2.4) * 0.16, -0.3 + z * 0.4);
       cam.fov = 44;
-    } else if (big) {
-      cam.fov = Game.cineBase(A, B, dt, asp); // screen/game/cine.js
     } else {
       // 横長の画面では、左右が広く写るぶん近づいて、選手を大きく見せる
       const w = Math.max(0, Math.min(1, (asp - 1.25) / 0.6)),
@@ -87,6 +85,7 @@
       A.set(x + (NEAR.x - x - deep * 0.75) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
       B.set(0.7, 1.12 - (0.27 + deep * 0.3) * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
     }
+    if (st.cam !== 'chase') Game.cineOff();
     let face = 0; // 点のあと、自分のチームの1人を大きく写しているか
     if (big && !Game.film) {
       cam.fov = Game.cine(A, B, dt, asp, cam.fov);
@@ -216,7 +215,7 @@
     cLook.lerp(B, Math.max(k, punch * 0.35));
     Game.camInit = true;
     Game.kick *= Math.exp(-dt * 7);
-    // 当たった瞬間のゆれ。「大きく」では、強くゆれて、いっしょに少しかたむく
+    // 当たった瞬間のゆれ。「迫力」では、強くゆれて、いっしょに少しかたむく
     const j = big ? 2.4 : 1;
     cam.fov -= Game.kick * 0.9 * j;
     const w = Game.clock * 47;

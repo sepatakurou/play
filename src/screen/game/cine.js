@@ -1,14 +1,10 @@
-// 打つ場面のカメラ（設定の「カメラの動き：大きく」）：自分のサーブとアタックで、打つ人のうしろへ低く回りこみ、相手のブロックまで1つの絵に入れる
+// カメラ「迫力」：ふだんは後方より近く低い所から。自分のサーブとアタックで、打つ人のうしろへ低く回りこみ、相手のブロックまで1つの絵に入れる
 (() => {
   'use strict';
   const T3 = self.THREE;
   const { clamp, smooth, lerp } = self.Takraw; // core/math.js
   const Game = self.TakrawGame;
   if (!Game.gl) return;
-  const { st } = Game; // screen/game/state.js
-
-  // 0 = 大きく、1 = ひかえめ（打つ瞬間に、少し寄るだけ）
-  Game.calm = Game.calm || 0; // 保存した設定は、先に flow-link.js が読む
 
   // どれも [横長, 縦長] の画面で。back = 打つ人からの距離、up = カメラの高さ（m）、fov = 画角、turn = ななめの角度
   // from・full = 当たる何秒前に動き始めて、何秒前に着くか。grip = 当たる直前に、どれだけ画角を締めるか。
@@ -174,9 +170,7 @@
   // A = カメラの場所、B = 見る所（どちらも書きかえる）。fov = もとの画角。返すのは画角
   function cine(A, B, dt, asp, fov) {
     const m = Game.m,
-      N = now(m),
-      side = st.cam === 'side',
-      n = side && N && N.kind === 'serve' ? null : N;
+      n = now(m);
     if (n) {
       if (kind !== n.kind || w < 0.02) best = null;
       kind = n.kind;
@@ -199,37 +193,22 @@
       by = ([p, q]) => lerp(p, q, v),
       d = by(S.back),
       b = m.ball.p;
-    let x, y, z;
-    if (side) {
-      // 中継：右の横から、少しだけ自分の側に寄った低い所。支柱が、アタッカーとブロッカーの前に来ない
-      // 打つ人が向こう側のときは、コートの中まで入って近づく（味方が前に重ならないように、ネット寄りから）
-      const near = smooth(clamp(P.z + 1.2, 0, 1));
-      x = P.x - lerp(1.5, 2.9, near);
-      y = 1.15;
-      z = lerp(P.z + 4.2, Math.max(P.z + 4.1, 2.7), near);
-    } else {
-      const o = n
-        ? pick(n, d, Math.tan((by(S.fov) * Math.PI) / 360) * asp)
-        : best || { s: sgn, a: ANGLES[0] };
-      sgn = o.s;
-      const to = o.s * o.a;
-      ang = w < 0.05 ? to : ang + (to - ang) * (1 - Math.exp(-dt * 3.2));
-      x = P.x - Math.cos(ang) * d;
-      y = by(S.up);
-      z = P.z + Math.sin(ang) * d;
-    }
+    const o = n ? pick(n, d, Math.tan((by(S.fov) * Math.PI) / 360) * asp) : best || { s: sgn, a: ANGLES[0] };
+    sgn = o.s;
+    const to = o.s * o.a;
+    ang = w < 0.05 ? to : ang + (to - ang) * (1 - Math.exp(-dt * 3.2));
     // 当たる直前に、ぐっと締まる
     const g = n ? smooth(clamp((0.42 - n.left) / 0.34, 0, 1)) : hold > 0 ? 1 : 0;
     grip += (g - grip) * (1 - Math.exp(-dt * (g > grip ? 14 : 4)));
     // 見る所：打つ人の胸のあたり。球が高いあいだは上も入れ、打ったら球を追う
     const up = clamp((b.y - 2.5) * 0.3, 0, lerp(0.35, 0.75, v)),
-      gone = n ? 0 : side ? 0.25 : 0.42,
+      gone = n ? 0 : 0.42,
       lean = n ? 0.22 : gone;
-    L.set(P.x + (side ? 0.4 : 1.5), by(S.look) + up, P.z - (side ? 0 : Math.sin(ang) * 0.5));
+    L.set(P.x + 1.5, by(S.look) + up, P.z - Math.sin(ang) * 0.5);
     L.x = lerp(L.x, b.x, gone * 0.6);
     L.y = lerp(L.y, Math.max(1, b.y), gone);
     L.z = lerp(L.z, b.z, lean);
-    Q.set(x, y, z);
+    Q.set(P.x - Math.cos(ang) * d, by(S.up), P.z + Math.sin(ang) * d);
     keep(n, b, dt, v, by(S.fov) - by(S.grip) * grip);
     A.lerp(Q, w);
     B.lerp(L, w);
@@ -292,5 +271,13 @@
     return by(AFTER.fov);
   }
 
-  Object.assign(Game, { cine, cineBase: base, cineAfter: after, cineAt: () => w, cinePick: () => best });
+  // ほかのカメラに切りかえたら、はじめの状態にもどす
+  function off() {
+    w = 0;
+    if (!face) return;
+    face = null;
+    document.body.classList.remove('face');
+  }
+
+  Object.assign(Game, { cine, cineBase: base, cineAfter: after, cineOff: off, cineAt: () => w });
 })();

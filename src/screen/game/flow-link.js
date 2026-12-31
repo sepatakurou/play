@@ -32,7 +32,6 @@
             venue: Game.venue,
             walk: st.walk,
             music: !Sound.noMusic,
-            calm: Game.calm,
           })
         );
       } catch (x) {}
@@ -44,7 +43,6 @@
     if (VENUES.includes(o.venue)) Game.venue = o.venue;
     st.walk = !!o.walk;
     Sound.noMusic = o.music === false;
-    Game.calm = o.calm ? 1 : 0;
   }
   Play.hook = {
     level: i => {
@@ -81,15 +79,6 @@
         store.set();
       }
       return Sound.noMusic ? 1 : 0;
-    },
-    // カメラの動き：0 = 大きく（cine.js）、1 = ひかえめ
-    cine: i => {
-      if (i !== undefined) {
-        Game.calm = i;
-        Game.camInit = false;
-        store.set();
-      }
-      return Game.calm;
     },
     begin: g => {
       st.demo = false;

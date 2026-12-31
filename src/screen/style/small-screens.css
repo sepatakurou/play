@@ -295,7 +295,7 @@
   }
   #tip {
     left: calc(var(--lw) + 8px);
-    right: calc(var(--rw) + 160px);
+    right: calc(var(--rw) + 12px);
     top: 8px;
     max-width: none;
     font-size: 13px;
@@ -304,7 +304,7 @@
   }
   body.slide #tip {
     left: calc(var(--sx, 280px) + 14px);
-    right: 164px;
+    right: 14px;
   }
   #ban {
     top: 24%;

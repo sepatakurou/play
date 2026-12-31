@@ -184,14 +184,11 @@
       cue.textContent = T(t);
       const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       const hw = cue.offsetWidth / 2 + 8;
-      const pip = under ? null : document.querySelector('#pip').getBoundingClientRect(),
-        // すみの小窓には重ねない
-        right = pip && pip.width && y - cue.offsetHeight < pip.bottom ? pip.left - Game.ox - 6 : Game.W;
       // 足もとの下に入りきらないとき（横長の画面で大きく寄ったとき）は、円に重ならないように右どなりへ
       const beside = Game.big && under && y + 44 + cue.offsetHeight > Game.H - 8,
         e = cam.matrixWorld.elements, // 画面の右の向き
         at = beside ? scr({ x: u.p.x + e[0] * 0.78, y: 0, z: u.p.z + e[2] * 0.78 })[0] + hw : x - sx;
-      cue.style.left = Game.ox + Math.max(hw, Math.min(right - hw, at)) + 'px';
+      cue.style.left = Game.ox + Math.max(hw, Math.min(Game.W - hw, at)) + 'px';
       // 練習の説明文に隠れないように
       cue.style.top = beside
         ? Math.min(y + cue.offsetHeight / 2, Game.H - 8) + 'px'

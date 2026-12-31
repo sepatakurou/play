@@ -13,6 +13,7 @@
   const stage = $('#stage');
   const panel = $('#panel');
   const pip = $('#pip');
+  Game.lab = /[?&]lab\b/.test(location.search); // 計測のとき（アドレスに ?lab）だけ、直前の一打の小窓と表を出す
   const chart = $('#chart');
   const scrub = $('#scrub');
 

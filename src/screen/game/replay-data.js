@@ -99,16 +99,16 @@
           Game.bite = e.fit > 1 ? 0.085 : 0.05;
         }
       }
-      // 自分のサーブでも、軽くゆらす（カメラの動き：大きく）
-      else if (e.type === 'serve' && e.side < 0 && !e.dink && !st.demo && !Game.calm && !Game.still.matches)
-        Game.kick = 0.9;
+      // カメラ「迫力」では、自分のサーブとブロックでもゆらす
+      else if (e.type === 'serve' && e.side < 0 && !e.dink && Game.big) Game.kick = 0.9;
       if (
+        Game.lab &&
         !Game.m.mini &&
         !Game.pend &&
         (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5)
       )
         Game.pend = e;
-    } else if (e.t === 'block' && !st.demo && !Game.calm && !Game.still.matches) Game.kick = 1.3;
+    } else if (e.t === 'block' && Game.big) Game.kick = 1.3;
     else if (e.t === 'net') net.hit(e.p, e.v);
     else if ((les || e.t === 'rep') && e.t !== 'got') {
       if (les) say(les, 1.4);

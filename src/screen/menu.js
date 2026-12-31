@@ -163,7 +163,7 @@
     $('#prac').hidden = $('#conf').hidden = !home;
     go.hidden = mode === 'mode' || mode === 'drill' || mode === 'mini' || set;
     tip.hidden = true;
-    $('#ctl').hidden = $('#mv').hidden = $('#cine').hidden = mode !== 'pause' && !set;
+    $('#ctl').hidden = $('#mv').hidden = mode !== 'pause' && !set;
     $('#lang').hidden = $('#bgm').hidden = !set;
     Play.addRow(set);
     Play.moveRow(set);
@@ -247,7 +247,6 @@
       ['#place', Play.hook.venue()],
       ['#mv', Play.hook.walk()],
       ['#bgm', Play.hook.music()],
-      ['#cine', Play.hook.cine()],
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
     // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
@@ -332,12 +331,8 @@
       pick();
     }
   });
-  for (const [k, id] of [
-    ['walk', '#mv'],
-    ['music', '#bgm'],
-    ['cine', '#cine'],
-  ])
-    $(id).addEventListener('click', e => {
+  for (const k of ['walk', 'music'])
+    $(k === 'walk' ? '#mv' : '#bgm').addEventListener('click', e => {
       const i = [...e.currentTarget.querySelector('.seg').children].indexOf(e.target);
       if (i >= 0) {
         Play.hook[k](i);

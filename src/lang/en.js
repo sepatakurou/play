@@ -137,7 +137,7 @@ self.TakrawText.en = {
   'サーブ・スパイク（押して、光ったら離す）・ブロック': 'Serve / spike (hold, release on the light) / block',
   '1・2本目は自分へ、3本目とサーブはフェイント': 'Touch 1–2: to yourself. Touch 3 and serve: feint',
   '後方': 'Behind',
-  'ななめ': 'Follow',
+  '迫力': 'Action',
   '中継': 'TV',
   'コート際': 'Courtside',
   'ゲームの速さ': 'Game speed',
@@ -406,11 +406,6 @@ self.TakrawText.en = {
   // ホーム・設定・スライド操作
   '設定': 'Settings',
   '操作': 'Controls',
-  'カメラの動き': 'Camera motion',
-  '大きく': 'Bold',
-  'ひかえめ': 'Calm',
-  'サーブやアタックで、カメラが打つ人のうしろへ回りこみます':
-    'On serves and attacks, the camera swings in behind the player',
   '音楽': 'Music',
   'あり': 'On',
   'なし': 'Off',
