@@ -56,13 +56,11 @@
       () => {
         if (snd.on && snd.ac && snd.ac.state !== 'running' && !document.hidden)
           snd.ac.resume()?.catch?.(() => {});
-        snd.wake();
       },
       { capture: true, passive: true }
     );
   document.addEventListener('visibilitychange', () => {
     const a = snd.ac;
-    snd.music();
     if (a) (document.hidden || !snd.on ? a.suspend() : a.resume())?.catch?.(() => {});
   });
 
