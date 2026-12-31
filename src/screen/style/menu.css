@@ -1036,6 +1036,12 @@ body:not(.slide) #help .kb {
     width: 42px;
   }
 }
+/* 英語の「Champions!」が、左の板からはみ出さないように */
+@media (min-width: 701px) and (min-height: 761px) {
+  :lang(en) #menu[data-mode="result"] h2 {
+    font-size: 62px;
+  }
+}
 /* 低いPCの画面 */
 @media (max-height: 760px) and (min-width: 701px) and (min-height: 501px) {
   #menu .in {
