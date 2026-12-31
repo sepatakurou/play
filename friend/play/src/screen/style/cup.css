@@ -823,7 +823,7 @@
   :lang(en) .kinds b {
     font-size: 11.5px;
   }
-  /* 得点板のクラブの名前を、小窓の手前に収める */
+  /* 得点板のクラブの名前を、画面の幅に収める */
   #score.cup span {
     font-size: 10.5px;
   }

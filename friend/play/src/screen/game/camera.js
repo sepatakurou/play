@@ -1,4 +1,4 @@
-// カメラ：後方・中継・コート際（「ななめ」は chase.js）、開始画面、着せ替え、得点のあとの寄り
+// カメラ：後方・中継・コート際（「迫力」は cine.js）、開始画面、着せ替え、得点のあとの寄り
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -53,6 +53,8 @@
       asp = (wide ? r.left : Game.W) / Game.H,
       far = Math.max(Game.cnr ? 1.17 : 1, 1.12 / asp) /* スマホでは少し引いて、足もとまで写す */,
       z = Math.max(-1, Math.min(1, b.z / 4));
+    // カメラ「迫力」で、人が試合をしているとき（screen/game/cine.js）
+    const big = (Game.big = st.cam === 'chase' && !still.matches && !st.demo && !flow.open && !Game.m.mini);
     cam.fov = 38;
 
     // 縦長の画面：下がりすぎると客席の裏に入るので、客席の上から球を追う
@@ -66,7 +68,7 @@
       A.set(b.x * 0.12, 2.5 + d * 0.1, d);
       B.set(b.x * 0.16, 1.55, 0);
     } else if (st.cam === 'chase') {
-      cam.fov = Game.chase(A, B, dt, asp); // screen/game/chase.js
+      cam.fov = Game.cineBase(A, B, dt, asp); // screen/game/cine.js
     } else if (st.cam === 'low') {
       const u = Game.m.user.p;
       A.set(-7.7, 1.15, 4.1 * Math.max(1, 0.8 / asp));
@@ -82,6 +84,13 @@
       deep += (Math.max(0, Math.min(1.4, -4.1 - back)) - deep) * (1 - Math.exp(-dt * 2.2));
       A.set(x + (NEAR.x - x - deep * 0.75) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
       B.set(0.7, 1.12 - (0.27 + deep * 0.3) * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
+    }
+    if (st.cam !== 'chase') Game.cineOff();
+    let face = 0; // 点のあと、自分のチームの1人を大きく写しているか
+    if (big && !Game.film) {
+      cam.fov = Game.cine(A, B, dt, asp, cam.fov);
+      face = Game.cineAfter(A, B, dt, asp);
+      if (face) cam.fov = face;
     }
     // グラウンダー：2人を真横から写す。縦長の画面では、2人が大きく入るように、自分のほうへ寄ったななめから
     if (Game.m.mini === 'ground') {
@@ -149,8 +158,9 @@
       }
     }
     // 得点のあとは、決めた選手へ少し寄る
-    const g = !still.matches && !M && !R && !U && !Z && !Game.m.mini && Game.m.phase === 'dead' && scorer();
-    zoom += ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5)));
+    const g =
+      !still.matches && !face && !M && !R && !U && !Z && !Game.m.mini && Game.m.phase === 'dead' && scorer();
+    zoom = face ? 0 : zoom + ((g ? 1 : 0) - zoom) * (1 - Math.exp(-dt * (g ? 1.7 : 5)));
     if (g) {
       D.set(g.p.x, 1.05, g.p.z);
       hero.lerp(D, zoom < 0.05 ? 1 : 1 - Math.exp(-dt * 5));
@@ -168,7 +178,7 @@
       spot.set(act.B.x, act.B.y * 0.8, act.B.z);
     }
     if (Game.near > 0) Game.near = Math.max(0, Game.near - dt / PUNCH.stay);
-    const pull = Game.near > 0 && !still.matches && !st.demo && !flow.open;
+    const pull = Game.near > 0 && !big && !still.matches && !st.demo && !flow.open;
     punch += ((pull ? 1 : 0) - punch) * (1 - Math.exp(-dt * (pull ? 13 : 3.6)));
     if (punch > 0.002) {
       const w = Game.behind() ? 1 : 0.7;
@@ -187,19 +197,33 @@
     const k = Game.camInit
       ? 1 -
         Math.exp(
-          -dt * (V ? 12 : Z || R ? 4 : M || U ? 1.6 : Game.glide > 0 ? 1.7 + (2.2 - Game.glide) * 0.6 : 4)
+          -dt *
+            (V
+              ? 12
+              : Z || R
+                ? 4
+                : M || U
+                  ? 1.6
+                  : Game.glide > 0
+                    ? 1.7 + (2.2 - Game.glide) * 0.6
+                    : big
+                      ? 4 + 5 * Game.cineAt()
+                      : 4)
         )
       : 1;
     cPos.lerp(A, Math.max(k, punch * 0.35));
     cLook.lerp(B, Math.max(k, punch * 0.35));
     Game.camInit = true;
     Game.kick *= Math.exp(-dt * 7);
-    cam.fov -= Game.kick * 0.9;
+    // 当たった瞬間のゆれ。「迫力」では、強くゆれて、いっしょに少しかたむく
+    const j = big ? 2.4 : 1;
+    cam.fov -= Game.kick * 0.9 * j;
     const w = Game.clock * 47;
     cam.position.copy(cPos);
-    cam.position.y += Math.sin(w) * 0.02 * Game.kick;
-    cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * Game.kick;
+    cam.position.y += Math.sin(w) * 0.02 * j * Game.kick;
+    cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * j * Game.kick;
     cam.lookAt(cLook);
+    if (big) cam.rotateZ(Math.sin(w * 0.61 + 2) * 0.006 * Game.kick);
     cam.aspect = Game.W / Game.H;
     cam.setViewOffset(
       Game.W,

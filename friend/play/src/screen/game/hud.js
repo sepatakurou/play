@@ -62,7 +62,12 @@
       R = Game.m.phase === 'rally',
       mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
       // 頭の上に出すと打つ動きが隠れるので、アタックと、中継・コート際の画角では、足もとの下に出す
-      under = !Game.behind() || Game.m.mini === 'ground' || (mine && Game.m.touch.n === 2),
+      under =
+        !Game.behind() ||
+        Game.m.mini === 'ground' ||
+        (mine && Game.m.touch.n === 2) ||
+        // 大きく寄るカメラのサーブでは、頭の上だと画面のボタンに重なる
+        (Game.big && Game.m.server === 0 && (Game.m.phase === 'hold' || Game.m.phase === 'throw')),
       srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
       sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,
@@ -179,11 +184,17 @@
       cue.textContent = T(t);
       const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       const hw = cue.offsetWidth / 2 + 8;
-      cue.style.left = Game.ox + Math.max(hw, Math.min(Game.W - hw, x - sx)) + 'px';
+      // 足もとの下に入りきらないとき（横長の画面で大きく寄ったとき）は、円に重ならないように右どなりへ
+      const beside = Game.big && under && y + 44 + cue.offsetHeight > Game.H - 8,
+        e = cam.matrixWorld.elements, // 画面の右の向き
+        at = beside ? scr({ x: u.p.x + e[0] * 0.78, y: 0, z: u.p.z + e[2] * 0.78 })[0] + hw : x - sx;
+      cue.style.left = Game.ox + Math.max(hw, Math.min(Game.W - hw, at)) + 'px';
       // 練習の説明文に隠れないように
-      cue.style.top = under
-        ? Math.min(y + 44 + cue.offsetHeight, Game.H - 8) + 'px'
-        : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 'px';
+      cue.style.top = beside
+        ? Math.min(y + cue.offsetHeight / 2, Game.H - 8) + 'px'
+        : under
+          ? Math.min(y + 44 + cue.offsetHeight, Game.H - 8) + 'px'
+          : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 'px';
     }
     const lab =
       Game.m.phase !== 'rally'

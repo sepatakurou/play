@@ -9,7 +9,7 @@
   const { st } = Game; // screen/game/state.js
 
   // 計測の表は、アドレスに ?lab を付けたときだけ出す
-  if (/[?&]lab\b/.test(location.search)) document.body.classList.add('lab');
+  if (Game.lab) document.body.classList.add('lab');
 
   // 画面とは別に、自動対戦を高速で回して測る
   $('#test').addEventListener('click', e => {
