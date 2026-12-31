@@ -7,12 +7,13 @@
   const { SPK } = Takraw; // motion/form-attack.js
   const { WIDE } = Takraw; // match/settings.js
 
-  // 球が来るまでの秒数で、体が自動で動く割合が決まる：fast より短ければ全部（速いアタックは体が反応する）、slow より長ければ自分だけ。dink = フェイントサーブで助ける割合
+  // 球が来るまでの秒数で、体が自動で動く割合が決まる：fast より短ければ全部（速いアタックは体が反応する）、slow より長ければ自分だけ。dink = フェイントサーブ、tip = フェイントのアタックで助ける割合（いつも同じ）
   // grab = ここまで近づいていれば、足を出したときに届く（m）、snap = 当たる何秒前から、球へ足をそろえ始めるか、neat = これより近ければ乱れない（m）、y = 足で受ける球の高さ、foot = 球から見て立つ所（うしろへ、横へ。m）。grab・neat・y・foot は [レシーブ, トス]
   const WALK = {
     fast: 0.58,
     slow: 0.95,
     dink: 0.3,
+    tip: 0.45,
     grab: [0.62, 0.85],
     snap: 0.42,
     neat: [0.3, 0.5],
@@ -67,10 +68,11 @@
           l = hlen(d),
           q = this.meet(),
           T = q ? (q.k - (this.hitK || this.k)) * DT : 1,
-          h = Math.max(
-            clamp((WALK.slow - T) / (WALK.slow - WALK.fast), 0, 1),
-            this.dink && this.dink.serve ? WALK.dink : 0
-          );
+          D = this.dink,
+          h =
+            D && !D.serve
+              ? WALK.tip
+              : Math.max(clamp((WALK.slow - T) / (WALK.slow - WALK.fast), 0, 1), D ? WALK.dink : 0);
         p.goal = null;
         p.stick = h > 0 && l > 0.05 ? add(this.stick, d, (h * Math.min(1, l / 0.4)) / l) : { ...this.stick };
         const s = hlen(p.stick);

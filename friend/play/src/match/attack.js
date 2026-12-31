@@ -6,7 +6,7 @@
   const { V, sub, hlen, len, yawOf, clamp, lerp, smooth, wrap } = Takraw; // core/math.js
   const { ballStep, solveTo, arcTime, solveOver } = Takraw; // core/ball.js
   const { SPK } = Takraw; // motion/form-attack.js
-  const { LOWT, LUCK, RAD, TOPW, FILL, AZONE, DIG } = Takraw; // match/settings.js
+  const { LOWT, LUCK, RAD, TOPW, FILL, AZONE, DIG, EARLY } = Takraw; // match/settings.js
   const { HIT } = Takraw; // match/strike.js
 
   // はじかずに当てただけのアタックの速さ（ふつうの何倍か。match/flick.js）
@@ -35,16 +35,21 @@
         const [g1, g2, g3] = N.g,
           kind = N.do;
         const u = (kind === 'pass' && N.u) || 0;
-        // 早く振った：前へ流れ、早すぎると相手コートへ返ってしまう
-        if (u > 0.02)
+        // 早く振った：足の端に当たって、味方のいないほうの横へ飛ぶ。早いほど低く遠くへ（そのまま相手コートへは返らない）
+        if (u > 0.02) {
+          const early = Math.min(1, u * EARLY.rate),
+            mates = this.team[s > 0 ? 1 : 0].filter(q => q !== p),
+            free = o => Math.min(...mates.map(q => Math.abs(p.p.z + o * EARLY.side - q.p.z))),
+            w = EARLY.side * early * (free(1) + (N.vary - 0.5) * 0.4 > free(-1) ? 1 : -1);
           return {
             to: V(
-              sd * lerp(N.self ? clamp(Math.abs(p.p.x) - 0.7, 1.7, 4.2) : 1.9, -2.6, u) + g1 * 0.4,
-              lerp(0.8, R, u),
-              clamp(p.p.z * lerp(0.85, 0.6, u) + st.z * 0.9 + g2 * 0.7, -2.4, 2.4)
+              sd * lerp(N.self ? clamp(Math.abs(p.p.x) - 0.7, 1.7, 4.2) : 1.9, EARLY.x, early) + g1 * 0.4,
+              lerp(0.8, R, early),
+              clamp(p.p.z * lerp(0.85, 0.6, early) + st.z * 0.9 + g2 * 0.7, -2.4, 2.4) + w
             ),
-            apex: lerp(3.1, 2.7, u),
+            apex: lerp(3.1, EARLY.apex, early),
           };
+        }
 
         // 遅れて低い所で拾った：低く、横へそれる
         if (u < -0.02) {

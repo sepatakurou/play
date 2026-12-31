@@ -25,6 +25,7 @@
 
       // 指が触れた。返り値 = 始めたこと
       fingerDown() {
+        if (this.restSkip()) return '';
         if (this.phase === 'hold') {
           if (this.server || this.feed) return '';
           this.callServe('K');

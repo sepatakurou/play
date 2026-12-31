@@ -8,6 +8,7 @@
   const { capAt } = Takraw; // motion/touch.js
   const { IDX } = Takraw; // motion/skeleton.js
   const { FALLT } = Takraw; // motion/form-scissors.js
+  const { CROUCH, SIT } = Takraw; // motion/form-ready.js
   const { palm, THROW, THS } = Takraw; // motion/form-throw.js
   const { RAD } = Takraw; // match/settings.js
 
@@ -61,8 +62,10 @@
           const fl = L.st === 'swing' && Q.st === 'swing';
           if (fl) base += 0.025;
           base += (0.045 + 0.07 * this.ready) * zw - 0.4 * (this.sq || 0) - 0.48 * zD;
+          base = lerp(base, CROUCH.hip, smooth(this.low));
           const hc = A && A.type === 'head' && !A.kj ? clamp(1.4 - A.spec.head.y, 0, 0.4) : 0;
-          if (A && A.type === 'head' && !A.kj)
+          if (A && A.sit) base = lerp(CROUCH.hip, A.py, smooth((k - A.k0) / (0.85 * (A.kc - A.k0))));
+          else if (A && A.type === 'head' && !A.kj)
             base = Math.min(0.93, 0.955 + A.spec.head.y - 1.585 + hc * 0.22);
           let low = base;
           for (const F of this.feet)
@@ -159,7 +162,11 @@
             pole =
               F.pole ||
               add(
-                add(B.f, B.r, F.sg * (0.14 + 0.16 * this.ready + (F.i ? 0.1 : 0.75) * zD)),
+                add(
+                  B.f,
+                  B.r,
+                  F.sg * (0.14 + 0.16 * this.ready + (F.i ? 0.1 : 0.75) * zD + CROUCH.knee * this.low)
+                ),
                 UP,
                 0.12 - (F.i ? 0 : 0.3) * zD
               );
@@ -198,10 +205,16 @@
             : big && (air || A.type === 'fall')
               ? 0.3
               : 0.05 + 0.2 * this.ready * (1 - run * 0.6)) +
-          0.5 * (this.sq || 0);
+          0.5 * (this.sq || 0) +
+          CROUCH.lean * this.low;
+        // 低い構えでは、動き出しや止まるときにも上体をゆらさない
+        const calm = 1 - 0.85 * this.low;
         // 前傾は急に切り替えない
-        this.fwd = this.fwd === undefined ? fl0 : this.fwd + (fl0 - this.fwd) * 16 * DT;
-        let up = norm(add(add(B.u, this.lean), B.f, this.fwd));
+        this.fwd =
+          this.fwd === undefined
+            ? fl0
+            : this.fwd + ((A && A.sit ? A.sit.tilt : fl0) - this.fwd) * (A && A.sit ? 12 : 16) * DT;
+        let up = norm(add(add(B.u, this.lean, calm), B.f, this.fwd));
         if (act && A.G && A.G.S)
           up = norm(
             add(up, A.pS ? mix(A.pS, this.gkey(A.G.S, k), smooth((k - A.kw) / A.w1)) : this.gkey(A.G.S, k))
@@ -265,7 +278,10 @@
               k <= A.kc
                 ? 0.13 * Math.pow(Math.min(1, (A.kc - k) / (0.1 * HZ)), 1.2)
                 : -0.05 * Math.sin(Math.PI * Math.min(1, (k - A.kc) / 40)),
-            D = mul(sub(add(A.spec.head, A.spec.n, -back), hea), k <= A.kc ? smooth(s * 1.05) : q);
+            // 低いまま受けるときは、頭を振らない。体がまだ届いていないぶんは、足が運ぶ
+            D = A.sit
+              ? mul(sub(add(A.spec.head, sub(this.p, A.rootC)), hea), k <= A.kc ? smooth(s * 1.05) : q)
+              : mul(sub(add(A.spec.head, A.spec.n, -back), hea), k <= A.kc ? smooth(s * 1.05) : q);
           if (k > A.kc) D.y *= 1 - 0.6 * smooth((k - A.kc) / 22);
           hea = add(hea, D);
           nec = add(nec, D, 0.8);
@@ -382,9 +398,20 @@
             jy = smooth((this.cheer - 0.12) / 0.88),
             jb = Math.sin(k * DT * 15 + this.role * 2.1 + s * 0.25),
             si1 = s === (this.dom ? 1 : -1) ? smooth(this.sig || 0) : 0,
-            T1 = tc > 1e-4 || zw > 1e-4 || si1 > 1e-4,
-            w0 = Math.max(bk, tc, zw, si1, aw),
-            T = T0 || T1 || hw > 0 || aw > 0 || (A && A.pa && k < A.kc);
+            kn = smooth(
+              smooth(this.knel)
+            ) /* まっすぐな腕は、少し曲げるだけでひじが大きく動く。出だしを特にゆっくりに */,
+            pt = smooth(this.pat[s < 0 ? 0 : 1]),
+            gd = A && A.sit ? smooth((k - A.kw) / 40) * (1 - smooth((k - A.kc - 6) / 50)) : 0,
+            T1 = tc > 1e-4 || zw > 1e-4 || si1 > 1e-4 || kn > 1e-4 || pt > 1e-4 || gd > 1e-4,
+            w1 = Math.max(bk, tc, zw, si1, aw),
+            wq = Math.max(
+              kn,
+              pt,
+              gd,
+              smooth(this.low / CROUCH.turn)
+            ) /* ひじの向きは、手より先に回しはじめる */,
+            T = T0 || T1 || wq > 1e-4 || hw > 0 || aw > 0 || (A && A.pa && k < A.kc);
           const si = s < 0 ? 0 : 1,
             rol = false,
             ep = (this.ep ||= [null, null]);
@@ -418,6 +445,22 @@
                 );
               }
               ha = mix(ha, add(add(sh, UP, 0.36), cf, 0.3), si1);
+
+              // となりの人と手を合わせる
+              if (pt > 0) ha = mix(ha, this.patAt[si], pt);
+
+              // 低いまま頭で受けるときは、両手を胸の前に軽く出しておく
+              if (gd > 0) {
+                const [x, z, y] = SIT.hand;
+                ha = mix(ha, add(add(add(sh, f0, x), cr, s * z), UP, -y), gd);
+              }
+
+              // サーブを待つ低い構え：手をひざの上に置く
+              if (kn > 0) {
+                const F = this.feet[si],
+                  th = norm(sub(hips[si], knees[si]));
+                ha = mix(ha, add(add(knees[si], th, CROUCH.hand[0]), perp(F.kd, th), CROUCH.hand[1]), kn);
+              }
             }
             if (aw > 0)
               ha = mix(
@@ -444,6 +487,16 @@
             if (A && (A.X || (A.G && A.G.pr))) ha = V(ha.x, Math.max(0.034, ha.y), ha.z);
             let d = sub(ha, sh),
               l = len(d);
+            // 待つ構えの腕は、のびきる手前からやわらかく止める（急に止まると、ひじだけがはねる）
+            if (l > 0.48 && wq > 0) {
+              const to = lerp(
+                l,
+                0.48 + 0.055 * Math.tanh((l - 0.48) / 0.055),
+                smooth(wq) * (1 - pt) * (1 - gd)
+              );
+              d = mul(d, to / l);
+              l = to;
+            }
             if (l > 0.545) {
               d = mul(d, 0.545 / l);
               l = 0.545;
@@ -470,7 +523,7 @@
               qe = (A && A.G && A.G.EL ? 30 : 13) * DT,
               pk0 = perp(
                 add(
-                  add(add(mul(up, -1), cr, s * 0.6), cf, -0.2),
+                  add(add(mul(up, -1), cr, s * (0.6 + CROUCH.elbow * kn)), cf, -0.2),
                   UP,
                   A && A.type === 'fall' ? (A.X ? A.X.el : 1.4) * hw : 0
                 ),
@@ -478,7 +531,13 @@
               ),
               pk = we > 0 ? perp(mix(pk0, this.gkey(EK, k), we), dn) : pk0,
               pf = perp(sub(el, sh), dn),
-              to = rol || Math.max(w0, hw) > 0.3 ? pk : pf;
+              // 待つ構え・手合わせ・低いレシーブの手は、ひじの向きも少しずつ移す（途中で切りかえると細かくゆれる）
+              to =
+                rol || Math.max(w1, hw) > 0.3
+                  ? pk
+                  : wq > 0
+                    ? spin(pf, dn, Math.atan2(dot(cross(pf, pk), dn), dot(pf, pk)) * smooth(wq))
+                    : pf;
             // 肘の向きは急に裏返らないよう、回す速さに上限をつけて追いかける
             let pl = to;
             if (!rol) {

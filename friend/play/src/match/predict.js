@@ -1,6 +1,7 @@
 // 球の行き先を読む：落ちる場所、間に合うか、どの技で触るか
 (() => {
   'use strict';
+  const { SIT } = Takraw; // motion/form-ready.js
   const { addMethods, Match } = Takraw;
   const { HZ, DT, R, CL, CW } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, len, hlen, norm, flat, dirOf, rightOf, yawOf, clamp, wrap } = Takraw; // core/math.js
@@ -82,9 +83,12 @@
           const lap = type === 'thigh' && T0 === 0 && B.x * s > DIG.room,
             lo = K
               ? K.lo
-              : { inside: man ? 0.22 : 0.42, instep: 0.24, thigh: lap ? 0.92 : 0.98, head: hs ? 1.12 : 1.42 }[
-                  type
-                ],
+              : {
+                  inside: man ? 0.22 : 0.42,
+                  instep: 0.24,
+                  thigh: lap ? 0.92 : 0.98,
+                  head: hs ? SIT.low : 1.42,
+                }[type],
             hi = K ? K.hi : { inside: 1.0, instep: 0.5, thigh: lap ? 1.1 : 1.24, head: 2.05 }[type];
           if (B.y < lo || B.y > hi) continue;
           if (type === 'instep' && ((p.p.x - B.x) * s < DIG.front || len(b.v) > DIG.soft)) continue;
@@ -118,7 +122,7 @@
                         ? lap
                           ? add(add(flat(B), f, -0.27), out, -0.06)
                           : add(add(flat(B), f, -0.27), out, -0.21)
-                        : add(flat(B), f, -0.2);
+                        : add(flat(B), f, hs && B.y < SIT.top ? -0.1 - Math.sin(SIT.lean) * SIT.trunk : -0.2);
               }
               if (rootC.x * s < 0.24) {
                 if (K) continue;
@@ -142,7 +146,7 @@
                         ? 0.12 + Math.abs(B.y - (lap ? 0.98 : 1.1)) * 0.9 + (this.touch.n ? 0.4 : 0)
                         : type === 'head'
                           ? hs
-                            ? 0.2 + Math.abs(B.y - 1.42) * 0.3
+                            ? 0.2 + Math.abs(B.y - SIT.like) * 0.3
                             : 0.35 + Math.abs(B.y - 1.62) * 1.2
                           : Math.abs(B.y - K.y) * 1.6,
                 turn = this.touch.n === 1 && !K ? Math.abs(wrap(yawC - p.yaw)) : 0,

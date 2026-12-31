@@ -7,7 +7,7 @@
   const { IDX, RING, LOCK } = Takraw; // motion/skeleton.js
   const { cup, TH0 } = Takraw; // motion/form-throw.js
   const { LEVELS } = Takraw; // ability/levels.js
-  const { SZONE, SERVE, APR, PAUSE } = Takraw; // match/settings.js
+  const { SZONE, SERVE, WAIT, PAUSE } = Takraw; // match/settings.js
   const { Player } = Takraw; // motion/player.js
 
   // 投げの高さが変わっても、蹴りの準備は当たる何秒前から始めるか（ぶれなしの投げの長さ）
@@ -89,8 +89,11 @@
       this.sv = null;
       this.tried = null;
       this.hop = 0;
+      const played = this.phase === 'dead';
       this.phase = 'set';
       this.t = 0;
+      const rest = played && this.restful(this.big);
+      this.rest = null;
       this.big = 0;
       this.ring = this.nest = null;
       this.by = [null, null]; // 今のラリーで、最後に触った人（自分側、相手側）
@@ -104,11 +107,20 @@
       this.netK = 0;
       this.rollThrow();
       this.stats.rally = 0;
-      const s = this.server,
-        sd = s ? 1 : -1;
+      const s = this.server;
       this.feeder = this.man(s, 'A');
       this.srv = this.team[s][0];
       this.user = s === 0 ? this.team[0][0] : this.team[0][0];
+      this.places();
+      if (rest) this.restStart();
+      this.ball = newBall(this.held());
+      this.path = null;
+    }
+
+    // 次のプレーの位置へ
+    places() {
+      const s = this.server,
+        sd = s ? 1 : -1;
       this.team[s].forEach((p, i) =>
         this.go(p, [V(sd * (SERVE_X - 0.14), 0, -0.1), V(sd * 0.75, 0, -2.45), V(sd * 0.75, 0, 2.45)][i], 3.2)
       );
@@ -124,8 +136,6 @@
         if (s === 0) this.user = A;
       }
       this.feeder.tz = { w: 0, c: 0, s: 0, r: null };
-      this.ball = newBall(this.held());
-      this.path = null;
     }
 
     // 同じ試合のまま、次のセットへ
@@ -135,6 +145,7 @@
       this.row = { s: 0, n: 0 };
       this.server = s;
       this.released = false;
+      this.big = 0;
       this.newPoint();
     }
 
@@ -164,7 +175,7 @@
       p.goal = { ...g, top };
     }
 
-    // サーブを待つとき、アタッカーは後ろに構えて、助走の前後の距離をとる
+    // サーブを待つときは、3人がほぼ横にならぶ（お手本の試合と同じ）
     home(s, def) {
       const sd = s ? 1 : -1;
       if (this.bench && s) {
@@ -179,8 +190,8 @@
           ]
         : [
             [4.4, 0],
-            [2.7, -1.75],
-            [2.7, 1.75],
+            [WAIT.T, -1.75],
+            [WAIT.T, 1.75],
           ];
       // ラリー中は、アタッカーとトサーがいまの左右のまま守りに戻る（すれちがわせない）
       const A = this.man(s, 'A'),
@@ -189,7 +200,7 @@
         if (p !== this.next?.p)
           this.go(
             p,
-            V(sd * (!def && p.job === 'A' ? APR.x0 : P[i][0]), 0, turn * P[i][1]),
+            V(sd * (!def && p.job === 'A' ? WAIT.A : P[i][0]), 0, turn * P[i][1]),
             p === this.srv && this.k - this.kServe < 2.4 * HZ ? 3.2 : 4.4
           );
       });
@@ -274,6 +285,7 @@
         near = p => !p.goal || hlen(sub(p.goal, p.p)) < 0.14;
       for (const p of this.all) {
         p.ready += ((this.phase === 'rally' || this.phase === 'throw' ? 1 : 0.25) - p.ready) * 5 * DT;
+        this.crouch(p);
         if (this.phase !== 'dead') p.cheer *= 1 - 6 * DT;
         {
           const on =
@@ -291,7 +303,8 @@
               : yawOf(flat(sub(this.phase === 'rally' ? this.ball.p : V(-p.side, 0, p.p.z * 0.5), p.p)));
         };
       if (this.phase !== 'rally' && this.phase !== 'dead') for (const p of this.all) face(p);
-      if (
+      if (this.rest) this.restTick();
+      else if (
         (this.phase === 'set' && this.t > 0.7 && this.all.every(near)) ||
         (this.phase === 'set' && this.t > 4)
       ) {
