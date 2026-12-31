@@ -917,7 +917,27 @@ body:not(.slide) #help .kb {
     font-size: 16px;
   }
   #menu[data-mode="result"] h2 {
-    font-size: 38px;
+    font-size: 32px;
+  }
+  #menu[data-mode="result"] .in {
+    gap: 6px;
+  }
+  #menu[data-mode="result"] #ms {
+    white-space: normal;
+  }
+  /* もらったコインを先に、くわしい数はその下に */
+  #menu[data-mode="result"] #tally {
+    order: 1;
+  }
+  #menu[data-mode="result"] .act {
+    order: 2;
+  }
+  #sets:not(:has(li:nth-child(3))) li {
+    display: flex;
+    gap: 5px;
+  }
+  #sets span {
+    line-height: 1.15;
   }
   #menu:is([data-mode="result"], [data-mode="break"]) .in {
     justify-content: flex-start;
@@ -952,8 +972,20 @@ body:not(.slide) #help .kb {
     font-size: 12.5px;
     letter-spacing: -0.03em;
   }
+  #menu[data-mode="result"] .act {
+    grid-template-columns: 1fr 1.25fr 0.8fr;
+  }
   #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"]) #go {
     font-size: 16px;
+  }
+  /* ボタンは、いつも下のふちに見せておく。中身が長いときは、この上だけが動く */
+  #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"]) .act {
+    position: sticky;
+    bottom: -12px;
+    z-index: 1;
+    margin: auto 0 -12px -20px;
+    padding: 10px 0 12px 20px;
+    background: linear-gradient(#17205e00, #17205e 12px);
   }
   #menu[data-mode="shop"] .in {
     gap: 5px;
@@ -1002,6 +1034,12 @@ body:not(.slide) #help .kb {
   }
   #wear :is(canvas, img) {
     width: 42px;
+  }
+}
+/* 英語の「Champions!」が、左の板からはみ出さないように */
+@media (min-width: 701px) and (min-height: 761px) {
+  :lang(en) #menu[data-mode="result"] h2 {
+    font-size: 62px;
   }
 }
 /* 低いPCの画面 */

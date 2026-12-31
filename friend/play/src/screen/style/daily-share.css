@@ -396,7 +396,8 @@
     line-height: 20px;
   }
   #menu[data-mode="result"] #share {
-    bottom: 0;
+    top: 0;
+    bottom: auto;
     min-height: 36px;
   }
   #send {
