@@ -91,6 +91,7 @@
     PRE,
   };
   const dress = () => {
+    Game.casual = false; // 普段着（screen/game/street-wear.js）は、このあと place が着せ直す
     const k = self.Human.KITS[0],
       im = Wear.sheet(k),
       ink = Wear.num();

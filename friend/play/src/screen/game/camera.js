@@ -1,4 +1,4 @@
-// カメラ：後方・中継・コート際、開始画面、着せ替え、得点のあとの寄り
+// カメラ：後方・中継・コート際（「ななめ」は chase.js）、開始画面、着せ替え、得点のあとの寄り
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -65,6 +65,8 @@
       const d = 9.3 * Math.max(1, 1.42 / asp);
       A.set(b.x * 0.12, 2.5 + d * 0.1, d);
       B.set(b.x * 0.16, 1.55, 0);
+    } else if (st.cam === 'chase') {
+      cam.fov = Game.chase(A, B, dt, asp); // screen/game/chase.js
     } else if (st.cam === 'low') {
       const u = Game.m.user.p;
       A.set(-7.7, 1.15, 4.1 * Math.max(1, 0.8 / asp));
@@ -169,7 +171,7 @@
     const pull = Game.near > 0 && !still.matches && !st.demo && !flow.open;
     punch += ((pull ? 1 : 0) - punch) * (1 - Math.exp(-dt * (pull ? 13 : 3.6)));
     if (punch > 0.002) {
-      const w = st.cam === 'back' ? 1 : 0.7;
+      const w = Game.behind() ? 1 : 0.7;
       A.lerp(spot, PUNCH.in * punch * w);
       B.lerp(spot, PUNCH.look * punch * w);
     }

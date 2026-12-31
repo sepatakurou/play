@@ -34,8 +34,11 @@
       Sound.wild.gain.value = 0;
       feel.set = 1;
     }
-    Sound.calm.gain.setTargetAtTime(a, t, H && !R ? 0.25 : 0.5);
-    Sound.wild.gain.setTargetAtTime(b, t, R ? 0.7 : 1.1);
+    // ストリート：客席はない。居合わせた数人が、サーブの前もしゃべっている
+    const S = Sound.street;
+    Sound.yard?.gain.setTargetAtTime(S ? (wait ? 0.13 : 0.1) * (H ? 0.7 : 1) : 0, t, 0.5);
+    Sound.calm.gain.setTargetAtTime(S ? 0 : a, t, H && !R ? 0.25 : 0.5);
+    Sound.wild.gain.setTargetAtTime(S ? 0 : b, t, R ? 0.7 : 1.1);
   };
   Sound.frame = (m, dt) => {
     if (Sound.on && Sound.ac && (Sound.ft = (Sound.ft || 0) + dt) > 0.2) {

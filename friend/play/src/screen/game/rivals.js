@@ -29,9 +29,9 @@
     num: pale(o.base) ? 0x17181c : o.base,
   });
 
-  // 審判の上着：いつもの色、黒、だいだい色のうち、どちらのチームとも近くない最初の色
+  // 審判の上着：いつもの黒、黄緑、だいだい色のうち、どちらのチームとも近くない最初の色
   const judge = (a, b) =>
-    [0, 0x17181c, 0xf07a1a].find(v => [a, b].every(o => far(v || Game.REF, o.base) >= NEAR));
+    [0, 0xc9e23c, 0xf07a1a].find(v => [a, b].every(o => far(v || Game.REF, o.base) >= NEAR));
 
   let worn = '', // いま相手が着ているもの
     home = null; // 代表戦で自分の3人が着ているもの

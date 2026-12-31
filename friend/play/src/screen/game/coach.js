@@ -82,19 +82,19 @@
     stroke += dt;
     if (m.phase === 'dead') return null;
     if (show && stroke < 0.6)
-      return [Math.min(1, stroke / 0.12), true, n === 2 || len > 60 ? '▲ いま！' : '▲ 短くはじく'];
+      return [Math.min(1, stroke / 0.12), true, n === 2 || len > 60 ? '↑ いま！' : '↑ 短くはじく'];
     if (n === 1 || n === 2) {
       len = n === 1 ? 46 : 120;
       const b = n === 2 ? m.beat() : null,
         q = (loop = (loop + dt) % 0.9) / 0.16;
       if (show) return [0, true, n === 1 ? 'トス' : '当たる瞬間を待つ'];
-      if (n === 1) return m.arm ? null : [Math.min(1, q), loop < 0.5, '▲ 短くはじく'];
-      return b ? [b.t < b.a ? Math.min(1, q) : 0, true, b.t < b.a ? '▲ いま！' : '当たる瞬間を待つ'] : null;
+      if (n === 1) return m.arm ? null : [Math.min(1, q), loop < 0.5, '↑ 短くはじく'];
+      return b ? [b.t < b.a ? Math.min(1, q) : 0, true, b.t < b.a ? '↑ いま！' : '当たる瞬間を待つ'] : null;
     }
     if (show) return [0, false, 'お手本'];
     len = 46;
     loop = (loop + dt) % 1.5;
-    return [Math.min(1, loop / 0.14), loop < 0.5, loop < 0.9 ? '▲ 短くはじく' : ''];
+    return [Math.min(1, loop / 0.14), loop < 0.5, loop < 0.9 ? '↑ 短くはじく' : ''];
   }
   function drawSlide([u, press, t]) {
     const w = t && T(t),

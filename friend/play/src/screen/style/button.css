@@ -1,0 +1,200 @@
+/* 立体的なボタン（ホーム・設定・練習・大会・窓）。厚いクリーム色のふちの中に、つやのある面がはまっている形。
+   大きさ・並べ方・文字は、それぞれの画面の CSS で決める。色は、ボタンごとに --face（面）--low（下の影）--hi（上のつや）--ink3（字）で変える */
+:root {
+  --cream: linear-gradient(#fffaf0, #fbf0da 45%, #f3dfba 88%, #d6b888);
+  --f-green: linear-gradient(#5be83a, #35cf12 34%, #2dbb0c 70%, #219a05);
+  --f-gold: linear-gradient(#ffe97a, #ffd23a 38%, #ffbf14 74%, #f9ab00);
+  --f-blue: linear-gradient(#5a9dff, #2f7bf3 20%, #1f62e6 56%, #1450d6);
+  --f-white: linear-gradient(#fffdf8, #fdf5e6 55%, #f6e6c9);
+  --f-red: linear-gradient(#ff8064, #ff4a2c 36%, #e52c10);
+  --f-off: linear-gradient(#7a83ba, #59629a 45%, #464e82);
+}
+
+/* ---- 形 ---- */
+#menu :is(#go, #mini, #reel, #modes button, .kinds button, #games button, #drills button, #add .seg button) {
+  border: var(--fr, 4px) solid transparent;
+  background:
+    var(--face, var(--f-blue)) padding-box,
+    var(--cream) border-box;
+  color: var(--ink3, #fff);
+  box-shadow:
+    inset 0 0 0 1px #0a1a5c73,
+    inset 0 2px 1px var(--hi, #a9ccff),
+    inset 0 calc(-2px - var(--fr, 4px)) 3px -1px var(--low, #0f3db0),
+    0 3px 0 #0a1238,
+    0 6px 9px #0007;
+  transition:
+    transform 0.06s,
+    filter 0.06s;
+}
+/* クリーム色の札。下に青い台が見える */
+#menu :is(.act .sub, #share, #move .seg button),
+.pop .way button {
+  background: var(--face, var(--f-white));
+  color: var(--navy);
+  box-shadow:
+    inset 0 0 0 1.5px var(--edge3, #ecd6ad),
+    inset 0 2px 1px #fff,
+    inset 0 -5px 4px -2px var(--low, #e0bf85),
+    0 5px 0 var(--base, #2a5fdc),
+    0 7px 8px #0007;
+  transition:
+    transform 0.06s,
+    filter 0.06s;
+}
+:is(#menu, .pop) :is(.act, .way, .seg, #modes, .kinds, #games, #drills) button:active:not(:disabled),
+#menu :is(#reel, #share, #back):active,
+body.menu #bar button:active {
+  transform: translateY(3px) scale(0.985);
+  filter: brightness(0.93);
+}
+/* 小さいもの：細いふち */
+.front .langs,
+#menu :is(#back, #purse, #day),
+body.menu #bar button {
+  border: 2.5px solid transparent;
+  background:
+    var(--f-blue) padding-box,
+    var(--cream) border-box;
+  box-shadow:
+    inset 0 0 0 1px #0a1a5c73,
+    inset 0 1.5px 1px #a9ccff,
+    inset 0 -3px 2px -1px #0f3db0,
+    0 2px 5px #0007;
+}
+
+#day > i {
+  box-shadow: inset 0 1px 3px #0009;
+}
+
+#drills button {
+  --fr: 3px;
+}
+
+/* ---- 色 ---- */
+/* 緑：いちばん押してほしいもの */
+#menu #go {
+  --face: var(--f-green);
+  --low: #0f6d00;
+  --hi: #c6ffae;
+  text-shadow: var(--edge);
+}
+#menu #go:disabled {
+  --face: var(--f-off);
+  --low: #323a69;
+  --hi: #a9b1e0;
+  --ink3: #ffffffcc;
+  text-shadow: none;
+}
+/* 金 */
+#menu :is([data-k="cpu"], .kinds [aria-pressed="true"], #drills button:first-child, #add .seg button) {
+  --face: var(--f-gold);
+  --low: #cf7a00;
+  --hi: #fffbe2;
+  --ink3: var(--navy);
+}
+.pop .way button:is([data-k="go"], [data-k="take"]),
+#code .way [data-k="copy"] {
+  --face: var(--f-gold);
+  --low: #cf7a00;
+  --edge3: #fff3b8;
+  --base: #a85f00;
+}
+#menu #reel {
+  --face: var(--f-white);
+  --low: #e0bf85;
+  --hi: #fff;
+  --ink3: var(--navy);
+}
+#menu #reel.on {
+  --face: var(--f-red);
+  --low: #9c1502;
+  --hi: #ffc4b3;
+  --ink3: #fff;
+}
+/* 予告の選手：押せないことが分かるように、へこんだ形 */
+#menu.soon[data-mode="shop"] #go {
+  background: #141c54;
+  border: 2.5px solid var(--gold);
+  color: var(--gold);
+  text-shadow: none;
+  box-shadow: inset 0 3px 8px #0009;
+}
+
+/* ---- 絵と字 ---- */
+#menu .act .sub svg {
+  fill: #2468ea;
+  filter: drop-shadow(0 1.5px 0 #1238a0);
+}
+#menu :is(#mini, #modes button:not([data-k="cpu"]), .kinds button:not([aria-pressed="true"])) > svg {
+  filter: drop-shadow(0 2px 0 #8a4f00) drop-shadow(0 0 1px #0a1a5c);
+}
+#menu
+  :is(
+    #mini,
+    #modes button:not([data-k="cpu"]) b,
+    .kinds button:not([aria-pressed="true"]) b,
+    #games b,
+    #drills button:not(:first-child) b
+  ) {
+  text-shadow: var(--edge);
+}
+/* 赤い札（「開発中」「！」など） */
+#menu #dress.can::after,
+#menu.front :is(.act, #modes, .kinds) em {
+  border: 2px solid #fdf0d8;
+  background: linear-gradient(#ff6a4f, #e2200f);
+  box-shadow: 0 2px 4px #0006;
+}
+
+/* ---- 横にならべてえらぶもの：青いみぞの中に、金の札がはまる ---- */
+#menu .seg:not(#spot, #add .seg, #move .seg) {
+  padding: 3px;
+  gap: 2px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#0b1656, #15257e) padding-box,
+    var(--cream) border-box;
+  box-shadow:
+    inset 0 3px 5px #0008,
+    0 2px 5px #0006;
+}
+#menu .seg:not(#spot) [aria-pressed="true"],
+.front .langs [aria-pressed="true"],
+#menu .lands [aria-pressed="true"] {
+  background: var(--face, var(--f-gold));
+  color: var(--ink3, var(--navy));
+  box-shadow:
+    inset 0 1.5px 1px var(--hi, #fffbe2),
+    inset 0 -4px 2px -1px var(--low, #dc8a00),
+    0 2px 3px #0006;
+}
+#lv [aria-pressed="true"]:nth-child(1) {
+  --face: linear-gradient(#8ff0a6, #35d07f 40%, #14a75a);
+  --low: #0b7a3f;
+  --hi: #e3ffe9;
+}
+#lv [aria-pressed="true"]:nth-child(3) {
+  --face: var(--f-red);
+  --low: #9c1502;
+  --hi: #ffc4b3;
+  --ink3: #fff;
+}
+
+/* ---- 着せ替えのます・国の札 ---- */
+#menu :is(#wear, .lands) button:not([aria-pressed="true"]),
+#menu #wear button {
+  background: var(--face, linear-gradient(#36439c, #232e80 30%, #1a2367));
+  box-shadow:
+    inset 0 1.5px 1px var(--hi, #7d8ad8),
+    inset 0 -4px 2px -1px var(--low, #10174a),
+    0 2px 4px #0006;
+}
+#menu #wear .own {
+  --face: linear-gradient(#5b78f0, #3a50cf 30%, #2a3bab);
+  --hi: #b9c6ff;
+  --low: #1b2784;
+}
+#menu .lands [aria-pressed="true"] {
+  outline: 2px solid #fdf0d8;
+}

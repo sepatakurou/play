@@ -5,6 +5,9 @@
   const { SR, cl, bank, prepare } = Sound; // sound/synth.js
   const { ooh } = Sound; // sound/crowd.js
 
+  // 審判の笛（ストリートには、審判がいない）
+  const blow = (...a) => Sound.street || Sound.play(...a);
+
   let lastSpike = -9;
   let lastSide = 0;
   Sound.event = (e, m, demo) => {
@@ -45,27 +48,27 @@
     } else if (e.t === 'netin') ooh(0.45, 0.05);
     else if (e.t === 'end') {
       // ミニゲームの終わり（match/mini.js）：新記録なら客席がわく
-      Sound.play('peep', 0.8, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
+      blow('peep', 0.8, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
       Sound.play(e.record ? 'cheer' : 'aah', e.record ? 0.75 : 0.3, null, { wait: 0.15 });
       if (e.n > 9) Sound.play('clap', 0.35, null, { wait: 0.7 });
     } else if (e.t === 'hold') {
       Sound.heat = Sound.tight ? 0.45 : 0;
-      Sound.play('pip', 0.75, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
+      blow('pip', 0.75, { x: 0, y: 1.9, z: 4.4 }, { wait: 0.1 });
     } else if (e.t === 'point') {
       const r = cl(0.45 + e.rally * 0.05 + Sound.heat * 0.2, 0.45, 1),
         z = { x: 0, y: 1.9, z: 4.4 };
       if (e.over && e.final === false) {
-        Sound.play('fweet', 0.9, z, { wait: 0.15 });
+        blow('fweet', 0.9, z, { wait: 0.15 });
         Sound.play(demo || e.w === 0 ? 'cheer' : 'aah', demo || e.w === 0 ? 0.85 : 0.5, null, { wait: 0.25 });
         Sound.play('clap', 0.5, null, { wait: 1 });
       } else if (e.over) {
-        Sound.play('peep', 1, z, { wait: 0.2 });
-        Sound.play('fweet', 1, z, { wait: 0.95 });
+        blow('peep', 1, z, { wait: 0.2 });
+        blow('fweet', 1, z, { wait: 0.95 });
         Sound.play('cheer', 1, null, { wait: 0.3 });
         Sound.play('cheer', 0.7, null, { wait: 2.6, rate: 0.97 });
         Sound.play('clap', 0.64, null, { wait: 2.2 });
       } else {
-        Sound.play('peep', 1, z, { wait: 0.12 });
+        blow('peep', 1, z, { wait: 0.12 });
         // 大事な1点（big）では、歓声が大きく、長く続く
         if (e.big) {
           const own = e.w === 0,

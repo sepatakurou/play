@@ -51,8 +51,9 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       const map = new T3.CanvasTexture(c);
       map.colorSpace = T3.SRGBColorSpace;
       map.anisotropy = 8;
-      this.paint = (im = KITS[team], ink = kit.num) => {
-        this.draw(c, im, ink, num);
+      // no = 背番号（'' なら、番号のない服）
+      this.paint = (im = KITS[team], ink = kit.num, no = num) => {
+        this.draw(c, im, ink, no);
         map.needsUpdate = true;
       };
       this.lag = REGN.map(() => V());

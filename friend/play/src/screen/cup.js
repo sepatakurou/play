@@ -63,8 +63,14 @@
       : r === R.rounds.length - 1
         ? T('最終節')
         : T('第{0}節', r + 1);
-  // 場所：1回戦と、リーグ戦の1節おきは屋外。決勝と最終節は体育館
-  const place = (R, r) => ((R.kind === 't' ? !r : r % 2 && r < R.rounds.length - 1) ? 'out' : 'hall');
+  // 場所：決勝と最終節は、夜のスタジアム。リーグ戦は、そこまで屋外・体育館・スタジアムの順にまわる。ほかは体育館
+  const place = (R, r) =>
+    R.kind === 't'
+      ? r === 2
+        ? 'stadium'
+        : 'hall'
+      : ['stadium', 'hall', 'out'][(R.rounds.length - 1 - r) % 3];
+  const VENUE = { hall: '体育館', stadium: 'スタジアム', out: '屋外' };
   const rank = R =>
     R.end === 1
       ? T('優勝！')
@@ -148,7 +154,7 @@
     return (
       `<section class="next"><p><b>${stage(R, r)}</b>` +
       (R.kind === 'l' ? `<i>${r + 1}/${R.rounds.length}</i>` : '') +
-      `<span>${row(place(R, r) === 'out' ? '屋外' : '体育館', levels[R.level], lengths[R.len])}</span></p>` +
+      `<span>${row(VENUE[place(R, r)], levels[R.level], lengths[R.len])}</span></p>` +
       `<div class="vs">${side(mine, mine?.name || 'きみのチーム')}<i>VS</i>${side(foe, foe.name)}</div>` +
       `<div class="foe">${stars.length ? `<div>${stars.map(o => `<img src="${[o.face].flat()[0]}" alt="">`).join('')}</div>` : ''}` +
       `<p>${T(foe.word)}${stars.length ? `<br><b>${T('注目：{0}', stars.map(o => T(o.name)).join('・'))}</b>` : ''}</p>` +

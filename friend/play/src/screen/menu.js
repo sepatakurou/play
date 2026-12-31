@@ -250,7 +250,7 @@
     ])
       document.querySelectorAll(id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === v));
     // 操作のえらび方：スマホはスライドかボタン、PC はマウスかキー
-    box.dataset.at = box.dataset.mode === 'hub' ? Play.cup.at() : Play.hook.venue() ? 'out' : 'hall'; // えらんだ場所を、うしろの絵にも出す
+    box.dataset.at = box.dataset.mode === 'hub' ? Play.cup.at() : self.TakrawGame.venue; // えらんだ場所を、うしろの絵にも出す
     document.querySelectorAll('#ctl button').forEach((b, i) => {
       b.textContent = T((soft ? ['スライド', 'ボタン'] : ['マウス', 'キーボード'])[i]);
       b.setAttribute('aria-pressed', i === (Play.hook.ctl() ? 0 : 1));

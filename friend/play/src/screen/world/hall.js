@@ -4,7 +4,7 @@
   const T3 = self.THREE;
   const View = self.TakrawView;
   if (!T3) return;
-  const { V3, rnd, SIGN, canvasTex } = View; // screen/world/parts.js
+  const { V3, rnd, SIGN, canvasTex, led } = View; // screen/world/parts.js
   const { bake, seated } = View; // screen/world/crowd.js
   const { makeCourt } = View; // screen/world/court.js
 
@@ -80,20 +80,6 @@
       );
     });
     // 光る看板
-    const glow = (m, k) => {
-      m.color.setScalar(k);
-      m.onBeforeCompile = s => {
-        s.fragmentShader = s.fragmentShader
-          .replace(
-            '#include <opaque_fragment>',
-            '#include <opaque_fragment>\ngl_FragColor.a = 1. - .65 * uMark;'
-          )
-          .replace('#include <common>', '#include <common>\nuniform float uMark;');
-        s.uniforms.uMark = Look.FL.uMark;
-      };
-      m.customProgramCacheKey = () => 'led';
-      return m;
-    };
     const ad = canvasTex(2048, 256, (c, w, h) => {
         const g = c.createLinearGradient(0, 0, w, 0);
         g.addColorStop(0, '#0b3f3a');
@@ -118,7 +104,7 @@
         c.textAlign = 'center';
         for (const x of [0.25, 0.75]) c.fillText(SIGN, w * x, h * 0.45, 930);
       }),
-      am = glow(new T3.MeshBasicMaterial({ map: ad }), 0.82),
+      am = led(new T3.MeshBasicMaterial({ map: ad }), 0.82),
       back = far(0x15181b);
     const board = (x, z, ry) => {
       const o = new T3.Mesh(new T3.BoxGeometry(5.7, 0.74, 0.1), am),
@@ -232,7 +218,7 @@
         }
       });
     ribT.wrapS = T3.RepeatWrapping;
-    const rib = glow(new T3.MeshBasicMaterial({ map: ribT }), 0.9),
+    const rib = led(new T3.MeshBasicMaterial({ map: ribT }), 0.9),
       ribs = [];
     for (const [x, z, ry, l] of [
       [0, -17, 0, 44],
@@ -286,7 +272,7 @@
     // 壁ぎわの小さな照明（ぼけて丸く光る）
     const dots = new T3.InstancedMesh(
       new T3.SphereGeometry(0.07, 8, 6),
-      glow(new T3.MeshBasicMaterial({}), 7),
+      led(new T3.MeshBasicMaterial({}), 7),
       44
     );
     for (let i = 0; i < 44; i++) {

@@ -62,7 +62,7 @@
       x /= l;
       y /= l;
     }
-    return st.cam === 'back' ? { x: -y, y: 0, z: x } : { x, y: 0, z: y };
+    return Game.behind() ? { x: -y, y: 0, z: x } : { x, y: 0, z: y };
   }
 
   function drop() {

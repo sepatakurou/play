@@ -4,29 +4,6 @@
   --rim: #e3ab35;
   --bar: 112px; /* 上の紺の帯の高さ */
 }
-/* 金のふちの、紺のボタン */
-.front :is(#mini, #modes button) {
-  background: linear-gradient(#2a3fb8, #14207a 45%, #0c1558);
-  color: #fff;
-  box-shadow:
-    inset 0 0 0 2px var(--rim),
-    inset 0 0 14px #5b74ff66,
-    0 5px 0 #060b33,
-    0 0 16px #ffb93340;
-}
-/* 金のボタン */
-.front :is(#go, #modes [data-k="cpu"]) {
-  background: linear-gradient(#ffe669, #ffc929 48%, #f8ab05);
-  color: var(--navy);
-  box-shadow:
-    inset 0 2px 0 #fff8cf,
-    inset 0 0 0 2px #fff0a266,
-    0 7px 0 #b56b00,
-    0 0 24px #ffb4004d;
-}
-.front :is(#go, #mini, #modes button):active:not(:disabled) {
-  transform: translateY(4px);
-}
 /* まだ遊べないものの札 */
 #menu.front :is(.act, #modes, #kind) em {
   position: absolute;
@@ -35,8 +12,6 @@
   top: -10px;
   padding: 1px 11px 2px;
   border-radius: 99px;
-  background: linear-gradient(#ff4a35, #cf1408);
-  box-shadow: inset 0 0 0 1.5px #ffc9a8;
   color: #fff;
   font: 700 12px/1.45 "M PLUS 1", Kanit, sans-serif;
   letter-spacing: 0;
@@ -142,8 +117,6 @@
   height: 44px;
   padding: 0;
   border-radius: 50%;
-  background: #0c1558;
-  box-shadow: inset 0 0 0 2px var(--rim);
   color: var(--gold);
 }
 #back svg {
@@ -168,13 +141,9 @@ body.menu:has(.front:not([data-mode="title"])) #bar {
   padding: 0 14px 0 8px;
   font-size: 19px;
   border-radius: 99px;
-  background: #0a1250d9;
-  box-shadow: inset 0 0 0 1.5px var(--rim);
 }
-body.menu:has(.front) #bar button {
+body.menu #bar button {
   border-radius: 50%;
-  background: #0a1250d9;
-  box-shadow: inset 0 0 0 1.5px #e3ab35;
 }
 
 /* ---- 言語 ---- */
@@ -187,8 +156,6 @@ body.menu:has(.front) #bar button {
   margin-top: -9px;
   padding: 3px;
   border-radius: 99px;
-  background: #060b33b3;
-  box-shadow: inset 0 0 0 1.5px var(--rim);
 }
 .front .langs::before {
   content: "";
@@ -207,8 +174,6 @@ body.menu:has(.front) #bar button {
   color: #ffffffd9;
 }
 .front .langs [aria-pressed="true"] {
-  background: var(--gold);
-  color: var(--navy);
   text-decoration: none;
 }
 
@@ -222,8 +187,6 @@ body.menu:has(.front) #bar button {
   min-height: 60px;
   padding: 7px 14px 8px;
   border-radius: 18px;
-  background: #0a1250e0;
-  box-shadow: inset 0 0 0 1.5px var(--rim);
 }
 .front #day::before {
   content: "";
@@ -266,17 +229,12 @@ body.menu:has(.front) #bar button {
   font-size: 36px;
   font-style: italic;
   letter-spacing: 0.05em;
-  text-shadow: 0 2px 0 #fff3b0;
 }
 :is(:lang(th), :lang(en)) #menu.front #go {
   font-weight: 800;
   letter-spacing: 0;
 }
 #menu.front #go:disabled {
-  background: #59629a;
-  box-shadow: 0 7px 0 #3a4272;
-  color: #ffffffbf;
-  text-shadow: none;
   font-size: 24px;
 }
 /* 編みボールと、まわりを走る光 */
@@ -317,7 +275,6 @@ body.menu:has(.front) #bar button {
   padding: 3px 12px 5px;
   border-radius: 18px;
   font: 400 23px/1.25 var(--big);
-  background: linear-gradient(#5f7bff, #3650dc 48%, #2438b4);
 }
 :is(:lang(th), :lang(en)) #menu #mini {
   font-weight: 700;
@@ -357,8 +314,14 @@ body.menu:has(.front) #bar button {
     var(--at) center / cover,
     var(--ink);
 }
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="stadium"] {
+  --at: url(../../../app/back-stadium.jpg);
+}
 #menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="out"] {
   --at: url(../../../app/back-out.jpg);
+}
+#menu:is([data-mode="mode"], [data-mode="cpu"], [data-mode="cup"], [data-mode="hub"])[data-at="street"] {
+  --at: url(../../../app/back-street.jpg);
 }
 #menu.front #modes {
   margin-block: auto;
@@ -383,7 +346,6 @@ body.menu:has(.front) #bar button {
   width: 58px;
   height: 58px;
   fill: var(--gold);
-  filter: drop-shadow(0 2px 0 #8a4f00);
 }
 #modes b {
   align-self: end;
@@ -493,31 +455,21 @@ body.menu:has(.front) #bar button {
   height: 5px;
 }
 .front .seg {
-  gap: 0;
-  padding: 0;
-  border-radius: 16px;
-  background: #0a1250d9;
-  box-shadow:
-    inset 0 0 0 2px var(--rim),
-    0 0 14px #ffb93333;
+  border-radius: 18px;
 }
 .front .seg button {
   position: relative;
-  min-height: 50px;
-  border-radius: 16px;
+  min-height: 46px;
+  border-radius: 13px;
   color: #fff;
   font-size: 16px;
   font-weight: 800;
 }
-.front .seg button + button:not([aria-pressed="true"]) {
-  box-shadow: -1px 0 0 #ffffff1f;
-}
-#menu.front .seg [aria-pressed="true"] {
-  background: linear-gradient(#ffe669, #ffc929 48%, #f8ab05);
-  box-shadow:
-    inset 0 2px 0 #fff8cf,
-    0 3px 0 #b56b00;
-  color: var(--navy);
+/* 会場は4つならぶので、字を少し小さく */
+#place button {
+  padding-inline: 0;
+  font-size: 14px;
+  white-space: nowrap;
 }
 #kind button {
   display: grid;
@@ -589,7 +541,7 @@ body.menu:has(.front) #bar button {
     gap: 11px;
   }
   .front .seg button {
-    min-height: 44px;
+    min-height: 40px;
   }
   #deco i {
     opacity: 0.3;
@@ -597,6 +549,9 @@ body.menu:has(.front) #bar button {
 }
 /* タブレットの縦 */
 @media (orientation: portrait) and (min-width: 701px) {
+  #place button {
+    font-size: 16px;
+  }
   #menu.front {
     --bar: 118px;
   }
@@ -803,12 +758,12 @@ body.menu:has(.front) #bar button {
     padding: 5px;
   }
   .front .seg button {
-    min-height: 42px;
+    min-height: 36px;
     font-size: 14.5px;
-    border-radius: 14px;
+    border-radius: 11px;
   }
   .front .seg {
-    border-radius: 14px;
+    border-radius: 15px;
   }
   #menu[data-mode="cpu"] .act {
     max-width: 360px;
@@ -819,6 +774,9 @@ body.menu:has(.front) #bar button {
 }
 /* 小さいスマホの横：言語とコインを1行に入れる */
 @media (orientation: landscape) and (max-width: 740px) {
+  #place button {
+    font-size: 12.5px;
+  }
   .front .langs::before {
     display: none;
   }

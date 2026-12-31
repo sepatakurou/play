@@ -10,6 +10,9 @@
   const { st, fresh, paint } = Game; // screen/game/state.js
   const { tint, cast, lineup } = Game; // screen/game/dressing.js
 
+  // 会場の呼び名：体育館・スタジアム・屋外・ストリート（設定のボタンの順）
+  const VENUES = ['hall', 'stadium', 'out', 'street'];
+
   // ---- 試合の流れ----
   const store = {
     get() {
@@ -37,7 +40,7 @@
   {
     const o = store.get();
     if ([0, 1, 2].includes(o.level)) st.level = o.level;
-    if (o.venue === 'out') Game.venue = 'out';
+    if (VENUES.includes(o.venue)) Game.venue = o.venue;
     st.walk = !!o.walk;
     Sound.noMusic = o.music === false;
   }
@@ -51,13 +54,13 @@
       return st.level;
     },
     keep: () => store.set(),
-    // 会場：0 = 体育館、1 = 屋外
+    // 会場：VENUES の番号
     venue: i => {
       if (i !== undefined) {
-        Game.venue = ['hall', 'out'][i];
+        Game.venue = VENUES[i];
         store.set();
       }
-      return Game.venue === 'out' ? 1 : 0;
+      return VENUES.indexOf(Game.venue);
     },
     // 動き：0 = おまかせ、1 = 自分で走り、打ち方もえらぶ（match/walk.js）
     walk: i => {
@@ -104,7 +107,7 @@
       if (v !== undefined) Game.setSlide(v, true);
       return Game.slide;
     },
-    back: () => (st.cam === 'back' ? '↓' : '←'),
+    back: () => (Game.behind() ? '↓' : '←'),
     drill: (k, steady) => {
       st.demo = false;
       if (!Game.snd.on && !Game.pref.off) Game.sound(true);

@@ -23,7 +23,7 @@
       Game.m.step();
       if (Game.m.land !== l0) Game.m.landK = Game.m.k;
       for (const e of Game.m.events.splice(0)) onEvent(e);
-      if (snd.on) snd.watch(Game.m, S.IDX);
+      if (snd.on || snd.touch) snd.watch(Game.m, S.IDX);
       if (Game.pend && Game.m.k >= Game.pend.k + postOf(Game.pend)) {
         capture(Game.pend);
         Game.pend = null;
