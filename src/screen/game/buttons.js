@@ -8,6 +8,7 @@
   const { LITE } = Game; // screen/game/stage.js
   const { st, paint } = Game; // screen/game/state.js
 
+  const KEY = self.takrawKey('cam'); // えらんだ画角を、次に開いたときも使う
   Game.camInit = false;
   const setCam = v => {
     for (const b of document.querySelectorAll('#cam button'))
@@ -24,9 +25,17 @@
           !b.parentNode.querySelector('[aria-pressed=false]').offsetWidth,
         n = b.nextElementSibling || b.parentNode.firstElementChild;
       setCam((one ? n : b).dataset.v);
+      try {
+        localStorage.setItem(KEY, st.cam);
+      } catch {}
       b.blur();
     }
   });
+
+  try {
+    const v = localStorage.getItem(KEY);
+    if (document.querySelector(`#cam [data-v="${v}"]`)) setCam(v);
+  } catch {}
 
   // 得点板をタップすると、なめらかさの数字が出る
   if (LITE)

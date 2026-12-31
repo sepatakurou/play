@@ -64,10 +64,7 @@
         ? T('最終節')
         : T('第{0}節', r + 1);
   // 場所：決勝と最終節は、夜のスタジアム。リーグ戦は、そこまで1節おきに入れかわる。ほかは体育館
-  const place = (R, r) => {
-    const last = R.rounds.length - 1;
-    return (R.kind === 't' ? r === last : (last - r) % 2 === 0) ? 'out' : 'hall';
-  };
+  const place = (R, r) => ((R.kind === 't' ? r === 2 : (R.rounds.length - 1 - r) % 2 === 0) ? 'out' : 'hall');
   const rank = R =>
     R.end === 1
       ? T('優勝！')

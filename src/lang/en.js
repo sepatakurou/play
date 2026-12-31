@@ -137,6 +137,7 @@ self.TakrawText.en = {
   'サーブ・スパイク（押して、光ったら離す）・ブロック': 'Serve / spike (hold, release on the light) / block',
   '1・2本目は自分へ、3本目とサーブはフェイント': 'Touch 1–2: to yourself. Touch 3 and serve: feint',
   '後方': 'Behind',
+  'ななめ': 'Follow',
   '中継': 'TV',
   'コート際': 'Courtside',
   'ゲームの速さ': 'Game speed',

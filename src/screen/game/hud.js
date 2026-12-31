@@ -62,7 +62,7 @@
       R = Game.m.phase === 'rally',
       mine = R && Game.m.touch.side === 0 && Game.m.next && Game.m.next.side === 0,
       // 頭の上に出すと打つ動きが隠れるので、アタックと、中継・コート際の画角では、足もとの下に出す
-      under = st.cam !== 'back' || Game.m.mini === 'ground' || (mine && Game.m.touch.n === 2),
+      under = !Game.behind() || Game.m.mini === 'ground' || (mine && Game.m.touch.n === 2),
       srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
       sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,

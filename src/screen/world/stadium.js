@@ -83,7 +83,7 @@
     const dome = flat(
       new T3.Mesh(
         new T3.SphereGeometry(40, 32, 20),
-        new T3.MeshBasicMaterial({ map: sky, side: T3.BackSide, depthWrite: false })
+        led(new T3.MeshBasicMaterial({ map: sky, side: T3.BackSide, depthWrite: false }), 1)
       )
     );
     dome.renderOrder = -5;
@@ -101,21 +101,16 @@
         }
       });
       t.wrapS = t.wrapT = T3.RepeatWrapping;
-      t.repeat.set(26, 26);
-      plane(
-        -65,
-        65,
-        -65,
-        65,
-        lite
-          ? Look.floorLite(new T3.MeshLambertMaterial({ map: t }), 0.5)
-          : Look.floorMat(
-              new T3.MeshStandardMaterial({ map: t, roughness: 0.5, envMapIntensity: 0.3 }),
-              0.6,
-              2
-            ),
-        -0.012
-      );
+      const lay = (x, z, m, y) => {
+        m.map = t.clone();
+        m.map.repeat.set(x / 2.5, z / 2.5);
+        plane(-x, x, -z, z, m, y);
+      };
+      // PC では、看板の外を分けて、客席といっしょに少しぼかす
+      if (lite) return lay(24, 24, Look.floorLite(new T3.MeshLambertMaterial(), 0.5), -0.012);
+      lay(24, 24, far(0xffffff), -0.03);
+      const m = new T3.MeshStandardMaterial({ roughness: 0.5, envMapIntensity: 0.3 });
+      lay(10.9, 6.7, Look.floorMat(m, 0.6, 2), -0.012);
     });
 
     // ---- 客席 ----

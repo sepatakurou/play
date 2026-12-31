@@ -104,7 +104,7 @@
       if (v !== undefined) Game.setSlide(v, true);
       return Game.slide;
     },
-    back: () => (st.cam === 'back' ? '↓' : '←'),
+    back: () => (Game.behind() ? '↓' : '←'),
     drill: (k, steady) => {
       st.demo = false;
       if (!Game.snd.on && !Game.pref.off) Game.sound(true);

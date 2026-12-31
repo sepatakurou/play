@@ -715,6 +715,17 @@
     font-size: 19px;
     white-space: nowrap;
   }
+  #menu.front[data-mode="cup"] .seg button {
+    padding-inline: 0;
+    font-size: 13px;
+  }
+  .next > p {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .next > p span {
+    font-size: 10.5px;
+  }
   .board :is(th, td) {
     padding: 0 3px;
   }

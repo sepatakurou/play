@@ -11,6 +11,8 @@
   if (!Game.gl) return;
 
   const st = { cam: 'back', speed: 1, level: 0, demo: true, walk: false };
+  // 自分のコートのうしろから見る画角か（スティックの上 = ネットのほう）
+  const behind = () => st.cam === 'back' || st.cam === 'chase';
   // みんなで使う状態。m = いまの試合、acc = まだ計算していない時間、replay = 小窓に出す一打、pend = 記録を待っている一打、
   // rt = 小窓の再生位置、hand = 手で止めている残り秒、shown = 小窓に出してからの秒、
   // W・H = 絵の大きさ、msgT = 短い文字の残り秒、cheer = 客席の盛り上がり
@@ -82,5 +84,5 @@
     Game.msgT = d;
   }
 
-  Object.assign(Game, { st, fresh, paint, say });
+  Object.assign(Game, { st, behind, fresh, paint, say });
 })();

@@ -436,6 +436,9 @@
   #code [data-k="link"][hidden] ~ [data-k="end"] {
     grid-column: 3/-1;
   }
+  #code[data-mode="take"]:has(table:empty) [data-k="end"] {
+    grid-row: 4;
+  }
   #code[data-mode="done"] :is([data-k="end"], table) {
     grid-column: 1/-1;
     grid-row: auto;

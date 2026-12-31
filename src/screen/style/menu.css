@@ -211,7 +211,7 @@ body.menu #bar {
   align-content: center;
   gap: 1px;
   min-height: 58px;
-  padding: 6px 12px;
+  padding: 3px 10px 6px;
   text-align: left;
 }
 #drills b {
@@ -777,7 +777,7 @@ body:not(.slide) #help .kb {
   }
   #drills button {
     min-height: 50px;
-    padding: 4px 10px;
+    padding: 1px 8px 4px;
   }
 }
 
@@ -841,11 +841,11 @@ body:not(.slide) #help .kb {
   }
   #drills {
     grid-template-columns: repeat(3, 1fr);
-    gap: 9px 6px;
+    gap: 7px 6px;
   }
   #drills button {
-    min-height: 44px;
-    padding: 3px 8px;
+    min-height: 42px;
+    padding: 0 7px 3px;
     gap: 0;
   }
   #drills b {
@@ -978,6 +978,14 @@ body:not(.slide) #help .kb {
   }
 }
 /* 英語の「Champions!」が、左の板からはみ出さないように */
+/* 小さいスマホの横向き：長い名前は、ボタンの中で折り返す */
+@media (max-width: 720px) and (orientation: landscape) {
+  #drills b {
+    font-size: 12px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
 @media (min-width: 701px) and (min-height: 761px) {
   :lang(en) #menu[data-mode="result"] h2 {
     font-size: 62px;
