@@ -15,6 +15,7 @@
     soon: true,
     ab: [8, 8, 7, 8, 8],
     job: 'A',
+    joy: 'dragon',
     like: 'scis',
     show: ['fall', 'block'],
     look: {

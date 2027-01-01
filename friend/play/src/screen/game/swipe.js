@@ -42,6 +42,7 @@
       try {
         localStorage.setItem(KEY, on ? 'slide' : 'button');
       } catch (e) {}
+    Game.size();
     clear();
   }
 
@@ -349,7 +350,7 @@
     if (m.onFoot(m.next) && n >= 0 && new_('walk') && !m.inReach()) return '円まで走る';
     if (m.mini) return m.count < 4 && m.beat() ? '光ったらタップ' : '';
     if (n === 0) return new_('recv') && m.beat() ? '光ったらタップ' : '';
-    if (m.mayPick()) return new_('jump') ? '◀ ロール　▶ シザース' : '';
+    if (m.mayPick()) return new_('jump') ? '← ロール　→ シザース' : '';
     if (n === 1 && !m.arm && !(m.feed && m.drill === 'block'))
       return new_('toss') ? (flow.board() && Game.isQuick() ? '↑ 短くはじく' : '↑ 上へスライドでトス') : '';
     if (n === 2 && m.beat())
@@ -369,7 +370,7 @@
     return '';
   }
 
-  // 下の帯の案内：いまできること。[しるし, 言葉]。まだの場面は、うすく出しておく
+  // 下の案内：いまできること。[しるし, 言葉]。まだの場面は、うすく出しておく
   const DOCK = {
     throw: [['●', '投げる']],
     serve: [
@@ -387,12 +388,13 @@
       ['↓', 'フェイント'],
     ],
     jump: [
-      ['◀', 'ロール'],
-      ['▶', 'シザース'],
+      ['←', 'ロール'],
+      ['→', 'シザース'],
     ],
     block: [['↑', 'ブロック']],
   };
   const dock = $('#dock p');
+  const deck = dock.parentNode;
   let shown = '';
   function drawDock() {
     if (LITE === false && innerWidth > 600) return;
@@ -419,6 +421,8 @@
               : '',
       now = k && (n >= 0 || (mine && m.phase !== 'rally') || (k === 'block' && m.touch.n === 2)),
       key = k + now + self.TakrawLang.now;
+    // 点のあとの喜びの場面では、案内をしまう
+    deck.classList.toggle('off', m.phase === 'dead');
     if (!k || key === shown) return;
     shown = key;
     dock.className = now ? '' : 'no';
@@ -432,6 +436,7 @@
   }
 
   document.body.classList.toggle('slide', Game.slide);
+  Game.size(); // 下へ広げる高さが、ここで決まる
 
   Object.assign(Game, { setSlide, drawDock, drawSwipe, guide, used, flickPad: pad, clearTouch: clear });
 })();

@@ -7,7 +7,7 @@
   const { IDX, RING, LOCK } = Takraw; // motion/skeleton.js
   const { cup, TH0 } = Takraw; // motion/form-throw.js
   const { LEVELS } = Takraw; // ability/levels.js
-  const { SZONE, SERVE, WAIT, PAUSE } = Takraw; // match/settings.js
+  const { SZONE, SERVE, WAIT, PAUSE, CORNER } = Takraw; // match/settings.js
   const { Player } = Takraw; // motion/player.js
 
   // 投げの高さが変わっても、蹴りの準備は当たる何秒前から始めるか（ぶれなしの投げの長さ）
@@ -120,10 +120,14 @@
     // 次のプレーの位置へ
     places() {
       const s = this.server,
-        sd = s ? 1 : -1;
-      this.team[s].forEach((p, i) =>
-        this.go(p, [V(sd * (SERVE_X - 0.14), 0, -0.1), V(sd * 0.75, 0, -2.45), V(sd * 0.75, 0, 2.45)][i], 3.2)
-      );
+        sd = s ? 1 : -1,
+        // 投げる人は、サーバーから見て右（蹴る足）の角。もう1人は左の角
+        corner = p => {
+          const f = p.job === 'A',
+            [x, z] = CORNER[f ? 'F' : 'T'];
+          return V(sd * x, 0, (f ? -sd : sd) * (CW - z));
+        };
+      this.team[s].forEach((p, i) => this.go(p, i ? corner(p) : V(sd * (SERVE_X - 0.14), 0, -0.1), 3.2));
       this.home(1 - s);
       if (this.feed) {
         this.feeder = this.team[s][0];

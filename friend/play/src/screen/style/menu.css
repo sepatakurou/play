@@ -153,10 +153,6 @@ header .bl {
 }
 body.menu #bar {
   z-index: 5;
-  left: auto;
-  right: 24px;
-  top: 16px;
-  bottom: auto;
 }
 #note {
   margin: 0;

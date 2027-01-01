@@ -16,6 +16,7 @@
     soon: true,
     ab: [8, 5, 6, 8, 3],
     job: 'A',
+    joy: 'tiger',
     like: 'scis',
     curve: true,
     show: ['quick'],

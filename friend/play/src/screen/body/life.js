@@ -1,8 +1,9 @@
 // 待っているあいだの重心・呼吸・目線・しぐさ。描くときだけ重ね、当たりの計算には触れない
 (() => {
   'use strict';
-  const { HZ, GATHER } = self.Takraw;
+  const { HZ, GATHER, PAUSE } = self.Takraw;
   const LifeKit = self.TakrawLife;
+  const { Mood, FACE } = LifeKit; // screen/body/mood.js
   const { TAU, clamp, smooth, ease, damp, add, sub, dot, len, mix, cross, norm, perp } = LifeKit; // screen/body/life-math.js
   const { UP, spin, get, put, yaw, wrap, TOP, DIRS, SIDE } = LifeKit; // screen/body/life-math.js
 
@@ -35,61 +36,7 @@
         c: 0.3,
       },
     },
-    head: {
-      pitch: -0.05,
-      arm: {
-        from: 'hea',
-        at: [0.1, 0.115, -0.01],
-        el: [1, 0.1, 0.1],
-        hd: [-0.8, 0.12, -0.45],
-        th: [0, 0.1, -1],
-        c: 0.15,
-      },
-    },
     droop: { pitch: 0.13, look: -0.5, arm: HANG },
-    fist: {
-      pitch: -0.06,
-      armR: {
-        from: 'sho',
-        at: [0.08, -0.13, 0.27],
-        pump: [0.01, 0.2, 0.0],
-        hz: 2.1,
-        el: [0.6, -1, -0.45],
-        hd: [-0.16, 0.92, 0.3],
-        th: [0.6, 0.1, -0.75],
-        c: 1.4,
-      },
-      arm: { ...HANG, c: 1.2 },
-    },
-    clap: {
-      pitch: 0.02,
-      arm: {
-        from: 'nec',
-        at: [0.075, -0.17, 0.33],
-        pump: [0.075, 0, 0],
-        hz: 3.3,
-        el: [1, -0.8, -0.1],
-        hd: [-0.22, 0.45, 0.87],
-        th: [0, 0.9, -0.45],
-        c: 0.05,
-      },
-    },
-    // 大事な1点を決めた人：両手をにぎって、体の前でぐっと引く
-    roar: {
-      pitch: -0.07,
-      down: 0.05,
-      in: 0.22,
-      arm: {
-        from: 'sho',
-        at: [0.13, -0.17, 0.22],
-        pump: [0.02, -0.09, -0.05],
-        hz: 2.1,
-        el: [0.8, -0.7, -0.9],
-        hd: [-0.2, 0.62, 0.75],
-        th: [0.75, 0.45, -0.3],
-        c: 1.4,
-      },
-    },
     // 集まって手を重ねるとき：少し前かがみ。右手は draw-parts.js の stack が運ぶ
     join: { pitch: 0.2, look: -0.35, in: 0.3, armL: { ...HANG, c: 0.5 } },
     shake: {
@@ -127,6 +74,8 @@
       this.o = [0, 0];
       this.ov = [0, 0];
       this.g = null;
+      this.mood = new Mood(); // 全身の喜びと悔しさ
+      this.face = [0, 0, 0, 0]; // 表情
       this.look = null;
       this.lk = 0;
       this.was = '';
@@ -203,38 +152,18 @@
       // 相手が打つ瞬間に、ひざを沈めて備える
       this.go('dip', x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0, 24, dt);
       // しぐさ：得点・失点のあと、待っているあいだ
-      p.calm = ph === 'dead' && !!(this.g || this.nx) && (this.g || this.nx).name !== 'both';
+      // 計算のほうの「両手を上げる」は、味方が走って集まるときだけ使う
+      p.calm =
+        ph === 'dead' &&
+        (!(m.big > 1 || m.final) ||
+          !!(this.mood.f || this.mood.nx) ||
+          this.g?.name === 'join' ||
+          p === m.star());
       if (ph !== this.was) {
         this.was = ph;
         if (ph === 'dead') {
-          const win = p.side === (m.won ? 1 : -1),
-            last = m.touch.last === p,
-            r = this.rnd();
-          // 大事な1点（m.big）：決めた人は両手をにぎり、味方は両手を上げる。とても大きいときは集まる。取られた側は、頭をかかえる・うなだれる
-          if (m.big && win)
-            m.star() === p
-              ? this.start('roar', 0, m.big > 1 ? 1.1 : 1.9)
-              : m.big > 1
-                ? this.start('fist', 0, 1)
-                : this.start('both', 0.05, 1.6);
-          else if (m.big)
-            last || r < 0.3
-              ? this.start('head', 0.2 + this.rnd() * 0.2, 1.5 + 0.5 * m.big)
-              : this.start(r < 0.6 ? 'knees' : 'droop', 0.25 + this.rnd() * 0.4, 1.4 + 0.5 * m.big);
-          else if (win)
-            r < (last ? 0.75 : 0.15)
-              ? this.start('both', 0, 1.6)
-              : r < 0.55
-                ? this.start('fist', 0.05 + this.rnd() * 0.2, 1.25)
-                : this.start('clap', 0.1 + this.rnd() * 0.3, 1.35);
-          else
-            r < 0.3
-              ? this.start('hips', 0.4 + this.rnd() * 0.3, 1.35)
-              : r < 0.5 && last
-                ? this.start('head', 0.25 + this.rnd() * 0.2, 1.4)
-                : r < 0.62 && this.ex > 0.45
-                  ? this.start('knees', 0.25 + this.rnd() * 0.2, 1.25)
-                  : this.start('droop', 0.3 + this.rnd() * 0.5, 1.3);
+          const o = LifeKit.mood(m, p, this.rnd); // screen/body/mood-pick.js
+          if (o) this.mood.start(o.name, o);
         }
         this.idle = 1 + this.rnd() * 3;
         this.lk = 0.3 + this.rnd() * 0.7;
@@ -244,7 +173,15 @@
         this.idle = 3 + this.rnd() * 5;
         this.start(r < 0.45 ? 'shake' : 'hips', 0, r < 0.45 ? 1.1 : 2.4 + this.rnd() * 2);
       }
-      if (m.final && ph === 'dead' && m.t > 2 && !this.g && !this.nx && (this.idle -= dt) < 0) {
+      if (
+        m.final &&
+        ph === 'dead' &&
+        m.t > 2 &&
+        !this.g &&
+        !this.nx &&
+        !this.mood.f &&
+        (this.idle -= dt) < 0
+      ) {
         const r = this.rnd();
         this.idle = 0.5 + this.rnd() * 1.6;
         p.side === (m.won ? 1 : -1)
@@ -266,8 +203,8 @@
         m.t < GATHER.end - 0.15
       ) {
         const near = Math.hypot(p.goal.x - p.p.x, p.goal.z - p.p.z) < 0.35;
-        if (near && !this.g) this.start('join', 0, 9);
-        else if (near) this.g.t = Math.max(this.g.t, this.g.dur);
+        if (near && !this.g && !this.mood.f) this.start('join', 0, 9);
+        else if (near && this.g) this.g.t = Math.max(this.g.t, this.g.dur);
       }
       if (this.g?.name === 'join' && (ph !== 'dead' || m.t > GATHER.end)) this.g.t = Math.max(this.g.t, 9);
       const g = this.g;
@@ -277,6 +214,33 @@
         g.w = clamp(g.w + dt / (go ? g.in : -Math.max(0.38, g.in)), 0, 1);
         if (!go && g.w === 0) this.g = null;
       }
+      const end = m.over ? 9 : m.drill ? 1.5 : 2.3 + PAUSE.stay[m.big || 0];
+      this.mood.tick(
+        p,
+        dt,
+        ph === 'dead' && !A && !hold && sp < 0.9,
+        ph !== 'dead' ||
+          !!A ||
+          (sp > 1.3 && this.mood.age > 0.2) ||
+          ((m.big > 1 || m.final) && !!p.goal && m.t > 0.3),
+        end - m.t
+      );
+      // 表情：しぐさのあとも、次のプレーまでは、にっこり・しょんぼりしたまま。輪で手を上げるときは叫ぶ
+      const win = p.side === (m.won ? 1 : -1),
+        mask =
+          this.mood.mask() ||
+          (ph !== 'dead' || m.drill
+            ? 'none'
+            : !win
+              ? 'glum'
+              : m.big > 1 && m.t > GATHER.lift && m.t < GATHER.end
+                ? 'shout'
+                : m.final
+                  ? 'cheer'
+                  : 'grin');
+      this.face.forEach(
+        (v, i) => (this.face[i] += (FACE[mask][i] - v) * (1 - Math.exp(-dt * (ph === 'dead' ? 11 : 4))))
+      );
       // 目線：ラリー中はボール。合間は、味方・相手・足もと・ボールを順に見る
       if (live) {
         this.look = null;
@@ -463,6 +427,7 @@
       if (P && gw > 0.0005) this.arms(F, P, g, gw, cr, cf, up);
       this.loose(F, q * (1 - 0.8 * gw) * (1 - 0.85 * this.ch));
       for (const [c] of SIDE) this.ep[c] = this.used[c] || null;
+      this.mood.apply(F, this);
     }
     // 腕の力を抜く：技の合間だけ、ひじから先と手首が体の動きにばねで少し遅れてついてくる（左右でかたさを少し変える）
     loose(F, q) {

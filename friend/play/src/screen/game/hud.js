@@ -71,7 +71,8 @@
       srv = Game.m.phase === 'throw' && Game.m.sv.live ? Game.m.sv : null,
       sx = srv && !under ? Math.min(150, Game.W * 0.28) : 0;
     const u = Game.m.user,
-      C = Game.m.next?.c;
+      C = Game.m.next?.c,
+      base = Game.H - Game.low; // 言葉は、下の案内より上に出す
     who.visible = !st.demo;
     who.position.set(u.p.x, 0.006, u.p.z);
     const teach = !!flow.board(),
@@ -185,15 +186,15 @@
       const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       const hw = cue.offsetWidth / 2 + 8;
       // 足もとの下に入りきらないとき（横長の画面で大きく寄ったとき）は、円に重ならないように右どなりへ
-      const beside = Game.big && under && y + 44 + cue.offsetHeight > Game.H - 8,
+      const beside = Game.big && under && y + 44 + cue.offsetHeight > base - 8,
         e = cam.matrixWorld.elements, // 画面の右の向き
         at = beside ? scr({ x: u.p.x + e[0] * 0.78, y: 0, z: u.p.z + e[2] * 0.78 })[0] + hw : x - sx;
       cue.style.left = Game.ox + Math.max(hw, Math.min(Game.W - hw, at)) + 'px';
       // 練習の説明文に隠れないように
       cue.style.top = beside
-        ? Math.min(y + cue.offsetHeight / 2, Game.H - 8) + 'px'
+        ? Math.min(y + cue.offsetHeight / 2, base - 8) + 'px'
         : under
-          ? Math.min(y + 44 + cue.offsetHeight, Game.H - 8) + 'px'
+          ? Math.min(y + 44 + cue.offsetHeight, base - 8) + 'px'
           : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 'px';
     }
     const lab =
@@ -234,7 +235,7 @@
       const [x, y] = scr({ x: u.p.x, y: under ? 0 : 2.05, z: u.p.z });
       gauge.style.left = Game.ox + Math.max(88, Math.min(Game.W - 88, x - sx)) + 'px';
       gauge.style.top = under
-        ? Math.min(y + 18, Game.H - 66) + 'px'
+        ? Math.min(y + 18, base - 66) + 'px'
         : Math.max(y, tipE.hidden ? 0 : tipE.offsetTop + tipE.offsetHeight + 40) + 5 + 'px';
     }
     const L = Game.m.phase === 'rally' && !Game.reel && Game.m.land;

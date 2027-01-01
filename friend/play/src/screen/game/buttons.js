@@ -10,6 +10,7 @@
 
   const KEY = self.takrawKey('cam'); // えらんだ画角を、次に開いたときも使う
   Game.camInit = false;
+  let told = 0;
   const setCam = v => {
     for (const b of document.querySelectorAll('#cam button'))
       b.setAttribute('aria-pressed', b.dataset.v === v);
@@ -28,6 +29,11 @@
       try {
         localStorage.setItem(KEY, st.cam);
       } catch {}
+      // スマホでは、名前を少しのあいだだけ出す
+      const box = e.currentTarget;
+      box.classList.add('tell');
+      clearTimeout(told);
+      told = setTimeout(() => box.classList.remove('tell'), 1500);
       b.blur();
     }
   });

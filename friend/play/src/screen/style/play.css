@@ -172,13 +172,18 @@ select {
   color: var(--gold);
 }
 
-/* すみの丸いボタン */
+/* 右上のボタン：はしから、一時停止・カメラ・音 */
 #bar {
   position: fixed;
-  left: 24px;
-  bottom: 18px;
+  right: 24px;
+  top: 16px;
   display: flex;
+  flex-direction: row-reverse;
   gap: 8px;
+}
+/* 計測の表（?lab）があるときは、その左 */
+body.lab:not(.menu) #bar {
+  right: 300px;
 }
 #bar button {
   display: flex;
@@ -215,7 +220,7 @@ select {
 footer {
   position: fixed;
   left: 24px;
-  bottom: 74px;
+  bottom: 18px;
   pointer-events: none;
 }
 #keys {

@@ -17,6 +17,7 @@
     soon: true,
     ab: [9, 7, 4, 3, 7],
     job: 'A',
+    joy: 'bear',
     like: 'roll',
     foot: 'L',
     show: ['roll'],

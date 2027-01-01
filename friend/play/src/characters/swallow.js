@@ -11,6 +11,7 @@
     price: 1000,
     ab: [6, 4, 7, 9, 4],
     job: 'T',
+    joy: 'swallow',
     show: ['run'],
     look: {
       tall: 0.96,

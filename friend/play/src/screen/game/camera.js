@@ -47,10 +47,13 @@
   function camera(dt) {
     // 記録のシェアに使う写真（photo.js）は、決めた所から写す
     if (Game.snap) return Game.snap();
-    const b = Game.m.ball.p,
+    // 下の案内のうしろは、床の続き（layout.js）。その上に、コートを収める
+    Game.low = flow.open || Game.film ? 0 : Game.under();
+    const H = Game.H - Game.low,
+      b = Game.m.ball.p,
       r = LITE ? Game.pr : panel.getBoundingClientRect(),
       wide = !Game.cnr && r.width > 0 && r.width < Game.W * 0.7,
-      asp = (wide ? r.left : Game.W) / Game.H,
+      asp = (wide ? r.left : Game.W) / H,
       far = Math.max(Game.cnr ? 1.17 : 1, 1.12 / asp) /* スマホでは少し引いて、足もとまで写す */,
       z = Math.max(-1, Math.min(1, b.z / 4));
     // カメラ「迫力」で、人が試合をしているとき（screen/game/cine.js）
@@ -114,21 +117,21 @@
       R = !Z && Game.home() /* ロッカールームの3人 */,
       M = !Z && !R && flow.open && flow.mode === 'title',
       U = flow.huddle(),
-      wd = (R || Game.W > 700) && Game.W > Game.H;
+      wd = (R || Game.W > 700) && Game.W > H;
     if (M || U) {
       const a = still.matches ? 0.5 : Game.clock * (M ? 0.05 : 0.09) + 0.5,
         c = U ? -2.6 : 0;
       A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, Math.sin(a) * (M ? 5.7 : 4.4));
       B.set(c, M ? 1.25 : 1.05, 0);
-      cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / Game.H)));
+      cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / H)));
     }
     // ホーム：3人を正面から。すこしだけ左右にゆれる。横長の画面では、ホームはボタンが右、ほかの画面は板が左なので、そのぶん寄せる
     if (R) {
       const to = flow.front ? 0.25 : -0.175;
       side = Game.camInit && !still.matches ? side + (to - side) * (1 - Math.exp(-dt * 7)) : to;
       const a = still.matches ? 0 : 0.13 * Math.sin(Game.clock * 0.35),
-        wide = Math.max(0, (5.4 * Game.H) / Game.W - 2.66) * Math.max(0, side / 0.25), // PC やタブレットの横：左半分に3人が入るまで引く
-        h = wd ? 2.66 + wide : Math.min(5.3, Math.max(2.5, (2.5 * Game.H) / Game.W));
+        wide = Math.max(0, (5.4 * H) / Game.W - 2.66) * Math.max(0, side / 0.25), // PC やタブレットの横：左半分に3人が入るまで引く
+        h = wd ? 2.66 + wide : Math.min(5.3, Math.max(2.5, (2.5 * H) / Game.W));
       A.set(-5 + Math.cos(a) * 5.3, 1.22, Math.sin(a) * 5.3);
       B.set(-5, wd ? 1.07 - wide / 2 : 0.95, 0); // 引いたぶんは下（床）を広く写す
       cam.fov = (Math.atan(h / 10.6) * 360) / Math.PI;
@@ -149,7 +152,7 @@
       );
       A.set(shopC.x + Math.cos(a) * 4.5, 1.35, shopC.z + Math.sin(a) * 4.5);
       B.copy(shopC);
-      cam.fov = (Math.atan(Game.H / px / 2 / A.distanceTo(B)) * 360) / Math.PI;
+      cam.fov = (Math.atan(H / px / 2 / A.distanceTo(B)) * 360) / Math.PI;
       if (Game.reel) {
         const q = (Game.reel.view = Game.frame(Game.reel, A, B, F.w, F.h));
         cam.fov = q.fov;
@@ -224,10 +227,10 @@
     cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * j * Game.kick;
     cam.lookAt(cLook);
     if (big) cam.rotateZ(Math.sin(w * 0.61 + 2) * 0.006 * Game.kick);
-    cam.aspect = Game.W / Game.H;
+    cam.aspect = Game.W / H;
     cam.setViewOffset(
       Game.W,
-      Game.H,
+      H,
       Z
         ? Game.W / 2 - F.x - F.w / 2
         : R
@@ -242,11 +245,11 @@
               ? (Game.W - r.left) / 2
               : 0,
       Z
-        ? Game.H / 2 - F.y - F.h / 2
+        ? H / 2 - F.y - F.h / 2
         : R || U
           ? wd
             ? 0
-            : Game.H * (R ? 0.17 : 0.2)
+            : H * (R ? 0.17 : 0.2)
           : V || M || Game.cnr || wide || !r.width
             ? 0
             : -(r.bottom - 150) / 2,

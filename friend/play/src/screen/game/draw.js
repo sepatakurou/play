@@ -22,6 +22,8 @@
   const { hud } = Game; // screen/game/hud.js
   const { QUAL } = Game; // screen/game/quality.js
 
+  const CALM = [0, 0, 0, 0]; // 表情なし
+
   // スマホのリプレイ：別の絵に描いておき、数コマに 1 回だけ描き直す
   const small = { t: null, n: 0, of: null };
   const sheet =
@@ -116,6 +118,7 @@
       const eye = V ? Game.filmSpot(V.q) : L.eye;
       f.rig.eyeAt = eye && f.tall !== 1 ? eye.map(v => v / f.tall) : eye;
       f.feel(F, s, L.br);
+      f.face.value.fromArray(V || st.plain ? CALM : L.face);
       f.pose(F);
     });
     if (V) {

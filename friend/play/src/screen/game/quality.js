@@ -24,7 +24,7 @@
     Game.qn = n;
     qa.ms.length = qa.good = 0;
     qa.skip = 12;
-    gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * QUAL[n][0]);
+    Game.fine = QUAL[n][0];
     size();
   }
 

@@ -127,7 +127,7 @@ body.menu #ring {
     display: none;
   }
 }
-/* 下の帯の案内：左は動かす所、右はいまできること（タップ・上へ・下へ） */
+/* 下の案内：左は動かす所、右はいまできること（タップ・上へ・下へ）。コートの上に、半透明の箱だけを置く */
 @media (max-width: 600px) {
   body.slide #dock {
     position: fixed;
@@ -140,6 +140,10 @@ body.menu #ring {
     justify-content: space-between;
     padding: 6px 16px 0 22px;
     pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #dock.off {
+    opacity: 0;
   }
   body.mini #dock {
     justify-content: center;
@@ -151,11 +155,17 @@ body.menu #ring {
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    border: 2.5px dashed #ffffff66;
+    border: 2.5px dashed #ffffff99;
+    background: #0b102c4d;
     font-style: normal;
     font-size: 12px;
     font-weight: 700;
-    color: #ffffffb3;
+    color: #ffffffe6;
+    transition: opacity 0.14s;
+  }
+  /* スティックが出ているあいだは、しまう */
+  #touch:has(#fstick.on) ~ #dock .st {
+    opacity: 0;
   }
   #dock p {
     margin: 0;
@@ -174,7 +184,7 @@ body.menu #ring {
     font-weight: 800;
     white-space: nowrap;
   }
-  /* 上へ・下への矢印。丸はタップ */
+  /* 矢印は、はじく向き。丸はタップ */
   #dock b::before {
     content: "";
     width: 26px;
@@ -185,6 +195,12 @@ body.menu #ring {
   #dock b[data-g="↓"]::before {
     background: #35d6ff;
     rotate: 180deg;
+  }
+  #dock b[data-g="←"]::before {
+    rotate: -90deg;
+  }
+  #dock b[data-g="→"]::before {
+    rotate: 90deg;
   }
   #dock b[data-g="●"]::before {
     background: radial-gradient(circle, #fff 38%, #fff0 42% 58%, #fff 62%);

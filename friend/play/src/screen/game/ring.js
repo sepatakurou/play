@@ -123,7 +123,7 @@
     if (!b) return set(box, 'opacity', '0');
     const { x, y, z } = Game.m.ball.p,
       far = P.set(x, y, z).distanceTo(cam.position),
-      dot = Game.H / 2 / Math.tan((cam.fov * Math.PI) / 360) / far, // 球のある所の 1m が、画面で何点か
+      dot = (Game.H - Game.low) / 2 / Math.tan((cam.fov * Math.PI) / 360) / far, // 球のある所の 1m が、画面で何点か
       r = Math.max(RING.min, dot * R * RING.ball);
     P.project(cam);
     box.style.transform = `translate(${Game.ox + ((P.x + 1) / 2) * Game.W}px,${((1 - P.y) / 2) * Game.H}px)`;

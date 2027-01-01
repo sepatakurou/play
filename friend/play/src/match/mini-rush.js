@@ -5,6 +5,7 @@
   const { V, sub, flat, yawOf, clamp, lerp } = Takraw; // core/math.js
   const { newBall, ballStep, rollBall } = Takraw; // core/ball.js
   const { LEVELS } = Takraw; // ability/levels.js
+  const { CORNER } = Takraw; // match/settings.js
   const { Match } = Takraw; // match/match.js
 
   // full = この本数で、いちばん難しくなる。serve = サーブの速さ（m/秒）、fly = アタックが届くまでの秒数（短すぎると、見てから押せない）、grip = 緑の幅（1がふつう）、top = アタッカーへ投げる山の高さ（m）：どれも [はじめ, いちばん難しいとき]
@@ -20,8 +21,8 @@
     near: 1.25,
     fade: 1.9,
   };
-  // 相手の3人が立つ所（ネットから、横）：サーブを打つ人、投げる人、アタックを打つ人
-  const POST = { S: [4.45, -0.1], T: [0.75, 2.45], A: [2.25, -1.1] };
+  // 相手の3人が立つ所（ネットから、横）：サーブを打つ人、投げる人、アタックを打つ人。サーバーは右足で蹴るので、投げる人はサーバーから見て右の角の円の中
+  const POST = { S: [4.45, -0.1], T: [CORNER.F[0], CORNER.F[1] - CW], A: [2.25, -0.85] };
 
   class Rush extends Match {
     constructor(o) {
@@ -161,7 +162,7 @@
       this.good = false;
       this.feed = spike;
       this.srv = this.man(1, spike ? 'A' : 'S');
-      this.side = lerp(-1.5, 0.4, this.rnd());
+      this.side = lerp(-1.25, 0.65, this.rnd());
       Object.assign(this, {
         server: 1,
         phase: 'hold',
