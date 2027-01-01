@@ -298,6 +298,7 @@
   line-height: 1.6;
   text-align: center;
   text-wrap: balance;
+  white-space: pre-line;
 }
 #cheer ol {
   display: grid;

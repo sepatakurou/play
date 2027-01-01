@@ -554,8 +554,8 @@ self.TakrawText.en = {
   'お金を使わない応援もあります': 'You can also help without spending money',
   '応援のしかた': 'How to support',
   'ゲームを応援する': 'Support the game',
-  '個人で作っているゲームです。応援は、新しい技やコートを作る力になります':
-    'This game is made by a solo developer. Your support helps build new moves and courts',
+  '個人で制作している大学生です。少しでもご支援いただけると大変励みになり、作れるものの幅が広がります！':
+    'I am a university student making this game on my own. Even a little support means a lot and lets me create more!',
   '送りかた': 'How to send',
   'ページは日本語です。この絵のとおりに進んでください': 'The page is in Japanese. Just follow these pictures',
   '金額を入れる（100円から）': 'Enter an amount (from 100 yen)',
