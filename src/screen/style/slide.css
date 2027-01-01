@@ -47,13 +47,17 @@ body.slide:not(.menu) #touch {
   height: 100%;
   opacity: 0;
   fill: #ffc91f;
-  stroke: #0b102cb3;
-  stroke-width: 3;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  filter: drop-shadow(0 0 5px #ffb30099);
 }
 #swipe.dn {
   fill: #35d6ff;
+  filter: drop-shadow(0 0 5px #0098d999);
+}
+#swipe path {
+  opacity: 0.8;
+}
+#swipe circle {
+  fill: #fff;
 }
 #swipe-t {
   position: absolute;
