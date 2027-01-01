@@ -548,6 +548,31 @@ self.TakrawText.en = {
   'コードがちがいます。もう一度たしかめてください': "That code isn't right. Please check it again",
   '24文字のコードか、リンクを貼ってください': 'Paste the 24-letter code or the link',
 
+  // 応援の窓（screen/support.js）
+  '応援': 'Support',
+  '応援する': 'Support',
+  'お金を使わない応援もあります': 'You can also help without spending money',
+  '応援のしかた': 'How to support',
+  'ゲームを応援する': 'Support the game',
+  '個人で作っているゲームです。応援は、新しい技やコートを作る力になります':
+    'This game is made by a solo developer. Your support helps build new moves and courts',
+  '金額（100円から）とメッセージを入れる':
+    'The page is in Japanese. Enter an amount (from 100 yen) and a message in any language',
+  '「ゲストとして送信」を押す（登録なし）':
+    'Tap <b lang="ja">ゲストとして送信</b> (= send as a guest, no sign-up)',
+  'カードや Apple Pay などで払う': 'Pay by card, Apple Pay or Google Pay',
+  '下のボタンで Ko-fi のページをひらく': 'Open the Ko-fi page with the button below',
+  '応援の金額とメッセージを入れる': 'Enter an amount and a message',
+  'カードか PayPal で払う': 'Pay by card or PayPal',
+  '日本の国外のカードは、使えないことがあります。そのときは、シェアだけでも大きな力になります':
+    'Cards issued outside Japan may not work. If so, sharing the game is already a big help',
+  '応援ページをひらく': 'Open the support page',
+  '応援ページは準備中': 'Support page coming soon',
+  '友達にゲームを教える': 'Tell a friend about the game',
+  'リアルなセパタクローのゲーム、やってみて！': 'Try this realistic sepak takraw game!',
+  'お礼のコインや選手はありません。応援しなくても、ゲームは同じように遊べます。18歳未満の人は、おうちの人に聞いてから':
+    'There are no coins or players in return, and the game plays the same either way. If you are under 18, ask your parents first',
+
   // 遊び方と予告：レグ・ダブルス・シングルス・大会・オンライン
   '開発中': 'In the works',
   'レグ': 'Regu',

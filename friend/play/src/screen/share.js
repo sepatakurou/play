@@ -237,7 +237,7 @@
     a.remove();
     return ok;
   };
-  Object.assign(Play, { copyText });
+  Object.assign(Play, { copyText, HOME });
   const copy = async () => {
     key('copy').textContent = (await copyText(HOME)) ? T('コピーしました') : HOME;
   };

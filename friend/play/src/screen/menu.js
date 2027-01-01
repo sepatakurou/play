@@ -167,6 +167,7 @@
     $('#lang').hidden = $('#bgm').hidden = !set;
     Play.addRow(set);
     Play.moveRow(set);
+    Play.cheerRow(mode);
     $('#help').hidden = mode !== 'pause' && !set;
     $('#help').open = set;
     pick();
