@@ -24,7 +24,17 @@
   Game.near = 0;
   let zoom = 0;
   let side = 0; // ホームの3人を、横へどれだけ寄せているか
-  Game.kick = 0;
+  // 当たった瞬間のゆれ：full = 強さ1で画面の高さの何割ずれるか（画角がちがっても、同じ大きさに見える）、big = 「迫力」での倍率、
+  // hz = ふるえの速さ、fade = おさまる速さ、zoom = いっしょに寄る画角（度）
+  const SHAKE = { full: 0.015, big: 1.35, hz: 11, fade: 8.5, zoom: 1 };
+  const shake = { k: 0, t: 0, s: 1 };
+  // k = 強さ（1 がふつうの一打、2 がぴったりの強打）。打つ・ブロック・サーブのときに呼ぶ
+  Game.jolt = k => {
+    if (st.demo || still.matches || k < shake.k * Math.exp(-shake.t * SHAKE.fade)) return;
+    shake.k = k;
+    shake.t = 0;
+    shake.s = -shake.s;
+  };
   Game.glide = 0;
   const hero = new T3.Vector3();
   const D = new T3.Vector3();
@@ -217,16 +227,20 @@
     cPos.lerp(A, Math.max(k, punch * 0.35));
     cLook.lerp(B, Math.max(k, punch * 0.35));
     Game.camInit = true;
-    Game.kick *= Math.exp(-dt * 7);
-    // 当たった瞬間のゆれ。「迫力」では、強くゆれて、いっしょに少しかたむく
-    const j = big ? 2.4 : 1;
-    cam.fov -= Game.kick * 0.9 * j;
-    const w = Game.clock * 47;
+    const J = shake.k * Math.exp(-shake.t * SHAKE.fade),
+      w = shake.t * SHAKE.hz * Math.PI * 2,
+      j = J * (big ? SHAKE.big : 1);
+    shake.t += dt;
+    cam.fov -= j * SHAKE.zoom;
     cam.position.copy(cPos);
-    cam.position.y += Math.sin(w) * 0.02 * j * Game.kick;
-    cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * j * Game.kick;
     cam.lookAt(cLook);
-    if (big) cam.rotateZ(Math.sin(w * 0.61 + 2) * 0.006 * Game.kick);
+    // 球に当たった次の1コマがいちばん大きくずれて、すぐにおさまる
+    if (J > 0.01) {
+      const a = (cam.fov * Math.PI * SHAKE.full * j) / 180;
+      cam.rotateX(Math.cos(w) * a);
+      cam.rotateY(Math.sin(w * 0.83 + 0.6) * a * 0.7 * shake.s);
+      cam.rotateZ(Math.cos(w * 0.71) * 0.006 * j * shake.s);
+    }
     cam.aspect = Game.W / H;
     cam.setViewOffset(
       Game.W,

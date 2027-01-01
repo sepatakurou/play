@@ -45,8 +45,8 @@
         .match(/.{4}/g)
         .map(s => `<b>${s}</b>`)
         .join('');
-      part('p').textContent = T(
-        '新しいスマホやブラウザの「設定 → コードを入れる」に入れてください。リンクなら、開くだけで入ります'
+      part('p').textContent = self.TakrawLang.soft(
+        T('新しいスマホやブラウザの「設定 → コードを入れる」に入れてください。リンクなら、開くだけで入ります')
       );
       part('table').innerHTML = lines(o)
         .map(([n, v]) => `<tr><th>${n}</th>${cell(v)}</tr>`)
@@ -71,11 +71,13 @@
     got = read(t);
     input.classList.toggle('bad', !got && t.length >= LONG);
     key('take').disabled = !got;
-    part('p').textContent = got
-      ? T('いまのコインと持ち物は消えて、コードの中身に入れかわります。最高記録は、多いほうが残ります')
-      : t.length >= LONG
-        ? T('コードがちがいます。もう一度たしかめてください')
-        : T('24文字のコードか、リンクを貼ってください');
+    part('p').textContent = self.TakrawLang.soft(
+      got
+        ? T('いまのコインと持ち物は消えて、コードの中身に入れかわります。最高記録は、多いほうが残ります')
+        : t.length >= LONG
+          ? T('コードがちがいます。もう一度たしかめてください')
+          : T('24文字のコードか、リンクを貼ってください')
+    );
     const now = got && lines(mine());
     part('table').innerHTML = got
       ? `<tr><th></th><td>${T('いま')}</td><td>${T('コード')}</td></tr>` +

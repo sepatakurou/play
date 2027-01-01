@@ -199,6 +199,7 @@
     F.rate = F.cut ? FILM.zoom : near ? FILM.slow : F.q < F.hit ? 0.55 : FILM.fly;
     if (!F.hot && F.q >= F.hit) {
       F.hot = true;
+      Game.jolt(1.5);
       if (snd.on) {
         snd.play('boom', 0.8, F.e.hit, { rate: 0.8 });
         snd.play(F.e.type === 'block' ? 'body' : 'spike', 0.7, F.e.hit, { rate: 0.72 });

@@ -35,6 +35,9 @@
   };
   // ストリートでは、大ぜいの歓声や拍手を、数人のものに替える
   const FEW = { cheer: 'yay', aah: 'huh', ooh: 'huh', clap: 'claps', beat: 'tap' };
+  // ボタンの音（dB）。試合の音とは別の道で鳴らすので、一時停止で試合の音を消しているときも聞こえる
+  const UI = { ui_tick: -18, ui_go: -17, ui_back: -18, ui_lock: -16, ui_coin: -18 };
+  let ui;
   let out;
   let room;
   let echo; // 響きの量
@@ -72,6 +75,7 @@
     lim.release.value = 0.14;
     lim.connect(ac.destination);
     out = g(Sound.vol ?? 1, lim);
+    ui = g(1, lim);
     const Z = ac.sampleRate /* 響きは端末の音の細かさに合わせる（違うと受け付けられない） */,
       n = ((lite ? 1 : 1.5) * Z) | 0,
       ch = lite ? 1 : 2,
@@ -174,6 +178,25 @@
       busy--;
     };
     n.start(Sound.now() + (o.wait || 0));
+  };
+  // ボタンの音。soon = 音を出せるようになった直後（最初の1回）で、まだ動きだしていなくても鳴らす
+  let tapped = -1;
+  Sound.tap = (k, soon) => {
+    k = 'ui_' + k;
+    const ac = Sound.ac,
+      t = performance.now();
+    // 1回押しただけで、ほかのボタンも続けて動くことがある。音は最初の1つだけ
+    if (t - tapped < 60) return;
+    tapped = t;
+    if (Sound.log) Sound.log.push([k, 1]);
+    if (!Sound.on || !ac || !clips[k]?.length || (ac.state !== 'running' && !soon && !Sound.test)) return;
+    const n = ac.createBufferSource(),
+      g = ac.createGain();
+    n.buffer = clips[k][0];
+    g.gain.value = db(UI[k]);
+    n.connect(g);
+    g.connect(ui);
+    n.start(Sound.now());
   };
   // 会場：ストリート（true）では、響きを消し、足音を砂のうく地面の音に、客席を数人の声に、審判の笛をなしにする
   Sound.setting = street => {

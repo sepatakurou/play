@@ -31,6 +31,7 @@
     ['ニックネームを入れて、濃い色のボタンを押す', 500, 218, 'ログインせずお支払い画面へ'],
     ['カードや Apple Pay などで払う', 460, 120, '支払う'],
   ];
+  // お金の目安（.rate の文）は 2026年12月末のレート：100円 ≒ 21バーツ ≒ 0.6ドル。大きく動いたら、lang/th.js と lang/en.js の数字を直す
   const page = $('#cheer'),
     part = s => page.querySelector(s),
     key = k => page.querySelector(`[data-k=${k}]`);
@@ -65,7 +66,7 @@
               `<li><span>${T(s)}</span><img src="app/ofuse-${i + 1}.png" width="${w}" height="${h}" alt="${alt}" lang="ja"></li>`
           ).join('')
         : WAY[pick()].map(s => `<li><span>${T(s)}</span></li>`).join('');
-    part('.abroad').hidden = !how;
+    part('.rate').hidden = part('.abroad').hidden = !how;
     key('go').textContent = T(!live() ? '応援ページは準備中' : first ? '応援のしかた' : '応援ページをひらく');
     key('go').disabled = !live();
     key('tell').textContent = T('友達にゲームを教える');

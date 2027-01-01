@@ -29,7 +29,10 @@
   // 記録：{ day: '日付', n: いまの数, ok: もらったか }
   const KEY = takrawKey('day');
   const today = () => new Date().toLocaleDateString('sv');
-  const quest = () => LIST[Math.floor(Date.parse(today()) / 864e5) % LIST.length];
+  const quest = () => {
+    const q = LIST[Math.floor(Date.parse(today()) / 864e5) % LIST.length];
+    return takrawLocked('mini', q.k) ? LIST[1] : q; // 体験版でできないミニゲームの日は、連続レシーブにする
+  };
   const load = () => {
     let o = null;
     try {

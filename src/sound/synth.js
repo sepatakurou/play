@@ -313,6 +313,45 @@
     }
     return norm(d);
   };
+  // ボタンの音：竹の木琴のような、短い「コッ」。ホームの曲（ニ長調）に合う高さにしてある。n = [高さHz, 始まりの秒, 強さ, 消える速さms]
+  const KEYS = {
+    ui_tick: [[1175, 0, 1, 24]],
+    ui_go: [
+      [880, 0, 0.8, 45],
+      [1175, 0.065, 1, 85],
+    ],
+    ui_back: [
+      [880, 0, 0.8, 26],
+      [587, 0.055, 1, 42],
+    ],
+    ui_lock: [
+      [392, 0, 1, 24],
+      [330, 0.08, 0.95, 30],
+    ],
+    ui_coin: [
+      [1480, 0, 0.7, 60],
+      [1760, 0.06, 0.8, 70],
+      [2349, 0.12, 1, 150],
+    ],
+  };
+  const chime = (l, r) => {
+    const [, s, , e] = l[l.length - 1],
+      d = new Float32Array(((s + (e / 1000) * 6) * SR) | 0);
+    for (const [f, at, g, ms] of l) {
+      const o = (at * SR) | 0,
+        k = 1000 / (ms * SR);
+      for (let i = 0; i + o < d.length; i++) {
+        const t = (TAU * f * i) / SR;
+        d[i + o] +=
+          g *
+          Math.min(1, i / 25) *
+          (Math.sin(t) * Math.exp(-i * k) +
+            0.28 * Math.sin(t * 3.93) * Math.exp(-i * k * 5) +
+            0.16 * (r() * 2 - 1) * Math.exp(-i / 60));
+      }
+    }
+    return norm(d, 0.9);
+  };
   const MAKE = {
     ...Object.fromEntries(Object.entries(BANG).map(([k, o]) => [k, [o.v, r => bang(o, r)]])),
     smash: [3, smash],
@@ -323,6 +362,7 @@
     pip: [2, r => whistle(r, 0.2)],
     peep: [2, r => whistle(r, 0.55)],
     fweet: [1, r => whistle(r, 1.15)],
+    ...Object.fromEntries(Object.entries(KEYS).map(([k, l]) => [k, [1, r => chime(l, r)]])),
   };
   let seed = 7;
   const bank = {};

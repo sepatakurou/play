@@ -14,6 +14,7 @@
     if (!flow.ready || gone) return;
     gone = true;
     Play.hook.enter();
+    self.TakrawSound.tap('go', true);
     wipe(() => {
       document.body.classList.remove('gate');
       Play.hook.demo();

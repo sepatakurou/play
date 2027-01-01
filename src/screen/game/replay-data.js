@@ -92,15 +92,15 @@
     Game.judged(e);
     Game.watch(e);
     if (e.t === 'hit') {
-      if (S.SPK[e.type] && !e.feint && !Game.still.matches) {
-        Game.kick = Math.min(1, e.speed / 20);
-        if (e.side < 0 && e.fit && !st.demo) {
-          Game.kick = e.fit > 1 ? 1.9 : 1.2;
+      // カメラのゆれ：強く打つほど大きい。相手の一打は、受ける円が見やすいように弱め。休みなく受けるミニゲームでは、ゆらさない
+      const hard = Math.min(1, e.speed / 20);
+      if (S.SPK[e.type] && !e.feint) {
+        Game.jolt(hard * (e.side < 0 ? 1 : 0.7));
+        if (e.side < 0 && e.fit && !st.demo && !Game.still.matches) {
+          Game.jolt(e.fit > 1 ? 2 : 1.4);
           Game.bite = e.fit > 1 ? 0.085 : 0.05;
         }
-      }
-      // カメラ「迫力」では、自分のサーブとブロックでもゆらす
-      else if (e.type === 'serve' && e.side < 0 && !e.dink && Game.big) Game.kick = 0.9;
+      } else if (e.type === 'serve' && !e.dink && !Game.m.mini) Game.jolt(hard * (e.side < 0 ? 1.3 : 0.6));
       if (
         Game.lab &&
         !Game.m.mini &&
@@ -108,7 +108,7 @@
         (!Game.replay || RANK[e.type] >= RANK[Game.replay.ev.type] || Game.shown > 5)
       )
         Game.pend = e;
-    } else if (e.t === 'block' && Game.big) Game.kick = 1.3;
+    } else if (e.t === 'block') Game.jolt(1.5);
     else if (e.t === 'net') net.hit(e.p, e.v);
     else if ((les || e.t === 'rep') && e.t !== 'got') {
       if (les) say(les, 1.4);

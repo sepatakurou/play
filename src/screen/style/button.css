@@ -147,6 +147,39 @@ body.menu #bar button {
   box-shadow: 0 2px 4px #0006;
 }
 
+/* 体験版ではまだ使えないもの（src/edition.js）：字をうすくして、右上に錠前の印を付ける。押すと予告の窓が出る */
+#menu .lock {
+  --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Crect x='5.5' y='10.5' width='13' height='10' rx='2.4' fill='%23fff'/%3E%3C/svg%3E");
+  position: relative;
+}
+#menu .seg .lock {
+  color: #ffffff85;
+}
+#menu .lock::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -11px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #fdf0d8;
+  border-radius: 50%;
+  background:
+    var(--lock) center / 12px no-repeat,
+    linear-gradient(#6c7191, #3c4163);
+  box-shadow: 0 2px 4px #0006;
+}
+#menu #games .lock {
+  --face: linear-gradient(#3d4a9a, #2a3579 40%, #1f2860);
+}
+#menu #games .lock::after {
+  right: 24px;
+  top: calc(50% - 21px);
+  width: 42px;
+  height: 42px;
+  background-size: 27px, auto;
+}
+
 /* ---- 横にならべてえらぶもの：青いみぞの中に、金の札がはまる ---- */
 #menu .seg:not(#spot, :is(#add, #move, #give) .seg) {
   padding: 3px;

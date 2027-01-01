@@ -49,11 +49,21 @@
       : v;
   };
 
-  // もとの文書にある日本語を覚えておく。言葉を変えるときに、そこだけ書きかえる
+  // 日本語の長い文を、言葉の途中で改行させない：切ってよい所（ひらがなの次に漢字やカタカナが来る所と「を」のあと）に、見えない印を入れる。
+  // 印のほかでは切らないように、CSS の word-break: keep-all といっしょに使う（style/menu.css の「日本語の改行」）
+  L.soft = function (s) {
+    if (L.now !== 'ja') return s;
+    return s
+      .replace(/([ぁ-ん、。！？」）])(?=[一-龥ァ-ヶ「（0-9A-Za-z])/g, '$1\u200b')
+      .replace(/を(?=[ぁ-ん])/g, 'を\u200b')
+      .replace(/([打引受飛跳][きちけびん])\u200b(?=[方継取])/g, '$1');
+  };
+
+  // もとの文書にある日本語を覚えておく。言葉を変えるときに、そこだけ書きかえる。3つ目は、長い文か
   function collect(e) {
     if (e.nodeType === 3) {
       var s = e.nodeValue.trim();
-      if (/[ぁ-んァ-ヶ一-龥]/.test(s)) texts.push([e, s]);
+      if (/[ぁ-んァ-ヶ一-龥]/.test(s)) texts.push([e, s, /^(P|DT|DD|SMALL)$/.test(e.parentNode.tagName)]);
       return;
     }
     if (e.nodeType !== 1 || e.id === 'lang' || e.className === 'langs' || /^(SCRIPT|STYLE)$/.test(e.tagName))
@@ -66,7 +76,8 @@
     var i;
     html.lang = L.now;
     document.title = T('せぱたくろう') + (TakrawDemo ? ' ' + T('体験版') : '');
-    for (i = 0; i < texts.length; i++) texts[i][0].nodeValue = T(texts[i][1]);
+    for (i = 0; i < texts.length; i++)
+      texts[i][0].nodeValue = texts[i][2] ? L.soft(T(texts[i][1])) : T(texts[i][1]);
     for (i = 0; i < attrs.length; i++) attrs[i][0].setAttribute('aria-label', T(attrs[i][1]));
     // うしろに太いふちを重ねるので、同じ字を data-t にも入れる
     var h = document.querySelectorAll('#gate h1 b');

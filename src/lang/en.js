@@ -59,6 +59,9 @@ self.TakrawText.en = {
   '使用中': 'In use',
   '入手ずみ': 'Owned',
   '正式リリースで使えます！': 'Available at full release!',
+  'もっと強い相手と、本気の勝負': 'Take on tougher opponents',
+  '夕ぐれの広場で、のびのびと打ち合おう': 'Play freely in the open air at sunset',
+  '路地裏の空き地で、仲間と気軽に': 'A casual game with friends in a back alley',
   'もうすぐ': 'Soon',
   '{0}コインでもらう': 'Get it for {0} coins',
   'あと{0}コイン': '{0} more coins needed',
@@ -566,6 +569,8 @@ self.TakrawText.en = {
   '下のボタンで Ko-fi のページをひらく': 'Open the Ko-fi page with the button below',
   '応援の金額とメッセージを入れる': 'Enter an amount and a message',
   'カードか PayPal で払う': 'Pay by card or PayPal',
+  'お金は日本円です。目安は 100円 ≒ 21バーツ、500円 ≒ 105バーツ、1,000円 ≒ 210バーツ（その日のレートで変わります）':
+    'Amounts are in yen: 100\u00a0yen\u00a0≈\u00a0US$0.6, 500\u00a0≈\u00a0$3, 1,000\u00a0≈\u00a0$6 (rates change daily)',
   '日本の国外のカードは、使えないことがあります。そのときは、シェアだけでも大きな力になります':
     'Cards issued outside Japan may not work. If so, sharing the game is already a big help',
   '応援ページをひらく': 'Open the support page',

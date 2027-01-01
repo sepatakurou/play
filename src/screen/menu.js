@@ -98,7 +98,7 @@
     text(
       '#ms',
       {
-        first: T('サーブからブロックまで、7つの操作を1つずつためせます'),
+        first: self.TakrawLang.soft(T('サーブからブロックまで、7つの操作を1つずつためせます')),
         done: Play.D
           ? Play.D.id === 'tut'
             ? T('次は試合か、苦手な練習へ')
@@ -350,9 +350,16 @@
     e.currentTarget.blur();
     flow.pause();
   });
+  // 体験版ではまだ使えないものに、錠前の印を付ける（src/edition.js）
+  for (const [q, k] of [
+    ['#lv button', 'level'],
+    ['#place button', 'venue'],
+  ])
+    document.querySelectorAll(q).forEach((b, i) => b.classList.toggle('lock', takrawLocked(k, i)));
   $('#lv').addEventListener('click', e => {
     const i = [...e.currentTarget.children].indexOf(e.target);
-    if (i >= 0) {
+    if (takrawLocked('level', i)) Play.tease('level' + i);
+    else if (i >= 0) {
       Play.hook.level(i);
       pick();
     }
@@ -367,7 +374,8 @@
   });
   $('#place').addEventListener('click', e => {
     const i = [...$('#place .seg').children].indexOf(e.target);
-    if (i >= 0) {
+    if (takrawLocked('venue', i)) Play.tease('venue' + i);
+    else if (i >= 0) {
       Play.hook.venue(i);
       pick();
     }
