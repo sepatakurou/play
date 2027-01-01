@@ -556,8 +556,8 @@ self.TakrawText.en = {
   'ゲームを応援する': 'Support the game',
   '個人で作っているゲームです。応援は、新しい技やコートを作る力になります':
     'This game is made by a solo developer. Your support helps build new moves and courts',
-  '金額とメッセージを入れる':
-    'The page is in Japanese. Enter the amount in yen and a message. English is fine',
+  '金額（100円から）とメッセージを入れる':
+    'The page is in Japanese. Enter an amount (from 100 yen) and a message in any language',
   '「ゲストとして送信」を押す（登録なし）':
     'Tap <b lang="ja">ゲストとして送信</b> (= send as a guest, no sign-up)',
   'カードや Apple Pay などで払う': 'Pay by card, Apple Pay or Google Pay',
