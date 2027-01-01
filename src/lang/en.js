@@ -552,6 +552,10 @@ self.TakrawText.en = {
   'コードがちがいます。もう一度たしかめてください': "That code isn't right. Please check it again",
   '24文字のコードか、リンクを貼ってください': 'Paste the 24-letter code or the link',
 
+  // 数えていることのお知らせ（src/count.js）
+  '遊んだ人の数と時間だけを数えています。名前などは集めません':
+    'We only count how many people play and for how long. No names or personal details are collected',
+
   // 応援の窓（screen/support.js）
   '応援': 'Support',
   '応援する': 'Support',
