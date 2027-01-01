@@ -416,7 +416,7 @@ self.TakrawText.en = {
     'Run to the circle to receive and set. Pick your spike to jump',
   'J ロール／K シザース': 'J roll / K sunback',
   '円まで走る': 'Run to the circle',
-  '◀ ロール　▶ シザース': '◀ Roll　▶ Sunback',
+  '← ロール　→ シザース': '← Roll　→ Sunback',
   'ロール': 'Roll',
   'シザース': 'Sunback',
   'スライド': 'Swipe',

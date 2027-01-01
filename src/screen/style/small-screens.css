@@ -18,12 +18,13 @@
     display: none;
   }
 }
-/* 操作する所とコートの絵を分ける：ボタンは下の帯（横向きは左右の柱）に置き、コートには重ねない */
+/* ボタン操作では、操作する所とコートの絵を分ける：ボタンは下の帯（横向きは左右の柱）に置き、コートには重ねない。
+   スライド操作（slide.css）には帯がなく、コートが画面の下まで広がる */
 @media (pointer: coarse), (max-width: 600px) {
   body {
     --dk: 158px;
   }
-  body:not(.menu) #stage {
+  body:not(.menu, .slide) #stage {
     bottom: var(--dk);
   }
   footer {
@@ -115,7 +116,7 @@
   }
 
   /* 下の帯 */
-  body:not(.menu)::before {
+  body:not(.menu, .slide)::before {
     content: "";
     position: fixed;
     left: 0;
@@ -152,13 +153,13 @@
     font-size: 13px;
   }
   #bar {
-    left: 10px;
-    top: 82px;
-    bottom: auto;
-    gap: 6px;
+    right: 10px;
+    top: 7px;
+    gap: 4px;
   }
-  body.menu #bar {
-    left: auto;
+  body:not(.menu) #bar button {
+    min-width: 40px;
+    padding: 0 8px;
   }
   aside {
     right: 10px;
@@ -180,7 +181,7 @@
   #tip {
     left: 10px;
     right: 10px;
-    top: 134px;
+    top: 78px;
     max-width: none;
     font-size: 14px;
     padding: 6px 12px;
@@ -190,7 +191,7 @@
     font-size: 23px;
   }
   #tip:not([hidden]) ~ #msg {
-    top: max(34%, 236px);
+    top: max(34%, 190px);
   }
   #ban {
     top: 25%;
@@ -202,6 +203,22 @@
   }
   #score div:has(em:not([hidden])) :is(span) {
     font-size: 11px;
+  }
+}
+@media (max-width: 340px) {
+  #bar {
+    right: 5px;
+    gap: 2px;
+  }
+  body:not(.menu) #bar button {
+    min-width: 32px;
+    padding: 0 5px;
+  }
+}
+/* 大会でチーム名とセットの数がならぶときは、得点板が長いので、ボタンを1段下げる */
+@media (min-width: 381px) and (max-width: 470px) {
+  body:not(.menu) #score.cup:has(em:not([hidden])) ~ #bar {
+    top: 54px;
   }
 }
 @media (max-width: 380px) {
@@ -216,18 +233,41 @@
     display: none;
   }
 }
+/* スマホでは、カメラの名前は切りかえたときだけ、ボタンの下に出す */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  #cam button {
+    position: relative;
+  }
+  #cam span {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 5px);
+    translate: -50% 0;
+    padding: 1px 11px 2px;
+    border-radius: 8px;
+    background: #0b102ccc;
+    font-weight: 800;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  #cam.tell span {
+    opacity: 1;
+  }
+}
 /* 横向きのスマホ */
 @media (pointer: coarse) and (min-width: 601px) and (max-height: 500px) {
   body {
     --lw: 150px;
     --rw: 180px;
   }
-  body:not(.menu) #stage {
+  body:not(.menu, .slide) #stage {
     left: var(--lw);
     right: var(--rw);
     bottom: 0;
   }
-  body:not(.menu)::before {
+  body:not(.menu, .slide)::before {
     inset: 0;
     height: auto;
     border: 0;
@@ -265,16 +305,9 @@
     font-size: 12.5px;
   }
   #bar {
-    left: 14px;
-    top: 78px;
-    bottom: auto;
+    right: 14px;
+    top: 9px;
     gap: 6px;
-  }
-  body.menu #bar {
-    left: auto;
-  }
-  #cam button {
-    padding: 0 9px;
   }
   aside {
     width: 138px;
@@ -304,7 +337,7 @@
   }
   body.slide #tip {
     left: calc(var(--sx, 280px) + 14px);
-    right: 14px;
+    right: 170px;
   }
   #ban {
     top: 24%;
@@ -325,14 +358,6 @@
   }
   body:not(.slide) #score span {
     display: none;
-  }
-  body:not(.slide) #cam {
-    position: fixed;
-    right: 12px;
-    top: 10px;
-  }
-  body:not(.slide, .menu) #bar {
-    left: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

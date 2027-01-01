@@ -15,12 +15,14 @@
   // win = はじいたかどうかを見る時間（ミリ秒）、go = そのあいだに動いた長さ（画面の点）、near = はじき始めたとみなす長さ、fast = 速さ（点/ミリ秒）の [おそい, 速い]、rest = 指が止まったとみなす速さ、r = スティックの半径
   const READ = { win: 80, go: 24, near: 7, fast: [0.45, 2.3], rest: 0.12, r: 50 };
 
+  // 指のあとの矢印（画面の点）：lead = 指より前に出す長さ、head・wide = 矢じりの長さと幅の半分、neck = 軸の太さの半分
+  const ARROW = { lead: 24, head: 32, wide: 21, neck: 7 };
+
   const box = $('#touch');
   const base = $('#fstick'),
     nub = base.firstElementChild;
   const svg = $('#swipe'),
-    line = svg.firstElementChild,
-    head = svg.lastElementChild;
+    line = svg.firstElementChild;
   const word = $('#swipe-t');
   const fingers = new Map();
   let move = null; // スティックの指
@@ -42,6 +44,7 @@
       try {
         localStorage.setItem(KEY, on ? 'slide' : 'button');
       } catch (e) {}
+    Game.size();
     clear();
   }
 
@@ -281,16 +284,22 @@
     const on = !!o && d > 12;
     svg.style.opacity = on ? (f.gone ? f.gone / 0.22 : 1) : 0;
     if (on) {
-      const a = Math.atan2(f.y - f.y0, f.x - f.x0),
-        w = 13,
-        c = Math.cos(a),
-        s = Math.sin(a);
+      // 矢印：もとは細く、先は指より少し前に出す（指にかくれないように）
+      const c = (f.x - f.x0) / d,
+        s = (f.y - f.y0) / d,
+        L = d + ARROW.lead,
+        h = Math.min(ARROW.head, L * 0.55),
+        k = h / ARROW.head,
+        at = (u, v) => `${(f.x0 + c * u - s * v).toFixed(1)} ${(f.y0 + s * u + c * v).toFixed(1)}`,
+        half = [
+          [0, 2],
+          [L - h, ARROW.neck * k],
+          [L - h - 3 * k, ARROW.wide * k],
+        ];
       line.setAttribute(
         'd',
-        `M${f.x0} ${f.y0}L${f.x - s * w * 0.5} ${f.y + c * w * 0.5}L${f.x + s * w * 0.5} ${f.y - c * w * 0.5}Z`
+        `M${[...half.map(([u, v]) => at(u, v)), at(L, 0), ...half.reverse().map(([u, v]) => at(u, -v))].join('L')}Z`
       );
-      head.setAttribute('cx', f.x);
-      head.setAttribute('cy', f.y);
       svg.classList.toggle('dn', o.up < 0);
     }
     const t = toss
@@ -349,7 +358,7 @@
     if (m.onFoot(m.next) && n >= 0 && new_('walk') && !m.inReach()) return '円まで走る';
     if (m.mini) return m.count < 4 && m.beat() ? '光ったらタップ' : '';
     if (n === 0) return new_('recv') && m.beat() ? '光ったらタップ' : '';
-    if (m.mayPick()) return new_('jump') ? '◀ ロール　▶ シザース' : '';
+    if (m.mayPick()) return new_('jump') ? '← ロール　→ シザース' : '';
     if (n === 1 && !m.arm && !(m.feed && m.drill === 'block'))
       return new_('toss') ? (flow.board() && Game.isQuick() ? '↑ 短くはじく' : '↑ 上へスライドでトス') : '';
     if (n === 2 && m.beat())
@@ -369,7 +378,7 @@
     return '';
   }
 
-  // 下の帯の案内：いまできること。[しるし, 言葉]。まだの場面は、うすく出しておく
+  // 下の案内：いまできること。[しるし, 言葉]。まだの場面は、うすく出しておく
   const DOCK = {
     throw: [['●', '投げる']],
     serve: [
@@ -387,12 +396,13 @@
       ['↓', 'フェイント'],
     ],
     jump: [
-      ['◀', 'ロール'],
-      ['▶', 'シザース'],
+      ['←', 'ロール'],
+      ['→', 'シザース'],
     ],
     block: [['↑', 'ブロック']],
   };
   const dock = $('#dock p');
+  const deck = dock.parentNode;
   let shown = '';
   function drawDock() {
     if (LITE === false && innerWidth > 600) return;
@@ -419,6 +429,8 @@
               : '',
       now = k && (n >= 0 || (mine && m.phase !== 'rally') || (k === 'block' && m.touch.n === 2)),
       key = k + now + self.TakrawLang.now;
+    // 点のあとの喜びの場面では、案内をしまう
+    deck.classList.toggle('off', m.phase === 'dead');
     if (!k || key === shown) return;
     shown = key;
     dock.className = now ? '' : 'no';
@@ -432,6 +444,7 @@
   }
 
   document.body.classList.toggle('slide', Game.slide);
+  Game.size(); // 下へ広げる高さが、ここで決まる
 
   Object.assign(Game, { setSlide, drawDock, drawSwipe, guide, used, flickPad: pad, clearTouch: clear });
 })();
