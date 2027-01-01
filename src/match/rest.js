@@ -48,12 +48,8 @@
         Q.t += DT;
         const there = this.all.every(p => hlen(sub(p.goal, p.p)) < 0.2);
         if (!Q.on && ((there && Q.t > 0.4) || Q.t > REST.most)) Q.on = Q.t;
-        for (const p of this.all) {
-          const d = flat(sub(p.goal, p.p));
-
-          // もどるときは歩く向き、着いたらネットのほうへふり返る
-          p.faceT = yawOf(!Q.on && hlen(d) > 0.35 ? d : V(-p.side, 0, 0));
-        }
+        // もどるときは歩く向き、着くころにネットのほうへふり返る（match/heading.js）
+        for (const p of this.all) p.faceT = yawOf(V(-p.side, 0, 0));
         if (Q.on && Q.t - Q.on > REST.turn) this.pats();
         if (Q.on && Q.t - Q.on > REST.turn + REST.touch) this.restEnd();
       }

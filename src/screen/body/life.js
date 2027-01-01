@@ -4,7 +4,7 @@
   const { HZ, GATHER, PAUSE } = self.Takraw;
   const LifeKit = self.TakrawLife;
   const { Mood, FACE } = LifeKit; // screen/body/mood.js
-  const { TAU, clamp, smooth, ease, damp, add, sub, dot, len, mix, cross, norm, perp } = LifeKit; // screen/body/life-math.js
+  const { TAU, clamp, smooth, ease, damp, add, sub, dot, len, mix, cross, norm, perp, kneeOf } = LifeKit; // screen/body/life-math.js
   const { UP, spin, get, put, yaw, wrap, TOP, DIRS, SIDE } = LifeKit; // screen/body/life-math.js
 
   // ---- しぐさ：体の向き（外 o・上 u・前 f）に対する手首の位置、ひじを張る向き、手の向き、親指の向き、指の曲げ ----
@@ -310,7 +310,7 @@
             D = len(d),
             n = [d[0] / D, d[1] / D, d[2] / D],
             x = clamp((l.T * l.T - l.S * l.S + D * D) / (2 * D), -l.T, l.T),
-            pole = perp(sub(l.k, l.h), norm(sub(l.a, l.h))),
+            pole = kneeOf(sub(l.k, l.h), norm(sub(l.a, l.h)), fwd),
             kd = perp(pole, n);
           put(F, 'hip' + l.c, l.n);
           put(F, 'kne' + l.c, add(add(l.n, n, x), kd, Math.sqrt(Math.max(0, l.T * l.T - x * x))));

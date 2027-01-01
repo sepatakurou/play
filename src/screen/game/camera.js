@@ -44,6 +44,25 @@
       : { x: 0, y: 0, w: Game.W, h: Math.max(120, r.top + 8) };
   };
 
+  // カメラの追いかけ方：ねらいが急に変わっても、動き出しも止まりぎわもなめらかに（速さを持ちこして近づく）
+  const vPos = new T3.Vector3(),
+    vLook = new T3.Vector3();
+  function follow(c, v, to, rate, dt) {
+    if (!Game.camInit) {
+      c.copy(to);
+      v.set(0, 0, 0);
+      return;
+    }
+    const w = 2 * rate,
+      e = Math.exp(-w * dt);
+    for (const i of ['x', 'y', 'z']) {
+      const d = c[i] - to[i],
+        q = v[i] + d * w;
+      c[i] = to[i] + (d + q * dt) * e;
+      v[i] = (v[i] - q * w * dt) * e;
+    }
+  }
+
   function camera(dt) {
     // 記録のシェアに使う写真（photo.js）は、決めた所から写す
     if (Game.snap) return Game.snap();
@@ -197,25 +216,17 @@
       V.was = V.cut;
     }
     Game.glide = Math.max(0, Game.glide - dt);
-    const k = Game.camInit
-      ? 1 -
-        Math.exp(
-          -dt *
-            (V
-              ? 12
-              : Z || R
-                ? 4
-                : M || U
-                  ? 1.6
-                  : Game.glide > 0
-                    ? 1.7 + (2.2 - Game.glide) * 0.6
-                    : big
-                      ? 4 + 5 * Game.cineAt()
-                      : 4)
-        )
-      : 1;
-    cPos.lerp(A, Math.max(k, punch * 0.35));
-    cLook.lerp(B, Math.max(k, punch * 0.35));
+    const rate = V
+      ? 12
+      : Z || R
+        ? 4
+        : M || U
+          ? 1.6
+          : Game.glide > 0
+            ? 1.7 + (2.2 - Game.glide) * 0.6
+            : Math.max(big ? 4 + 5 * Game.cineAt() : 4, punch * 13);
+    follow(cPos, vPos, A, rate, dt);
+    follow(cLook, vLook, B, rate, dt);
     Game.camInit = true;
     Game.kick *= Math.exp(-dt * 7);
     // 当たった瞬間に、画角をしぼって少しだけ寄る。画面はゆらさない（ゆれは試して、なしに決まった）

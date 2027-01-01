@@ -163,7 +163,8 @@
     else hud();
     contact.set(men, ball);
     Look.FL.uOn.value = 0;
-    gl.shadowMap.autoUpdate = true;
+    // 重いスマホでは、影を2コマに1回だけ描き直す
+    gl.shadowMap.autoUpdate = !(LITE && Game.qn > 1 && (Game.odd = !Game.odd));
     if (Game.fx > 1 && Game.at === 'hall') {
       mirror.draw(cam);
       gl.shadowMap.autoUpdate = false;

@@ -23,6 +23,12 @@
     return [a[0] / l, a[1] / l, a[2] / l];
   };
   const perp = (a, n) => norm(add(a, n, -dot(a, n)));
+  // ひざの向き：腰から足首への線（n）に対して、ひざがどちらへ出ているか。脚が伸びきりに近いと向きが決まらず裏返るので、前（f）を足して支える
+  const kneeOf = (k, n, f) => {
+    const r = add(k, n, -dot(k, n)),
+      q = 1 - Math.min(1, len(r) / 0.1);
+    return norm(add(r, add(f, n, -dot(f, n)), 0.08 * q));
+  };
   const UP = [0, 1, 0];
   const spin = (v, n, a) => {
     const c = Math.cos(a),
@@ -65,6 +71,7 @@
     cross,
     norm,
     perp,
+    kneeOf,
     UP,
     spin,
     get,

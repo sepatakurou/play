@@ -4,7 +4,7 @@
   'use strict';
   const { ANK, HIPW, THIGH, SHIN, REACH, ARM, FORE } = self.Takraw; // core/constants.js
   const LifeKit = self.TakrawLife;
-  const { UP, SIDE, clamp, ease, add, sub, dot, len, mix, norm, perp, spin, cross, get, put } = LifeKit; // screen/body/life-math.js
+  const { UP, SIDE, clamp, ease, add, sub, len, mix, norm, perp, kneeOf, spin, cross, get, put } = LifeKit; // screen/body/life-math.js
 
   // 動きの表の1つ1つ。キーは [秒, 値…]。書いていないものは、ふつうに立った形のまま
   // T = 長さ、hop = [[とぶ秒, 高さ m]]、end = もどるのにかける秒、rest = 試合に負けたとき、そのまま止まる所の秒
@@ -145,7 +145,7 @@
           this.t = this.w = this.age = 0;
           this.off = false;
           this.yaw = p.yaw;
-          this.spin = 0;
+          this.spin = this.to = 0;
         }
       }
       if (!this.f) return;
@@ -165,8 +165,10 @@
       }
       // 足もとと体の向きは、計算した選手についていく。at があれば、そちらへ体を回し、終わる前にもどす
       const go = ease(clamp(this.age / TURN, 0, 1)) * ease(clamp((F.T - this.t) / TURN, 0, 1)),
-        to = at ? wrap(Math.atan2(at.p.z - p.p.z, at.p.x - p.p.x) - p.yaw) : 0,
+        // 相手が真うしろにいても、回る向きは途中で入れかえない
+        to = at ? this.to + wrap(Math.atan2(at.p.z - p.p.z, at.p.x - p.p.x) - p.yaw - this.to) : 0,
         yaw = p.yaw + to * go;
+      this.to = to;
       this.spin +=
         (Math.min(1, Math.abs(wrap(yaw - this.yaw)) / dt / 4) - this.spin) * (1 - Math.exp(-dt * 14));
       this.yaw = yaw;
@@ -333,7 +335,7 @@
             )
           ),
           nn = norm(sub(ak, hp)),
-          [K, A] = bend(hp, ak, THIGH, SHIN, norm(mix(perp(kn, nn), perp(pole, nn), q)), REACH + 0.006);
+          [K, A] = bend(hp, ak, THIGH, SHIN, norm(mix(kneeOf(kn, nn, f), perp(pole, nn), q)), REACH + 0.006);
         set('hip' + c, hp);
         set('kne' + c, K);
         set('ank' + c, A);

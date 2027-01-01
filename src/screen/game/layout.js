@@ -17,13 +17,17 @@
   Game.low = 0;
   Game.fine = 1; // 画質（quality.js）。端末の最高を1として
 
+  const DOTS = 3.2e6; // スマホ・タブレットで描く点の数の上限。スマホは全部この下で、大きなタブレットだけ少し粗くなる
+
   function size() {
     Game.W = stage.clientWidth;
     Game.H = stage.clientHeight;
     // 広げたぶんだけ描く点をほんの少し粗くして、スマホの重さを変えない
     if (LITE)
       gl.setPixelRatio(
-        Math.min(devicePixelRatio || 1, 2) * Game.fine * Math.sqrt(Math.max(0.5, 1 - under() / Game.H))
+        Math.min(devicePixelRatio || 1, 2, Math.sqrt(DOTS / (Game.W * Game.H))) *
+          Game.fine *
+          Math.sqrt(Math.max(0.5, 1 - under() / Game.H))
       );
     // 横向きのスマホでは、コートの絵の左に操作の柱がある
     Game.ox = stage.offsetLeft;
