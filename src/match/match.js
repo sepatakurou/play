@@ -16,6 +16,8 @@
   class Match {
     constructor(o = {}) {
       this.k = 0;
+      // 1チームの人数（2人と1人は match/few.js）
+      this.size = o.size || 3;
       this.seed = o.seed || 11;
       this.level = o.level ?? 0;
       this.human = !!o.human;
@@ -48,6 +50,9 @@
       this.touch = { side: 0, n: 0, last: null };
       this.team = [0, 1].map(s => [0, 1, 2].map(r => new Player(this, s ? 1 : -1, r)));
       this.all = [...this.team[0], ...this.team[1]];
+      // 画面の並び（いつも6人。出ない人がいるときは、all より多い）
+      this.six = this.all;
+      this.lineup();
       this.stick = V();
       this.dash = false;
       this.arm = null;
@@ -109,14 +114,48 @@
       this.rollThrow();
       this.stats.rally = 0;
       const s = this.server;
-      this.feeder = this.man(s, 'A');
-      this.srv = this.team[s][0];
+      this.roles(s);
       this.user = s === 0 ? this.team[0][0] : this.team[0][0];
       this.places();
       if (rest) this.restStart();
       this.faces();
       this.ball = newBall(this.held());
       this.path = null;
+    }
+
+    lineup() {}
+
+    // サーブを打つ人と、投げる人
+    roles(s) {
+      this.feeder = this.man(s, 'A');
+      this.srv = this.team[s][0];
+    }
+
+    // サーブを打つ所（ネットから、まん中から）と、投げた球が手を離れる所
+    serveX() {
+      return SERVE_X;
+    }
+
+    serveZ() {
+      return -0.1;
+    }
+
+    handAt() {
+      const sd = this.server ? 1 : -1;
+      return V(sd * SERVE.hand.x, SERVE.hand.y, -sd * SERVE.hand.z);
+    }
+
+    // サーブの前に、打つ人が向くほう
+    serveYaw(sd) {
+      return yawOf(V(-sd * 0.3, 0, -sd * 0.95));
+    }
+
+    // はじめに受けた人によって、役を入れかえる（ダブルスだけ）
+    share() {}
+
+    // 画面に出す人
+    seen(i) {
+      return this.all.includes(this.six[i]);
     }
 
     // サーブまでのあいだ、どこを見るか：投げる人はサーバー、サーバーは横向きの構え、ほかの人はネットの向こう
@@ -128,7 +167,7 @@
           p === F
             ? yawOf(flat(sub(S.p, p.p)))
             : p === S && !this.feed && !p.sty('sv')
-              ? yawOf(V(-p.side * 0.3, 0, -p.side * 0.95))
+              ? this.serveYaw(p.side)
               : yawOf(V(-p.side - p.p.x, 0, p.p.z * -0.5));
     }
 
@@ -188,7 +227,7 @@
     }
 
     man(s, job) {
-      return this.team[s].find(p => p.job === job);
+      return this.team[s].find(p => p.job === job) || this.team[s][0];
     }
 
     go(p, g, top) {
@@ -370,7 +409,7 @@
         } else if (p.act && p.act.ready && this.phase !== 'hold' && this.phase !== 'throw') p.act = null;
       }
       if (this.phase === 'hold') {
-        if (!this.feed) this.srv.faceT = yawOf(V(-sd * 0.3, 0, -sd * 0.95));
+        if (!this.feed) this.srv.faceT = this.serveYaw(sd);
         if (this.t > (this.feed ? 0.5 : 0.8 + this.hush) && (this.feed || !(this.human && S === 0))) {
           const L = this.lvl(S);
           this.startServe(
@@ -384,7 +423,7 @@
 
       // 手で投げ上げる
       if (this.phase === 'throw' && !this.released) {
-        if (!this.feed) this.srv.faceT = yawOf(V(-sd * 0.3, 0, -sd * 0.95));
+        if (!this.feed) this.srv.faceT = this.serveYaw(sd);
         const h = this.held(),
           v = this.hp ? sub(h, this.hp) : V();
         this.hp = h;

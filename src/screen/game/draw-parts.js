@@ -47,7 +47,7 @@
 
   function circle(dt) {
     const w0 = Game.m.won ? 3 : 0,
-      T = Game.m.all.slice(w0, w0 + 3),
+      T = Game.m.six.slice(w0, w0 + 3),
       on = !!Game.m.ring && Game.m.final && Game.m.phase === 'dead',
       c = [T[0].side * 2.9, 0];
     const O = [0, 1, 2].sort(
@@ -105,7 +105,7 @@
     const m = Game.m,
       N = m.nest,
       w0 = m.won ? 3 : 0,
-      T = m.all.slice(w0, w0 + 3),
+      T = m.six.slice(w0, w0 + 3),
       ok = p =>
         !!N &&
         m.phase === 'dead' &&

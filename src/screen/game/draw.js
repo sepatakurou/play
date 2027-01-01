@@ -79,10 +79,10 @@
       V = Game.film /* 得点のリプレイ */,
       sd = V ? dt * V.rate : M ? dt * M.rate : st.hold ? dt : dt * st.speed;
     men.forEach((f, i) => {
-      const p = Game.m.all[i],
+      const p = Game.m.six[i],
         F = V ? Game.filmPose(i, bufs[i]) : mixTo(p.old, 0, p.cur, 0, t, bufs[i]),
         L = lives[i];
-      if (Game.m.mini === 'ground' && !Game.m.seen(i)) return;
+      if (!Game.m.seen(i)) return;
       if (V) L.hov = null;
       else if (!st.plain && !(M && M.slow)) {
         L.tick(Game.m, p, sd);
@@ -96,11 +96,11 @@
       stack(sd);
     }
     men.forEach((f, i) => {
-      const p = Game.m.all[i],
+      const p = Game.m.six[i],
         F = bufs[i],
         L = lives[i],
         s = softs[i];
-      f.g.visible = Game.m.mini === 'ground' ? Game.m.seen(i) : i < 3 || !M || M.foes;
+      f.g.visible = Game.m.seen(i) && (i < 3 || !M || M.foes);
       if (!f.g.visible) return;
       Human.unit(F, f.tall);
       s.tick(F, sd);

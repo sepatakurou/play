@@ -33,6 +33,8 @@
   Play.hurry = false;
   Play.tight = false;
   Play.brink = [];
+  // 1チームの人数：3 = レグ、2 = ダブルス、1 = シングルス（大会と練習は、いつも3）
+  Play.size = 3;
 
   // いまの練習 { id, k, step, n, ok, run, own, end, show }。show = 速攻のお手本を見せているところ
   Play.D = null;

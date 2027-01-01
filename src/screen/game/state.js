@@ -34,7 +34,9 @@
   function fresh(human, goal = 15, drill = null, steady = 0) {
     Game.endFilm?.();
     const C = human && !drill ? Play.C : null; // 大会の試合（screen/cup.js）
-    Game.m = new ({ rush: S.Rush, ground: S.Ground }[drill] || S.Match)({
+    const size = human && !drill && !C ? Play.size || 3 : 3;
+    Game.m = new ({ rush: S.Rush, ground: S.Ground }[drill] || (size < 3 ? S.Few : S.Match))({
+      size,
       seed: (Date.now() & 0xffff) + 3,
       level: human ? (C ? C.level : st.level) : 1,
       human,
@@ -46,7 +48,7 @@
     Game.pend = null;
     Game.m.flicks = human && !!Game.slide;
     Game.m.goalPts = human ? goal : 1e9;
-    if (human) Game.m.team[0].forEach((p, i) => (p.ab = Wear.power(i)));
+    if (human) Game.m.six.slice(0, 3).forEach((p, i) => (p.ab = Wear.power(i)));
     Game.foes(C); // screen/game/rivals.js
     paint();
   }

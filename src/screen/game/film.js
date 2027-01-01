@@ -70,7 +70,7 @@
   // 流し始めてよいか：決めた人の喜びを、ひととおり見せてから
   function ready(m) {
     const over = m.t - FILM.wait[m.big || 0],
-      { f, t } = Game.lives[m.all.indexOf(m.star())].mood;
+      { f, t } = Game.lives[m.six.indexOf(m.star())].mood;
     return over > 0 && (!f || t > FILM.show || over > FILM.most);
   }
 
@@ -91,7 +91,7 @@
     plan.rec = {
       k0,
       N,
-      men: m.all.map(p => cut(p.ring, FRAME)),
+      men: m.six.map(p => cut(p.ring, FRAME)),
       ball: cut(m.bring, 7),
     };
   }
@@ -138,7 +138,7 @@
   function start() {
     const e = plan.e,
       c = plan.rec,
-      man = plan.m.all.indexOf(e.p);
+      man = plan.m.six.indexOf(e.p);
     Game.film = {
       ...c,
       e,

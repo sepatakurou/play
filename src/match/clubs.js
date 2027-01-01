@@ -149,7 +149,9 @@
     const L = levelOf(club, level),
       mine = m.lvl;
     m.lvl = side => (side ? L : mine.call(m, side));
-    powerOf(club, level).forEach((ab, i) => (m.man(1, JOB[i]).ab = ab));
+    powerOf(club, level).forEach(
+      (ab, i) => m.six.find(p => p.side > 0 && p.job === JOB[i]) && (m.man(1, JOB[i]).ab = ab)
+    );
   };
 
   Object.assign(Takraw, { CLUBS, levelOf, starsOf, enter });

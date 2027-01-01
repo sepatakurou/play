@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { addMethods, Match } = Takraw;
-  const { HZ, DT, R, CL, CW, SERVE_X, netTop } = Takraw; // core/constants.js
+  const { HZ, DT, R, CL, CW, netTop } = Takraw; // core/constants.js
   const { V, add, UP, rightOf, clamp, lerp, smooth } = Takraw; // core/math.js
   const { ballStep, solveTo, arcTime } = Takraw; // core/ball.js
   const { SZONE, DZONE, SERVE, aimStep } = Takraw; // match/settings.js
@@ -97,7 +97,7 @@
         const sd = this.server ? 1 : -1,
           f = V(-sd, 0, 0),
           out = rightOf(f),
-          c = V(sd * SERVE_X, 0, -0.1),
+          c = V(sd * this.serveX(), 0, this.serveZ()),
           X = this.srv && this.srv.sty('sv'),
           a = X ? X.at : [0.54, 0.18, 1.93];
         return add(
@@ -129,8 +129,7 @@
 
       // 投げの腕が動き出した：球が足に来る時刻（due）と、そのときの球の速さ（fall）を先に決める。低い球では、手を離れる前から蹴る準備に入る
       planThrow(wait) {
-        const sd = this.server ? 1 : -1,
-          from = V(sd * SERVE.hand.x, SERVE.hand.y, -sd * SERVE.hand.z),
+        const from = this.handAt(),
           to = this.serveSpot(),
           n = Math.round((this.throwTime(from.y, to.y) + wait) * HZ),
           fly = n - Math.round(wait * HZ),

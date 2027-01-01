@@ -62,7 +62,7 @@
             ? S.thighGap(v('hip' + c, i), v('kne' + c, i), B)
             : S.footGap(v('ank' + c, i), v('a' + c, i), v('u' + c, i), B));
     }
-    Game.replay = { a, b, g, ev, N, pre, man: Game.m.all.indexOf(ev.p) };
+    Game.replay = { a, b, g, ev, N, pre, man: Game.m.six.indexOf(ev.p) };
     Game.rt = 0;
     Game.hand = 0;
     Game.shown = 0;

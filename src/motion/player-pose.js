@@ -34,7 +34,10 @@
           ze = Z ? smooth(Z.c) : 0,
           zk = n =>
             Z.r === null ? THS[n].map((v, i) => lerp(v, THROW[n][0][1][i], ze)) : keyAt(THROW[n], Z.r),
-          zD = Z ? zw * (Z.r === null ? ze : keyAt(THROW.D, Z.r + 0.05)[0]) : 0;
+          // しゃがむ深さ。自分で投げて打つ人（2対2・1対1）は、ひざを軽く曲げるだけ
+          zD = Z
+            ? zw * (Z.r === null ? ze : keyAt(THROW.D, Z.r + 0.05)[0]) * (this.m.srv === this ? 0.3 : 1)
+            : 0;
         if (air) {
           const t = (k - A.kj) * DT;
           this.pelY = A.y0 + A.vy * t - (G * t * t) / 2;
@@ -248,8 +251,13 @@
         let che = add(pel, bn > 0 ? norm(add(up, B.u, bn)) : low, 0.27),
           nec = add(che, up, 0.235);
 
-        // 投げる人は、投げ上げるまでサーバーを見る
-        const wl = Z && !(Z.r > -0.15 && Z.r !== null) && this.m.srv ? this.m.srv.heaP : this.look,
+        // 投げる人は、投げ上げるまでサーバーを見る（自分で投げて打つ人は、ネットの向こうを見る）
+        const wl =
+            Z && !(Z.r > -0.15 && Z.r !== null) && this.m.srv
+              ? this.m.srv === this
+                ? V(this.side * -3, 1.4, 0)
+                : this.m.srv.heaP
+              : this.look,
           lk = norm(sub(wl, add(nec, UP, 0.13))),
           tilt =
             A && A.G
