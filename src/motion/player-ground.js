@@ -7,6 +7,10 @@
   const { lerp, smooth, wrap, herm1, herm, keyAt, inWay, qdot, quatOf, frameOf } = Takraw; // core/math.js
   const { capAt } = Takraw; // motion/touch.js
   const { turnMix } = Takraw; // motion/turn.js
+  const { DRAG } = Takraw; // motion/gait.js
+
+  // 技に入るときに、体を回す速さの目安（ラジアン/秒）
+  const SPIN = 11;
 
   addMethods(
     Player,
@@ -27,7 +31,12 @@
           T = (A.kc - A.k0) * DT,
           d = sub(this.p, add(add(A.rootC, A.out, q[0]), A.f, q[1]));
         A.off = { d: flat(d), v: flat(this.v), T, u: mul(flat(d), -0.22 / T) };
-        A.w1 = Math.max(12, Math.min(Math.round(G.mix * HZ), Math.round((A.kc - A.kw) * 0.75)));
+        // w1 = 立った姿勢から技の形へ移る長さ。大きく向きを変えるときは、長くとって体を急に回さない
+        A.w1 = Math.max(
+          12,
+          Math.min(Math.round(G.mix * HZ), Math.round((A.kc - A.kw) * 0.75)),
+          Math.min(Math.round(((Math.abs(A.dYaw) * 1.5) / SPIN) * HZ), Math.round((A.kc - A.kw) * 0.86))
+        );
         A.kp =
           A.kw +
           Math.round(
@@ -338,7 +347,14 @@
           }
         }
         if (A.keep && G.fit) pos = add(pos, (A.df ??= sub(F.pos, pos)), this.fitIn(A, k));
-        pos.y = Math.max(ANK, pos.y);
+        // 走りながら受けるとき、後ろに残った足を床に引きずらない。当たる前には、もとの道すじへもどす
+        let low = ANK;
+        if (A.type !== 'serve' && t < 0) {
+          const go = clamp((hlen(sub(pos, F.prev)) * HZ - DRAG.from) * DRAG.up, 0, DRAG.most);
+          F.cl = (F.cl || 0) + (go - (F.cl || 0)) * 45 * DT;
+          low += F.cl * smooth(-t / 0.08);
+        }
+        pos.y = Math.max(low, pos.y);
         F.ex = 0;
         // 当たる少し前から振り抜くまで、ひざを伸ばしきる
         if (G.st) {
