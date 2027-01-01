@@ -17,8 +17,20 @@
   // いま流しているもの { k0, N, men, ball, rec, hit = 打った時, fall = 落ちた時, end, q = いまの位置（いちばん前から数えた歩数）, line = ライン際の判定, hold = 止めて見せる残り秒 }
   Game.film = null;
 
-  // keep = 得点の何秒後に記録を写すか、wait = 何秒後に流し始めるか、pre = 打つ何秒前から、slow・fly = 打つ前後と、飛んでいるあいだの速さ、near = ラインからこれより近ければ判定を見せる（m）、zoom = 判定のゆっくり、stop = 判定で止める秒数
-  const FILM = { keep: 0.22, wait: 0.95, pre: 0.42, slow: 0.36, fly: 0.6, near: 0.2, zoom: 0.13, stop: 1 };
+  // keep = 得点の何秒後に記録を写すか、wait = 何秒後に流し始めるか（点の重さごと。喜びを見せてから）、show = 決めた人の喜びを、少なくとも何秒見せるか（most 秒までのばす）、back = もどったとき、点から何秒たったことにするか、pre = 打つ何秒前から、slow・fly = 打つ前後と、飛んでいるあいだの速さ、near = ラインからこれより近ければ判定を見せる（m）、zoom = 判定のゆっくり、stop = 判定で止める秒数
+  const FILM = {
+    keep: 0.22,
+    wait: [1.5, 1.9, 2.75],
+    show: 1.05,
+    most: 0.4,
+    back: 2.15,
+    pre: 0.42,
+    slow: 0.36,
+    fly: 0.6,
+    near: 0.2,
+    zoom: 0.13,
+    stop: 1,
+  };
 
   let shot = null, // 直前の決め手になりそうな一打
     plan = null, // これから流すもの
@@ -53,6 +65,13 @@
       if (e.over || !shot || m.k - shot.k > 1.45 * HZ || !(good || line)) return;
       plan = { e: shot, k: m.k, line, m };
     }
+  }
+
+  // 流し始めてよいか：決めた人の喜びを、ひととおり見せてから
+  function ready(m) {
+    const over = m.t - FILM.wait[m.big || 0],
+      { f, t } = Game.lives[m.all.indexOf(m.star())].mood;
+    return over > 0 && (!f || t > FILM.show || over > FILM.most);
   }
 
   // 記録を写す
@@ -152,8 +171,9 @@
     Game.camInit = false;
     mark.visible = false;
     document.body.classList.remove('film');
-    // もどったら、間をおかずに次のプレーへ
-    if (Game.m.phase === 'dead' && !Game.m.big) Game.m.t = Math.max(Game.m.t, 1.5);
+    // 喜びと悔しさは、流す前に見せたので、もどったら間をおかずに次のプレーへ
+    Game.lives.forEach(l => l.mood.cut());
+    if (Game.m.phase === 'dead' && !Game.m.big) Game.m.t = Math.max(Game.m.t, FILM.back);
   }
 
   // さわって飛ばす。流していたら true
@@ -168,7 +188,7 @@
     if (plan) {
       if (plan.m !== Game.m || Game.m.phase !== 'dead') plan = null;
       else if (!plan.rec && Game.m.t > FILM.keep) keep();
-      else if (plan.rec && Game.m.t > FILM.wait) start();
+      else if (plan.rec && ready(Game.m)) start();
     }
     const F = Game.film;
     if (!F) return false;
@@ -264,7 +284,7 @@
   scene.add(mark);
 
   Object.assign(Game, {
-    replaying: () => !!plan || !!Game.film || filmed,
+    replaying: () => !!Game.film || filmed, // 流しているか、もう流したか
     watch,
     project,
     cut,

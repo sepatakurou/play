@@ -9,6 +9,7 @@
   const { V, clamp, smooth, BONES, B } = Human; // screen/body/bones.js
   const { TMP, Rig } = Human; // screen/body/rig.js
   const { D, arr, posOf, wait, TX, KITS, shared, geo, KITG, skinGeo } = Human; // screen/body/model.js
+  const { brows, faceSkin, faceHair } = Human; // screen/body/face.js
   const { HEADS, head, TONE, CAST, HEA0, manes, INV } = Human; // screen/body/heads.js
 
   // 布：遅れてついてくる分だけずらし（体のほうへは少しだけ）、細かい波を重ね、波の傾きを光の向きにも反映する
@@ -28,6 +29,12 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
         '#include <skinning_vertex>\nvRib = position.y - 1.6735 - .16 * position.z;'
       ));
   const TIE = 'float tie = uBand.a * smoothstep( .0145, .0125, abs( vRib ) );';
+
+  // もとの6人の髪
+  const hairGeo = j => {
+    const p = posOf(`hair${j}.p`);
+    return geo({ ...shared('hair' + j), fb: brows(p, D.eyes[j][0][1]) }, p, arr(`hair${j}.n`));
+  };
 
   class Figure {
     constructor(scene, kit, num, k, lite) {
@@ -61,6 +68,7 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       this.muL = { value: new T3.Vector4() };
       this.muR = { value: new T3.Vector4() };
       this.band = { value: new T3.Vector4() };
+      this.face = { value: new T3.Vector4() }; // 表情（face.js）
       this.wrapc = { value: new T3.Color() };
       const skin = new T3.MeshStandardMaterial({
           map: TX.skin,
@@ -74,6 +82,8 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       }
       skin.onBeforeCompile = s => {
         Look.skin(s, lite);
+        faceSkin(s);
+        s.uniforms.uFace = this.face;
         s.uniforms.uML = this.muL;
         s.uniforms.uMR = this.muR;
         s.uniforms.uBand = this.band;
@@ -132,6 +142,8 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       // 毛先をなめらかに
       hair.onBeforeCompile = s => {
         Look.hair(s);
+        faceHair(s);
+        s.uniforms.uFace = this.face;
         s.uniforms.uBand = this.band;
         ribbon(s);
         s.fragmentShader = s.fragmentShader
@@ -155,7 +167,7 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
           ? head({ ...own, hair: j, mix: [0, 1, 2, 3, 4, 5].map(n => +(n === j)) })
           : {
               skin: skinGeo(j, undefined, undefined, own.wrap),
-              hair: geo(shared('hair' + j), posOf(`hair${j}.p`), arr(`hair${j}.n`)),
+              hair: hairGeo(j),
               eyes: D.eyes[j],
             };
       this.skin = add(G.skin, skin);

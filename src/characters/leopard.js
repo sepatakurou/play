@@ -12,6 +12,7 @@
     soon: true,
     ab: [6, 9, 4, 8, 3],
     job: 'S',
+    joy: 'leopard',
     show: ['serve'],
     look: {
       tall: 0.985,

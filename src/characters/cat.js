@@ -12,6 +12,7 @@
     price: 800,
     ab: [4, 4, 9, 7, 4],
     job: 'S',
+    joy: 'cat',
     show: ['inside', 'dink'],
     look: {
       tall: 0.965,

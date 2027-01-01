@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const T3 = self.THREE;
-  const { clamp, smooth, lerp } = self.Takraw; // core/math.js
+  const { clamp, smooth, lerp, IDX } = self.Takraw; // core/math.js、motion/skeleton.js
   const Game = self.TakrawGame;
   if (!Game.gl) return;
 
@@ -215,15 +215,14 @@
     return lerp(fov, by(S.fov) - by(S.grip) * grip + wide, w);
   }
 
-  // ---- 点のあと：リプレイがないときは、自分のチームの1人（最後にさわった人）を、顔のほうから大きく写す。間の長さは変えない ----
-  // from = 得点の何秒後に切りかえるか、far = その人からの距離、turn = ゆっくり回りこむ速さ
-  const AFTER = { from: 0.6, far: [2.9, 3.1], up: [1.25, 1.3], fov: [44, 50], turn: 0.09 };
+  // ---- 点のあと（リプレイの前）：自分のチームの1人を、顔のほうから大きく写す。間の長さは変えない ----
+  // from = 得点の何秒後に切りかえるか、far = その人からの距離、turn = ゆっくり回りこむ速さ、head = ふつうに立ったときの頭の高さ
+  const AFTER = { from: 0.6, far: [2.9, 3.1], up: [1.25, 1.3], fov: [44, 50], turn: 0.09, head: 1.6 };
   let face = null; // いま写している人と、向き
   function pickFace(m) {
-    const p = (m.by && m.by[0]) || m.user,
-      x = -3.3 - p.p.x,
-      z = -p.p.z,
-      a0 = Math.hypot(x, z) < 0.9 ? 0 : Math.atan2(z, x);
+    // 得点なら決めた人、失点なら最後にさわった人。これから向くほうの正面から
+    const p = (m.won ? m.by && m.by[0] : m.star()) || m.user,
+      a0 = p.faceT ?? p.yaw;
     let b = null;
     for (const t of [0.35, -0.35, 0.8, -0.8, 1.25, -1.25, 1.7, -1.7]) {
       const a = a0 + t,
@@ -266,8 +265,13 @@
       { p } = face.p,
       a = face.a + face.s * (m.t - AFTER.from) * AFTER.turn,
       d = by(AFTER.far);
-    A.set(p.x + Math.cos(a) * d, by(AFTER.up), p.z + Math.sin(a) * d);
-    B.set(p.x, lerp(1.2, 1.3, v), p.z);
+    // しゃがんだら下へ、とんだら上へ、頭の高さを追う
+    const head = Game.bufs[m.all.indexOf(face.p)][IDX.hea + 1],
+      y = clamp((head - AFTER.head) * 0.72, -0.56, 0.28);
+    if (face.y === undefined) face.y = y;
+    face.y += (y - face.y) * (1 - Math.exp(-dt * 9));
+    A.set(p.x + Math.cos(a) * d, by(AFTER.up) + face.y * 0.5, p.z + Math.sin(a) * d);
+    B.set(p.x, lerp(1.2, 1.3, v) + face.y, p.z);
     return by(AFTER.fov);
   }
 

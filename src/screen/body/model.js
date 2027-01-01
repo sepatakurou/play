@@ -64,8 +64,8 @@
         true
       )
     );
-    if (s.mu) g.setAttribute('mu', s.mu);
-    if (s.hl) g.setAttribute('hl', s.hl);
+    // mu = 筋肉、hl = 生え際とサポーター、fa・fb = 表情（face.js）
+    for (const k of ['mu', 'hl', 'fa', 'fb']) if (s[k]) g.setAttribute(k, s[k]);
     g.setIndex(s.i);
     return g;
   }
@@ -206,5 +206,5 @@
     }
   }
 
-  Object.assign(Human, { D, arr, posOf, wait, TX, KITS, shared, geo, KITG, skinGeo });
+  Object.assign(Human, { D, arr, posOf, wait, TX, KITS, shared, geo, KITG, SKIN, skinGeo });
 })();

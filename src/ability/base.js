@@ -14,6 +14,7 @@
       like: character.like,
       curve: character.curve,
       foot: character.foot,
+      joy: character.joy,
       atk: 1 + 0.2 * attack,
       srv: 1 + 0.2 * serve,
       rec: receive,

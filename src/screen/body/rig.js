@@ -7,6 +7,11 @@
   if (!T3) return;
   const { V, Q, clamp, smooth, BONES, B, REF, SOLE, PALM, XAX, DROP, HANDL } = Human; // screen/body/bones.js
 
+  // にぎりこぶしの親指：根もと・先の向き [手のひら側, 指先の反対, 親指側]
+  const THUMB = [
+    [0.62, -0.75, 0.28],
+    [0.42, -0.35, -0.85],
+  ];
   const TMP = Array.from({ length: 7 }, () => V());
 
   // 1 コマ分の骨の位置と向き
@@ -127,6 +132,7 @@
           return {
             a,
             ab: d,
+            bc: c.sub(b).normalize(),
             ax,
             dir: Math.atan2(d.z, -d.y),
             th: d.clone().normalize().cross(pn).normalize(),
@@ -140,21 +146,29 @@
       if (Math.abs(k - f.k) + Math.abs(w - f.w) > 0.004) {
         f.k = k;
         f.w = w;
+        // にぎりこぶし（1 をこえた分）：指の根もとは直角くらいで止め、親指は指の上に重ねる
+        const fist = smooth(1, 1.5, k);
         r.fg.forEach((g, i) => {
           const e = f.a[i],
             t = f.b[i];
           if (!i) {
             e.setFromAxisAngle(g.th, c ? 0.1 + 0.45 * k : 0);
-            t.setFromAxisAngle(g.th, c ? 0.1 + 0.6 * k : 0);
+            t.setFromAxisAngle(g.th, c ? 0.1 + 0.6 * k : 0).premultiply(e);
+            if (fist) {
+              const palm = V().crossVectors(g.ax, r.fg[2].ab).normalize(),
+                lay = (d, x, y, z) =>
+                  u[5].setFromUnitVectors(d, V(0, y, z).addScaledVector(palm, x).normalize());
+              e.slerp(lay(g.ab.clone().normalize(), ...THUMB[0]), fist);
+              t.slerp(lay(g.bc, ...THUMB[1]), fist);
+            }
           } else {
             const v = 0.82 + 0.1 * i;
             e.setFromAxisAngle(XAX, c ? (g.dir - r.fg[2].dir) * (w * 1.15 - 0.72) : 0).multiply(
-              u[5].setFromAxisAngle(g.ax, k * v)
+              u[5].setFromAxisAngle(g.ax, Math.min(k * v, 1.5))
             );
-            t.setFromAxisAngle(g.ax, k * 1.25 * v);
+            t.setFromAxisAngle(g.ax, Math.min(k * 1.25 * v, 2)).premultiply(e);
           }
           f.o[i].copy(g.ab).applyQuaternion(e);
-          t.premultiply(e);
         });
       }
       r.fg.forEach((g, i) => {

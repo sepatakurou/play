@@ -8,6 +8,7 @@
   const { V, BONES } = Human; // screen/body/bones.js
   const { Rig } = Human; // screen/body/rig.js
   const { D, arr, posOf, shared, geo, skinGeo } = Human; // screen/body/model.js
+  const { brows } = Human; // screen/body/face.js
 
   // 6 つの顔を混ぜた、別の人の頭。髪は k の髪を、頭の形のちがう分だけずらして合わせる
   const FP = [0, 1, 2, 3, 4, 5].map(k => posOf(`face${k}.p`));
@@ -76,10 +77,11 @@
           hn[(i / 3) * 4 + t] = Math.round((127 * m[t]) / l);
         }
       }
+    const eyes = [0, 1].map(e => [0, 1, 2].map(c => o.mix.reduce((v, w, j) => v + w * D.eyes[j][e][c], 0)));
     return {
       skin: skinGeo(k, a, b, o.wrap, o.shave ? shaved(a, hp, cap, o.shave) : undefined),
-      hair: geo(shared('hair' + k), hp, hn),
-      eyes: [0, 1].map(e => [0, 1, 2].map(c => o.mix.reduce((v, w, j) => v + w * D.eyes[j][e][c], 0))),
+      hair: geo({ ...shared('hair' + k), fb: brows(hp, eyes[0][1]) }, hp, hn),
+      eyes,
     };
   }
 

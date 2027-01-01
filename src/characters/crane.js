@@ -13,6 +13,7 @@
     soon: true,
     ab: [5, 9, 6, 6, 4],
     job: 'S',
+    joy: 'crane',
     show: ['serve'],
     look: {
       tall: 1.05,
