@@ -134,10 +134,13 @@
 
   // やさしい試合ほど、選手の能力の差を小さくする
   const EASE = [0.4, 0.75, 1];
-  const starsOf = club => club.stars.map(([at, id]) => ({ at, man: CHARACTERS.find(c => c.id === id) }));
+  // job = S サーバー、T トサー、A アタッカー。コートの相手側は S・A・T の順にならぶ（motion/player.js）ので、番号ではなく job で選手を決める
+  const JOB = 'STA';
+  const starsOf = club =>
+    club.stars.map(([at, id]) => ({ job: JOB[at], man: CHARACTERS.find(c => c.id === id) }));
   const powerOf = (club, level) =>
-    [0, 1, 2].map(i => {
-      const o = starsOf(club).find(v => v.at === i)?.man || { id: 'man_basic', ab: club.ab[i] };
+    club.ab.map((ab, i) => {
+      const o = starsOf(club).find(v => v.job === JOB[i])?.man || { id: 'man_basic', ab };
       return abilityOf({ ...o, ab: o.ab.map(v => 5 + (v - 5) * EASE[level]) });
     });
 
@@ -146,7 +149,7 @@
     const L = levelOf(club, level),
       mine = m.lvl;
     m.lvl = side => (side ? L : mine.call(m, side));
-    powerOf(club, level).forEach((ab, i) => (m.team[1][i].ab = ab));
+    powerOf(club, level).forEach((ab, i) => (m.man(1, JOB[i]).ab = ab));
   };
 
   Object.assign(Takraw, { CLUBS, levelOf, starsOf, enter });

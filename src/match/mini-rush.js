@@ -46,7 +46,7 @@
       const pick = (job, id) => {
         const c = CHARACTERS.find(v => v.id === id);
         this.man(1, job).ab = { ...abilityOf({ ...c, ab: [5, 5, 5, 5, 5] }), curve: false };
-        return { at: this.team[1].indexOf(this.man(1, job)), man: c };
+        return { job, man: c };
       };
       this.cast = [pick('S', FOES.S), pick('A', FOES.A[Math.floor(this.rnd() * FOES.A.length)])];
     }

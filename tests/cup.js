@@ -99,6 +99,16 @@ for (let k = 0; k < N; k++) {
 }
 for (const x of [null, {}, { kind: 't' }, { kind: 'l', ids: [], rounds: [] }, 5, 'a'])
   say(!Cup.fine(x), 'こわれた記録', x);
+// 注目の選手が、決めたポジションに入っているか。相手側のならびは、自分側とちがう（src/motion/player.js）
+for (const c of [...CLUBS, ...NATIONS]) {
+  const m = new S.Match({ seed: 1, level: 2 });
+  S.enter(m, c, 2);
+  c.ab.forEach((ab, i) => {
+    const man = S.starsOf(c).find(v => v.job === 'STA'[i])?.man || { id: 'man_basic', ab },
+      want = S.abilityOf(man);
+    say(JSON.stringify(m.man(1, 'STA'[i]).ab) === JSON.stringify(want), 'ポジション', c.id, 'STA'[i]);
+  });
+}
 console.log(`${N}回 おかしい所 ${bad}`);
 console.log(
   '順位',

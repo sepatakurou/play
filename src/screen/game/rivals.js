@@ -53,12 +53,12 @@
       stars = C
         ? starsOf(C.foe).filter(v => [0, 1, 2].every(i => Wear.man(i).id !== v.man.id))
         : Game.m.cast || [],
-      face = stars.map(v => v.at + v.man.id).join(),
+      face = stars.map(v => v.job + v.man.id).join(),
       key = C ? [C.foe.id, kit.id].join() : '';
     if (C) enter(Game.m, C.foe, C.level);
     if (face !== who) {
       who = face;
-      men.slice(3).forEach((f, i) => f.become(stars.find(v => v.at === i)?.man.look));
+      Game.m.team[1].forEach((p, i) => men[3 + i].become(stars.find(v => v.job === p.job)?.man.look));
     }
     if (key === worn) return;
     worn = key;
