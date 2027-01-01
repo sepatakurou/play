@@ -618,6 +618,11 @@ body:not(.slide) #help .kb {
 #help .t {
   display: none;
 }
+#cnt {
+  margin: 10px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
 
 /* ---- 縦長のスマホ：上に3人、下に板 ---- */
 @media (max-width: 700px) and (orientation: portrait) {

@@ -379,9 +379,15 @@
             }
           }
           if (F.st === 'swing') {
-            const D =
-              (moving ? (1 - du) * C : 0.24) *
-              (O.st !== 'stance' && !O.act && sp < 3.8 && F.s > 0.35 ? 0.45 : 1);
+            // 両足が浮いたら急いで下ろす。急ぎはじめは、なめらかに
+            F.hs =
+              (F.s ? F.hs || 0 : 0) +
+              clamp(
+                (O.st !== 'stance' && !O.act && sp < 3.8 && F.s > 0.35 ? 1 : 0) - (F.hs || 0),
+                -12 * DT,
+                12 * DT
+              );
+            const D = (moving ? (1 - du) * C : 0.24) * lerp(1, 0.45, F.hs);
             F.s = Math.min(
               1,
               F.s +
@@ -421,7 +427,10 @@
               F.pos.y =
                 ANK +
                 (F.from.y - ANK) * (1 - e) +
-                up * Math.sin(Math.PI * Math.pow((s - F.s0) / (1 - F.s0), 0.85)) * (1 - F.s0);
+                up *
+                  Math.sin(Math.PI * Math.pow((s - F.s0) / (1 - F.s0), 0.85)) *
+                  (1 - F.s0) *
+                  (1 - 0.65 * smooth((s - 0.62) / 0.38)); // 着く直前は、そっと下ろす
 
             // 高く上げた足は、腰の前を回して下ろす
             if (F.arc) {

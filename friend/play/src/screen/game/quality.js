@@ -20,12 +20,25 @@
   Game.qn = 0;
   Game.fps = 0;
 
+  // 合っていた画質を覚えておき、次に開いたときは、はじめからその画質で始める（重い端末で、毎回はじめの数秒だけカクつくのを防ぐ）
+  const KEY = self.takrawKey('fine');
+  const kept = () => {
+    try {
+      return Math.max(0, Math.min(QUAL.length - 1, +localStorage.getItem(KEY) || 0));
+    } catch {
+      return 0;
+    }
+  };
+
   function setQ(n) {
     Game.qn = n;
     qa.ms.length = qa.good = 0;
     qa.skip = 12;
     Game.fine = QUAL[n][0];
     size();
+    try {
+      localStorage.setItem(KEY, n);
+    } catch {}
   }
 
   // up = 上げたばかりで様子見の残り回数。だめならすぐ戻し、次に試すまでの間（need）を倍にする。あきらめはしないので、一時的に重くなっただけなら元に戻る
@@ -118,6 +131,8 @@
       size();
     }
   }
+
+  if (LITE && kept()) setQ(kept());
 
   Object.assign(Game, { QUAL, qa, setQ, adapt, pace });
 })();

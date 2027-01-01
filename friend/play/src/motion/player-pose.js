@@ -124,12 +124,13 @@
             }
 
             // かかと上げとつま先上げが入れかわるときも、足を急に飛ばさない
-            if ((!F.act ? F.age > 0.03 : A && A.G && F.i !== A.foot) && F.pd) {
+            if ((!F.act || (A && A.G && F.i !== A.foot)) && F.pd) {
               const d = sub(o.p, F.pd),
-                l = len(d);
-              if (l > 0.022 && l < 0.4) {
+                l = len(d),
+                mx = F.act || F.age > 0.12 ? 0.022 : 0.009; // 着いたばかりのかかとは、ゆっくり上げる
+              if (l > mx && l < 0.4) {
                 o = {
-                  p: add(F.pd, d, 0.022 / l),
+                  p: add(F.pd, d, mx / l),
                   a2: norm(mix(F.a, o.a2, 0.25)),
                   u2: norm(mix(F.u, o.u2, 0.25)),
                 };

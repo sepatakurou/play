@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { HZ, DT, R, CW, NETD, SERVE_X, netTop } = Takraw; // core/constants.js
-  const { V, add, sub, mul, dot, hlen, norm, flat, rightOf, yawOf, clamp, smooth } = Takraw; // core/math.js
+  const { V, add, sub, mul, dot, hlen, norm, flat, rightOf, yawOf, clamp } = Takraw; // core/math.js
   const { newBall, ballStep, rollBall, solveTo, arcTime, solveOver } = Takraw; // core/ball.js
   const { IDX, RING, LOCK } = Takraw; // motion/skeleton.js
   const { cup, TH0 } = Takraw; // motion/form-throw.js
@@ -83,6 +83,7 @@
     // --- 1 点ごとの準備 ---
     newPoint() {
       this.pre = this.rq = null;
+      this.settle();
       if (this.drill) this.server = ['recv', 'dig', 'block', 'rush'].includes(this.drill) ? 1 : 0;
       this.lob = null;
       this.qt = null;
@@ -113,8 +114,22 @@
       this.user = s === 0 ? this.team[0][0] : this.team[0][0];
       this.places();
       if (rest) this.restStart();
+      this.faces();
       this.ball = newBall(this.held());
       this.path = null;
+    }
+
+    // サーブまでのあいだ、どこを見るか：投げる人はサーバー、サーバーは横向きの構え、ほかの人はネットの向こう
+    faces() {
+      const F = this.feeder,
+        S = this.srv;
+      for (const p of this.all)
+        p.faceT =
+          p === F
+            ? yawOf(flat(sub(S.p, p.p)))
+            : p === S && !this.feed && !p.sty('sv')
+              ? yawOf(V(-p.side * 0.3, 0, -p.side * 0.95))
+              : yawOf(V(-p.side - p.p.x, 0, p.p.z * -0.5));
     }
 
     // 次のプレーの位置へ
@@ -164,6 +179,7 @@
       this.phase = 'dead';
       this.t = 0;
       this.won = ok ? 0 : 1;
+      this.settle();
       this.next = null;
       this.arm = null;
       this.blk = null;
@@ -247,6 +263,7 @@
       this.think();
       for (const p of this.all) {
         p.look = this.phase === 'dead' && this.t > 0.8 ? V(p.side * -3, 1.5, 0) : b.p;
+        this.heading(p);
         p.step();
       }
       this.contacts();
@@ -299,14 +316,8 @@
           p.sig = (p.sig || 0) + ((on ? 1 : 0) - (p.sig || 0)) * (on ? 4 : 5) * DT;
         }
       }
-      const sd = S ? 1 : -1,
-        face = p => {
-          p.faceT =
-            p === F
-              ? yawOf(flat(sub(this.srv.p, p.p)))
-              : yawOf(flat(sub(this.phase === 'rally' ? this.ball.p : V(-p.side, 0, p.p.z * 0.5), p.p)));
-        };
-      if (this.phase !== 'rally' && this.phase !== 'dead') for (const p of this.all) face(p);
+      const sd = S ? 1 : -1;
+      if (this.phase !== 'rally' && this.phase !== 'dead') this.faces();
       if (this.rest) this.restTick();
       else if (
         (this.phase === 'set' && this.t > 0.7 && this.all.every(near)) ||
@@ -490,8 +501,12 @@
         for (const p of this.all) {
           const w = p.side === (this.won ? 1 : -1);
           p.cheer += ((w && !p.calm && this.t > 0.25 && this.t < 1.7 ? 1 : 0) - p.cheer) * 6 * DT;
-          if (!p.act)
-            ((p.goal = null), (p.faceT = w ? yawOf(flat(sub(V(p.side * 2.4, 0, 0), p.p))) : p.faceT));
+          if (!p.act) {
+            p.goal = null;
+            // 勝った側は、ネットから2.4mのあたりを向く。その近くに立っている人は、ネットのほうを向く（足もとの点を見ると、向きが定まらない）
+            const d = sub(V(p.side * 2.4, 0, 0), p.p);
+            if (w) p.faceT = yawOf(hlen(d) > 1 ? flat(d) : V(-p.side, 0, 0));
+          }
 
           // 試合に勝ったら、集まって喜ぶ。大事な1点では、決めた人を見る・集まる
           if (this.final && w && !p.act && this.t > 0.9) this.huddle(p);
@@ -567,6 +582,7 @@
       const stop = this.row.s === w ? 0 : this.row.n;
       this.row = { s: w, n: this.row.s === w ? this.row.n + 1 : 1 };
       this.score[w]++;
+      this.settle();
       if (!w && this.steady) this.steady--;
       this.won = w;
       this.phase = 'dead';

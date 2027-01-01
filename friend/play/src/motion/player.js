@@ -14,7 +14,7 @@
   const { FORM } = Takraw; // motion/form-table.js
   const { HEADK } = Takraw; // motion/form-block-head.js
   const { AB0 } = Takraw; // ability/base.js
-  const { RAD } = Takraw; // match/settings.js
+  const { RAD, EASE } = Takraw; // match/settings.js
 
   class Player {
     constructor(m, side, role) {
@@ -98,6 +98,27 @@
 
     frm(t) {
       return this.sty(t) || FORM[t];
+    }
+
+    // 近いほうの回り方で、向きたいほうへ体を回す。合間（easy）は、回りはじめをやわらかくし、真うしろの前後で回る向きを入れかえない
+    turnTo(to) {
+      let e = wrap(to - this.yaw);
+      if (!this.easy) {
+        this.yawR = clamp(this.yawR + (144 * e - 24 * this.yawR) * DT, -10, 10);
+      } else {
+        const [w, top, acc] = EASE.yaw[this.easy],
+          s = Math.abs(this.yawR) > 0.5 ? Math.sign(this.yawR) : this.inner();
+        if (Math.abs(e) > 2.3 && e * s < 0) e += 2 * Math.PI * s;
+        // 技から残った速い回転は、いきなり切らずに落とす
+        const most = Math.max(top, Math.abs(this.yawR) - acc * DT);
+        this.yawR = clamp(this.yawR + clamp(w * w * e - 2 * w * this.yawR, -acc, acc) * DT, -most, most);
+      }
+      this.yaw += this.yawR * DT;
+    }
+
+    // 真うしろへ回るときは、コートのまん中（味方）を見ながら回る。返すのは回る向き
+    inner() {
+      return Math.cos(this.yaw) * this.p.z > 0 ? -1 : 1;
     }
 
     get airborne() {
@@ -369,10 +390,13 @@
           const d = sub(g.via || g, this.p),
             L = hlen(sub(g, this.p));
           if (L > 0.05) {
-            const sp = Math.min(
-              (g.top || 5.2) * this.ab.spd,
-              Math.max(L * 4.5, g.t > 0 ? (L / Math.max(0.12, g.t - 0.1)) * 1.1 : 0)
-            );
+            const sp = this.pace
+              ? Math.min((g.top || 5.2) * this.ab.spd, this.pace, Math.sqrt(2 * EASE.stop * L), L * 6)
+              : Math.min(
+                  this.slow || 9,
+                  (g.top || 5.2) * this.ab.spd,
+                  Math.max(L * 4.5, g.t > 0 ? (L / Math.max(0.12, g.t - 0.1)) * 1.1 : 0)
+                );
             vd = mul(norm(flat(d)), Math.min(sp, L * 9));
             if (g.t !== undefined) g.t -= DT;
           }
@@ -384,20 +408,30 @@
         }
         if (A) vd = mul(vd, A.sit ? 0.05 : 0.2);
         this.vd = vd;
+        // 合間は、前の技の勢いを持ちこしすぎない
+        if (this.pace && hlen(this.v) > EASE.most) this.v = mul(this.v, EASE.most / hlen(this.v));
         const dv = sub(vd, this.v),
           l = hlen(dv),
           sp = hlen(this.v),
           a = lerp(20, 13, clamp(sp / 6, 0, 1)) * this.ab.spd * DT;
-        this.v = add(this.v, dv, l < a ? 1 : Math.min(1, 11 * DT + (a / l) * 0.35));
+        // 合間（pace）は、ゆっくり走り出して、ゆっくり止まる
+        this.v = add(
+          this.v,
+          dv,
+          this.pace
+            ? Math.min(1, (EASE.run * DT) / (l || 1))
+            : l < a
+              ? 1
+              : Math.min(1, 11 * DT + (a / l) * 0.35)
+        );
         this.p = add(this.p, this.v, DT);
-        const e = wrap(this.yawT - this.yaw);
-        this.yawR = clamp(this.yawR + (144 * e - 24 * this.yawR) * DT, -10, 10);
-        this.yaw += this.yawR * DT;
+        this.turnTo(this.yawT);
       }
       const lim = this.side;
       // ネットは越えない
       if (this.p.x * lim < 0.28) {
         this.p.x = lim * 0.28;
+        if (this.pace && this.v.x * lim < 0) this.v.x = 0;
       }
       const a = mul(sub(this.v, v0), HZ),
         al = hlen(a);
