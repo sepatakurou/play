@@ -30,9 +30,9 @@ var takrawHere = TakrawDemo
 if (TakrawDemo) document.documentElement.className += ' demo';
 
 // 体験版ではまだ使えないもの。画面には錠前の印を付けて残し、押すと予告の窓（screen/tease.js）を出す
-// level = 難易度（1 ふつう、2 つよい）、venue = 場所（2 屋外、3 ストリート）、mini = ミニゲーム。選手・ユニフォーム・ボールの軌跡は、それぞれの一覧の soon で決める
+// level = 難易度（1 ふつう、2 つよい）、len = 試合の長さ（2 3セット）、venue = 場所（2 屋外、3 ストリート）、mini = ミニゲーム。選手・ユニフォーム・ボールの軌跡は、それぞれの一覧の soon で決める
 function takrawLocked(kind, v) {
-  var L = { level: [1, 2], venue: [2, 3], mini: ['ground'] };
+  var L = { level: [1, 2], len: [2], venue: [2, 3], mini: ['ground'] };
   return TakrawDemo && L[kind].indexOf(v) >= 0;
 }
 

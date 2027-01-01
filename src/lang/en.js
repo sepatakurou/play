@@ -59,6 +59,7 @@ self.TakrawText.en = {
   '使用中': 'In use',
   '入手ずみ': 'Owned',
   '正式リリースで使えます！': 'Available at full release!',
+  '2セット先に取れば勝ち。最後まで気がぬけない': 'First to two sets wins. Tense right to the last point',
   'もっと強い相手と、本気の勝負': 'Take on tougher opponents',
   '夕ぐれの広場で、のびのびと打ち合おう': 'Play freely in the open air at sunset',
   '路地裏の空き地で、仲間と気軽に': 'A casual game with friends in a back alley',

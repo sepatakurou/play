@@ -146,7 +146,7 @@
   Play.pick();
   {
     const o = store.get();
-    if ([0, 1, 2].includes(o.len)) flow.len = o.len;
+    if ([0, 1, 2].includes(o.len) && !takrawLocked('len', o.len)) flow.len = o.len;
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flow.pause();

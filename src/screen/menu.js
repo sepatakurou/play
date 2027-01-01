@@ -353,6 +353,7 @@
   // 体験版ではまだ使えないものに、錠前の印を付ける（src/edition.js）
   for (const [q, k] of [
     ['#lv button', 'level'],
+    ['#ln button', 'len'],
     ['#place button', 'venue'],
   ])
     document.querySelectorAll(q).forEach((b, i) => b.classList.toggle('lock', takrawLocked(k, i)));
@@ -366,7 +367,8 @@
   });
   $('#ln').addEventListener('click', e => {
     const i = [...e.currentTarget.children].indexOf(e.target);
-    if (i >= 0) {
+    if (takrawLocked('len', i)) Play.tease('len' + i);
+    else if (i >= 0) {
       flow.len = i;
       pick();
       Play.hook.keep();
