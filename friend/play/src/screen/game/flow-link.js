@@ -39,8 +39,9 @@
   };
   {
     const o = store.get();
-    if ([0, 1, 2].includes(o.level)) st.level = o.level;
-    if (VENUES.includes(o.venue)) Game.venue = o.venue;
+    // 体験版で使えなくなったものを前にえらんでいた人は、はじめの設定（やさしい・体育館）にもどる
+    if ([0, 1, 2].includes(o.level) && !takrawLocked('level', o.level)) st.level = o.level;
+    if (VENUES.includes(o.venue) && !takrawLocked('venue', VENUES.indexOf(o.venue))) Game.venue = o.venue;
     st.walk = !!o.walk;
     Sound.noMusic = o.music === false;
   }
@@ -145,7 +146,7 @@
   Play.pick();
   {
     const o = store.get();
-    if ([0, 1, 2].includes(o.len)) flow.len = o.len;
+    if ([0, 1, 2].includes(o.len) && !takrawLocked('len', o.len)) flow.len = o.len;
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flow.pause();

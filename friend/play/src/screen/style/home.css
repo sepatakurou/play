@@ -208,6 +208,7 @@ body.menu #bar button {
 }
 #menu.front #day {
   margin-top: auto;
+  flex-shrink: 0;
   grid-template-columns: 34px 1fr auto auto;
   min-height: 60px;
   padding: 7px 14px 8px;
@@ -521,11 +522,14 @@ body.menu #bar button {
 
 /* ---- 幅のせまいスマホ・低いスマホ（縦） ---- */
 @media (orientation: portrait) {
-  /* 帯の中：1行目に名前とコイン、2行目に札と言語 */
+  /* 帯の中：1行目に名前とコイン、2行目に「応援する」と言語。体験版の札は、ボールの絵のすそに小さく重ねる */
   #menu.front #demo {
     position: absolute;
-    left: 4px;
-    top: 52px;
+    left: 9px;
+    top: 42px;
+    z-index: 1;
+    padding: 0 6px 1px;
+    font-size: 10.5px;
   }
 }
 @media (orientation: portrait) and (max-width: 385px) {
@@ -795,6 +799,9 @@ body.menu #bar button {
   .front .seg {
     border-radius: 15px;
   }
+  #menu.front #kind em {
+    top: -17px;
+  }
   #menu[data-mode="cpu"] .act {
     max-width: 360px;
   }
@@ -813,6 +820,27 @@ body.menu #bar button {
   .front .langs button {
     padding: 0 7px;
     font-size: 12px;
+  }
+  #menu.front #day {
+    grid-template-columns: 24px 1fr auto auto;
+    gap: 0 7px;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .front #day::before {
+    width: 24px;
+    height: 24px;
+  }
+  #menu.front #day:lang(ja) {
+    font-size: min(13px, 1.85vw);
+  }
+  .front #day > i {
+    min-width: 46px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  #menu.front #day em {
+    font-size: 16px;
   }
   #menu.front[data-mode="title"] #purse {
     padding: 0 10px 0 6px;

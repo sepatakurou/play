@@ -77,9 +77,10 @@
       left = Math.max(0, DAY - o.got);
     $('#games').innerHTML =
       Object.entries(GAMES)
-        .map(
-          ([k, g]) =>
-            `<button data-k="${k}"><b>${T(g.name)}</b><span>${T(g.note)}</span><em>${T('最高')}<i>${o.best[k]}</i></em></button>`
+        .map(([k, g]) =>
+          takrawLocked('mini', k)
+            ? `<button data-k="${k}" class="lock"><b>${T(g.name)}</b><span>${self.TakrawLang.soft(T(g.note))}</span></button>`
+            : `<button data-k="${k}"><b>${T(g.name)}</b><span>${self.TakrawLang.soft(T(g.note))}</span><em>${T('最高')}<i>${o.best[k]}</i></em></button>`
         )
         .join('') +
       `<p>${left ? T('きょうは、あと{0}コインもらえます', left) : T('きょうのコインは、ぜんぶもらいました')}</p>`;
@@ -126,7 +127,9 @@
 
   $('#games').addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (b && flow.ready) wipe(() => start(b.dataset.k));
+    if (!b || !flow.ready) return;
+    if (takrawLocked('mini', b.dataset.k)) Play.tease(b.dataset.k);
+    else wipe(() => start(b.dataset.k));
   });
   $('#mini').addEventListener('click', () => {
     if (flow.ready) show('mini');

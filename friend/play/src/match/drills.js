@@ -154,9 +154,8 @@
   };
   flow.tip = () => {
     if (Play.D)
-      tip.firstChild.textContent = T(DR[Play.D.k].tip[Play.hook.ctl() ? 2 : soft ? 0 : 1]).replace(
-        '@',
-        Play.hook.back()
+      tip.firstChild.textContent = self.TakrawLang.soft(
+        T(DR[Play.D.k].tip[Play.hook.ctl() ? 2 : soft ? 0 : 1]).replace('@', Play.hook.back())
       );
   };
   flow.only = () => Play.D && DR[Play.D.k].only;
@@ -169,7 +168,7 @@
   const menu = () => {
     $('#drills').innerHTML = MENU.map(
       ([k, n, t]) =>
-        `<button data-k="${k}"><b>${T(n).replace('を', '<wbr>を')}</b><span>${T(t)}</span></button>`
+        `<button data-k="${k}"><b>${T(n).replace('を', '<wbr>を')}</b><span>${self.TakrawLang.soft(T(t))}</span></button>`
     ).join('');
   };
   menu();

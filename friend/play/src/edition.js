@@ -3,7 +3,7 @@
 // 合言葉はここには書かず、計算した印（MARK）だけを置く。このフォルダはだれでも見られるので、合言葉をファイルやコミットに書かないこと
 // 合言葉を変えるときは、takrawMark('新しい合言葉') の値を MARK に入れる。前のアドレスは体験版になる
 // 友達用のページ（friend/）と、公開ページ以外で開いたとき（手元、試すページ）は全部入り。?demo を付けると、どこでも体験版
-// 体験版では soon: true の選手とユニフォームをもらえず、名前に「体験版」の札が付く。コインや持ち物などの記録も別に持つ
+// 体験版では soon: true の選手・ユニフォーム・ボールの軌跡をもらえず、名前に「体験版」の札が付く。コインや持ち物などの記録も別に持つ
 // 古いブラウザでも動く書き方だけを使う
 function takrawMark(s) {
   var a = 5381,
@@ -28,6 +28,13 @@ var takrawHere = TakrawDemo
   ? '?demo'
   : (/[?&]all=[a-z0-9]+/.exec(location.search) || [''])[0].replace('&', '?');
 if (TakrawDemo) document.documentElement.className += ' demo';
+
+// 体験版ではまだ使えないもの。画面には錠前の印を付けて残し、押すと予告の窓（screen/tease.js）を出す
+// level = 難易度（1 ふつう、2 つよい）、len = 試合の長さ（2 3セット）、venue = 場所（2 屋外、3 ストリート）、mini = ミニゲーム。選手・ユニフォーム・ボールの軌跡は、それぞれの一覧の soon で決める
+function takrawLocked(kind, v) {
+  var L = { level: [1, 2], len: [2], venue: [2, 3], mini: ['ground'] };
+  return TakrawDemo && L[kind].indexOf(v) >= 0;
+}
 
 // この端末に記録するときの名前。言葉（takraw-lang）と音（takraw-mute）だけは、どちらの版でも同じものを使う
 function takrawKey(name) {

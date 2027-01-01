@@ -92,6 +92,10 @@
     Game.judged(e);
     Game.watch(e);
     if (e.t === 'hit') {
+      // 自分の強打がきれいに当たったときだけ、スマホ本体をブルッとふるわせる（ミリ秒。ぴったりなら長め）
+      // iPhone のブラウザには本体をふるわせるしくみがないので、そこでは何も起きない
+      if (S.SPK[e.type] && !e.feint && e.side < 0 && e.fit && !st.demo)
+        navigator.vibrate?.(e.fit > 1 ? 70 : 40);
       if (S.SPK[e.type] && !e.feint && !Game.still.matches) {
         Game.kick = Math.min(1, e.speed / 20);
         if (e.side < 0 && e.fit && !st.demo) {
@@ -99,7 +103,7 @@
           Game.bite = e.fit > 1 ? 0.085 : 0.05;
         }
       }
-      // カメラ「迫力」では、自分のサーブとブロックでもゆらす
+      // カメラ「迫力」では、自分のサーブとブロックでも寄る
       else if (e.type === 'serve' && e.side < 0 && !e.dink && Game.big) Game.kick = 0.9;
       if (
         Game.lab &&

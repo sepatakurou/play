@@ -36,7 +36,7 @@
     const t = how();
     row.hidden = !on || !t;
     btn.parentNode.hidden = !ask;
-    word.textContent = T(t);
+    word.textContent = self.TakrawLang.soft(T(t));
   };
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();

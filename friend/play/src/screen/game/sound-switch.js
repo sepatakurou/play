@@ -47,7 +47,31 @@
     sb.blur();
     pref.off = snd.on;
     sound(!snd.on);
+    snd.tap('tick', true);
   });
+
+  // ボタンを押したときの音：はじめる・決める（go）、もどる・とじる（back）、まだ使えないもの（lock）、コインでもらう（coin）、そのほか（tick）。
+  // 試合中の操作ボタン（#pad）には付けない
+  const GO =
+    '#go, #mini, #prac, #dress, #conf, #day, #modes button, #games button, #drills button, #reel, .act .sub:not(#alt)';
+  const voice = b =>
+    b.matches('.lock') || b.querySelector('em')?.textContent === T('開発中')
+      ? 'lock'
+      : b.matches('#back, #alt, [data-k="end"]')
+        ? 'back'
+        : b.id === 'go' && $('#menu').dataset.mode === 'shop'
+          ? 'coin'
+          : b.matches(GO)
+            ? 'go'
+            : 'tick';
+  document.addEventListener(
+    'click',
+    e => {
+      const b = e.target.closest?.('button, summary');
+      if (b && b !== sb && !b.disabled && !b.closest('#pad')) snd.tap(voice(b));
+    },
+    true
+  );
 
   // 端末によっては、指を離したときにだけ音を始められる
   for (const t of ['pointerup', 'touchend', 'click', 'keydown'])

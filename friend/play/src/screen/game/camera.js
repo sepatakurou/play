@@ -218,15 +218,10 @@
     cLook.lerp(B, Math.max(k, punch * 0.35));
     Game.camInit = true;
     Game.kick *= Math.exp(-dt * 7);
-    // 当たった瞬間のゆれ。「迫力」では、強くゆれて、いっしょに少しかたむく
-    const j = big ? 2.4 : 1;
-    cam.fov -= Game.kick * 0.9 * j;
-    const w = Game.clock * 47;
+    // 当たった瞬間に、画角をしぼって少しだけ寄る。画面はゆらさない（ゆれは試して、なしに決まった）
+    cam.fov -= Game.kick * 0.9 * (big ? 2.4 : 1);
     cam.position.copy(cPos);
-    cam.position.y += Math.sin(w) * 0.02 * j * Game.kick;
-    cam.position.z += Math.sin(w * 0.77 + 1) * 0.013 * j * Game.kick;
     cam.lookAt(cLook);
-    if (big) cam.rotateZ(Math.sin(w * 0.61 + 2) * 0.006 * Game.kick);
     cam.aspect = Game.W / H;
     cam.setViewOffset(
       Game.W,

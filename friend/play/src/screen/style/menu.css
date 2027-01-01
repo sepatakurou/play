@@ -50,6 +50,13 @@
   background: var(--ball) center / 100%;
 }
 
+/* ---- 日本語の改行 ---- */
+/* 言葉の途中では切らない。切ってよい所には、src/lang/lang.js の soft() が見えない印を入れている */
+:lang(ja) :is(#opt .row p, #help :is(dt, dd), #tip, #drills span, #games span, #ms, #cheer small, #cheer .abroad, #code p) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* ---- 台 ---- */
 #menu {
   position: fixed;
@@ -591,7 +598,7 @@ body:not(.slide) #help .kb {
 }
 #help dt {
   font-weight: 800;
-  max-width: 7.5em;
+  max-width: 8.1em;
 }
 #help dt i {
   display: inline-block;
@@ -836,16 +843,26 @@ body:not(.slide) #help .kb {
     grid-template-columns: 1fr 1fr;
   }
   #drills {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px 6px;
+    gap: 7px;
   }
   #drills button {
     min-height: 42px;
-    padding: 0 7px 3px;
+    padding: 1px 7px 4px;
     gap: 0;
   }
   #drills b {
     font-size: 13px;
+  }
+  #drills:lang(ja) [data-k="recv"] b {
+    font-size: min(11.5px, 1.68vw);
+    letter-spacing: -0.04em;
+  }
+  #menu[data-mode="pause"]:lang(ja) .act > button {
+    font-size: 11.5px;
+  }
+  /* タイ語は、字の上の記号のぶんだけ、上をあける */
+  #drills:lang(th) button {
+    padding: 4px 6px 4px;
   }
   #drills span {
     font-size: 11px;
@@ -912,11 +929,23 @@ body:not(.slide) #help .kb {
   #menu[data-mode="result"] .act {
     grid-template-columns: 1fr 1.25fr 0.8fr;
   }
+  #menu[data-mode="pause"] .act {
+    grid-template-columns: 0.95fr 1.05fr 1.05fr;
+  }
+  /* 赤い「！」が、ボタンの字にかからないように */
+  #menu[data-mode="result"] #dress.can::after {
+    right: -6px;
+    top: -14px;
+    width: 23px;
+    height: 23px;
+    font-size: 14px;
+    line-height: 19px;
+  }
   #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"]) #go {
     font-size: 16px;
   }
   /* ボタンは、いつも下のふちに見せておく。中身が長いときは、この上だけが動く */
-  #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"]) .act {
+  #menu:is([data-mode="result"], [data-mode="break"], [data-mode="pause"], [data-mode="drill"], [data-mode="set"]) .act {
     position: sticky;
     bottom: -12px;
     z-index: 1;
@@ -976,6 +1005,16 @@ body:not(.slide) #help .kb {
 /* 英語の「Champions!」が、左の板からはみ出さないように */
 /* 小さいスマホの横向き：長い名前は、ボタンの中で折り返す */
 @media (max-width: 720px) and (orientation: landscape) {
+  /* 小さいスマホの横でも、ボタンと説明を1行に入れる */
+  #menu[data-mode="shop"] #go {
+    padding-inline: 4px;
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+  #menu[data-mode="shop"] #note {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
   #drills b {
     font-size: 12px;
     word-break: normal;
