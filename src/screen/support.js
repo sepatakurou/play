@@ -11,14 +11,14 @@
   const { inside, framed } = Play; // screen/install.js
   const { copyText, HOME } = Play; // screen/share.js
 
-  // 応援ページのアドレス。できたら、ここに入れる
-  const SITE = { ofuse: '', kofi: '' };
+  // 応援ページのアドレス。できたら、ここに入れる。OFUSE は、金額とメッセージを入れる画面をすぐに開く
+  const SITE = { ofuse: 'https://ofuse.me/49b4333e/letter', kofi: '' };
 
   // 進み方。ko-fi は英語のページなので、名前だけで分かる。OFUSE は日本語のページなので、押すボタンの字をそのまま見せる
   const WAY = {
     ofuse: [
-      'ページの「ファンレターを送る」を押す',
       '金額とメッセージを入れる',
+      '「ゲストとして送信」を押す（登録なし）',
       'カードや Apple Pay などで払う',
     ],
     kofi: ['下のボタンで Ko-fi のページをひらく', '応援の金額とメッセージを入れる', 'カードか PayPal で払う'],
