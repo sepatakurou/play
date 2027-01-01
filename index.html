@@ -90,6 +90,7 @@
 <div id="msg" role="status"></div>
 <section id="menu" tabindex="-1" role="dialog" aria-labelledby="mh" data-mode="title"><p id="purse" hidden></p><button id="reel" hidden></button><div id="deco" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="in">
   <header><button id="back" aria-label="もどる" hidden><svg viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i class="bl"></i><h2 id="mh">せぱたくろう</h2><em id="demo">体験版</em><p id="ms"></p><button id="share" hidden><svg viewBox="0 0 32 32"><path d="M16 2.5 24 11l-2.8 2.8-3.2-3.4V21h-4V10.4l-3.2 3.4L8 11zM5 17h4v8.5h14V17h4v12.5H5z"/></svg><span>シェア</span></button></header>
+  <button id="heart" hidden><svg viewBox="0 0 24 24"><path d="M12 21.2 3.9 13a5.4 5.4 0 0 1 0-7.6 5.3 5.3 0 0 1 7.5 0l.6.6.6-.6a5.3 5.3 0 0 1 7.5 0 5.4 5.4 0 0 1 0 7.6z"/></svg><span>応援する</span></button>
   <div class="langs" role="group" aria-label="言語 / ภาษา / Language" hidden><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
   <ol id="sets" hidden></ol>
   <table id="tally" hidden><thead><tr><th scope="col">自分</th><td></td><th scope="col">相手</th></tr></thead><tbody></tbody></table>
@@ -120,6 +121,7 @@
     <div class="row" id="bgm"><h3>音楽</h3><div class="seg"><button>あり</button><button>なし</button></div></div>
     <div class="row" id="add" hidden><h3>ホーム画面に追加</h3><div class="seg"><button>追加する</button></div><p></p></div>
     <div class="row" id="move" hidden><h3>引き継ぎ</h3><div class="seg"><button data-k="give">コードを出す</button><button data-k="take">コードを入れる</button></div><p>別のスマホやブラウザに、コインと選手を移せます</p></div>
+    <div class="row" id="give" hidden><h3>応援</h3><div class="seg"><button>応援のしかた</button></div><p>お金を使わない応援もあります</p></div>
     <div class="row" id="lang"><h3>言語 / ภาษา / Language</h3><div class="seg" role="group" aria-label="言語 / ภาษา / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div></div>
   </div>
   <div id="modes" hidden>
@@ -216,6 +218,16 @@
   <button data-k="link">リンクをコピー</button>
   <button data-k="take" disabled>引き継ぐ</button>
   <button data-k="end">とじる</button>
+</div></section>
+<section id="cheer" class="pop" hidden role="dialog" aria-modal="true" aria-label="応援する"><div class="way">
+  <h3>ゲームを応援する</h3>
+  <p>個人で作っているゲームです。応援は、新しい技やコートを作る力になります</p>
+  <ol></ol>
+  <p class="abroad">日本の国外のカードは、使えないことがあります。そのときは、シェアだけでも大きな力になります</p>
+  <button data-k="go">応援ページをひらく</button>
+  <button data-k="tell">友達にゲームを教える</button>
+  <button data-k="end">とじる</button>
+  <small>お礼のコインや選手はありません。応援しなくても、ゲームは同じように遊べます。18歳未満の人は、おうちの人に聞いてから</small>
 </div></section>
 <section id="tease" class="pop" hidden role="dialog" aria-modal="true"><div class="way">
   <div class="pic"><img alt=""><em>開発中</em></div>
@@ -413,6 +425,7 @@ addEventListener('error', function (e) {
 <script src="src/screen/install.js?v=29"></script>
 <script src="src/screen/share.js?v=29"></script>
 <script src="src/screen/move.js?v=29"></script>
+<script src="src/screen/cheer.js?v=29"></script>
 <script src="src/screen/tease.js?v=29"></script>
 <script src="src/shop/shelf.js?v=29"></script>
 <script src="src/match/drills.js?v=29"></script>

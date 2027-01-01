@@ -28,7 +28,7 @@
     filter 0.06s;
 }
 /* クリーム色の札。下に青い台が見える */
-#menu :is(.act .sub, #share, #move .seg button),
+#menu :is(.act .sub, #share, :is(#move, #give) .seg button),
 .pop .way button {
   background: var(--face, var(--f-white));
   color: var(--navy);
@@ -43,14 +43,14 @@
     filter 0.06s;
 }
 :is(#menu, .pop) :is(.act, .way, .seg, #modes, .kinds, #games, #drills) button:active:not(:disabled),
-#menu :is(#reel, #share, #back):active,
+#menu :is(#reel, #share, #back, #heart):active,
 body.menu #bar button:active {
   transform: translateY(3px) scale(0.985);
   filter: brightness(0.93);
 }
 /* 小さいもの：細いふち */
 .front .langs,
-#menu :is(#back, #purse, #day),
+#menu :is(#back, #purse, #day, #heart),
 body.menu #bar button {
   border: 2.5px solid transparent;
   background:
@@ -148,7 +148,7 @@ body.menu #bar button {
 }
 
 /* ---- 横にならべてえらぶもの：青いみぞの中に、金の札がはまる ---- */
-#menu .seg:not(#spot, #add .seg, #move .seg) {
+#menu .seg:not(#spot, :is(#add, #move, #give) .seg) {
   padding: 3px;
   gap: 2px;
   border: 2.5px solid transparent;

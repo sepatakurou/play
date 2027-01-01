@@ -177,6 +177,31 @@ body.menu #bar button {
   text-decoration: none;
 }
 
+/* 応援する：言語の左のあいている所に、小さく */
+#menu.front #heart {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  top: 62px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px 1px 10px;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#menu.front #heart[hidden] {
+  display: none;
+}
+#heart svg {
+  width: 18px;
+  fill: #ff6f8d;
+}
+
 /* ---- ホーム ---- */
 #menu[data-mode="title"] {
   background: linear-gradient(#0a125000 40%, #0a1250d9 57%, #0a1250 72%);
@@ -595,6 +620,11 @@ body.menu #bar button {
     align-self: flex-start;
     height: 44px;
     margin: 0;
+  }
+  /* 選手の顔にかからないように、下のすみへ */
+  #menu.front #heart {
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
   }
   .front .langs button {
     min-height: 38px;
