@@ -15,6 +15,10 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <script>
+      // どのサイトから来たかは、本体へ移ると消えるので、サイトの名前だけ取っておく（src/count.js が使う）
+      try {
+        sessionStorage.setItem('takraw-from', new URL(document.referrer).hostname);
+      } catch (x) {}
       // 言葉（?lang=th など）や引き継ぎコード（#move=…）が付いていたら、そのまま渡す
       location.replace('../?demo' + location.search.replace(/^\?/, '&') + location.hash);
     </script>
