@@ -358,7 +358,10 @@ addEventListener('error', function (e) {
 
 <!-- 音 -->
 <script src="data/crowd-data.js?v=36"></script>
-<script src="data/street-data.js?v=36"></script>
+<!-- ストリートの音（150KB）。体験版ではストリートを選べないので読まない -->
+<script>
+if (!TakrawDemo) document.write('<script src="data/street-data.js?v=36"><\/script>');
+</script>
 <script src="src/sound/synth.js?v=36"></script>
 <script src="src/sound/output.js?v=36"></script>
 <script src="src/sound/crowd.js?v=36"></script>
