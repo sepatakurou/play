@@ -548,7 +548,7 @@ self.TakrawText.en = {
   'コードがちがいます。もう一度たしかめてください': "That code isn't right. Please check it again",
   '24文字のコードか、リンクを貼ってください': 'Paste the 24-letter code or the link',
 
-  // 応援の窓（screen/cheer.js）
+  // 応援の窓（screen/support.js）
   '応援': 'Support',
   '応援する': 'Support',
   'お金を使わない応援もあります': 'You can also help without spending money',
