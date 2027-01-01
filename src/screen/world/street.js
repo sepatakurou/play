@@ -70,21 +70,35 @@
     dome.position.y = -1;
     g.add(dome);
 
-    // ---- そこに居合わせた人：9人だけ ----
-    const list = { chair: [], stand: [], stool: [], bike: [] },
+    // ---- そこに居合わせた人：9人だけ。だらっと見ている ----
+    const list = { chair: [], stand: [], stool: [], bike: [], edge: [], lie: [] },
       spots = [];
-    // (tx, tz) の方を向く。s = 背の倍率
-    const put = (kind, x, z, tx, tz, s = 1) => {
-      list[kind].push([x, 0, z, Math.atan2(tx - x, tz - z), true, 0, s]);
-      spots.push([x, z, 0.38, kind === 'stand' ? 1 : 0.7, 0.32]);
+    // (tx, tz) の方を向く。s = 背の倍率、y = 座る所の高さ
+    const put = (kind, x, z, tx, tz, s = 1, y = 0) => {
+      list[kind].push([x, y, z, Math.atan2(tx - x, tz - z), true, 0, s]);
+      if (!y) spots.push([x, z, kind === 'lie' ? 0.75 : 0.38, kind === 'stand' ? 1 : 0.7, 0.32]);
     };
     put('stool', 0.95, -5.55, 0.4, 0, 0.76); // 網のすぐ横の子ども
     put('chair', -4.95, -6.0, -3.4, -3.4); // 木箱で飲んでいる2人
     put('chair', -3.4, -6.05, -3.9, -3.6);
     put('stand', 6.7, -6.7, 4.6, -1, 1.02); // レンガの家の前
-    put('stand', 9.75, 5.5, 9.2, 3.4, 1.03); // 立ち話の2人
-    put('stand', 10.35, 4.75, 7, 4.2, 0.98);
-    put('stool', 4.9, 6.7, 3.2, 0); // 手前で見ている人
+    // 正面の奥：竹の台に寝そべる人と、そのふちに腰かけた上半身はだかの人
+    const bed = [9.7, 3.95, Math.atan2(-7.7, -1.6)],
+      on = (x, z) => [
+        bed[0] + x * Math.cos(bed[2]) + z * Math.sin(bed[2]),
+        bed[1] - x * Math.sin(bed[2]) + z * Math.cos(bed[2]),
+      ],
+      rest = (kind, x, z, y) => {
+        const [X, Z] = on(x, z);
+        put(kind, X, Z, X + Math.sin(bed[2]), Z + Math.cos(bed[2]), 1, y);
+      };
+    spots.push([bed[0], bed[1], 0.95, 0.7, 0.4]);
+    rest('lie', 0.32, -0.12, 0.43);
+    rest('edge', -0.88, 0.24, 0);
+    // 手前：ござに寝そべる人
+    const mat = [4.7, 6.1, Math.atan2(-2, -6.1)];
+    put('lie', mat[0], mat[1], mat[0] - 2, 0, 1.02, 0.02);
+    spots.push([mat[0], mat[1], 0.8, 0.5, 0.3]);
     const bikes = [
       [9.95, -2.75, 0.1, 0x9a2c24],
       [10.05, -0.6, -0.12, 0x2b4a86],
@@ -160,6 +174,8 @@
     ]);
     for (const a of bikes) B.bike(K, ...a);
     B.table(K, -4.2, -5.95);
+    B.bed(K, ...bed);
+    B.mat(K, ...mat);
     B.dog(K, -6.9, -6.1, 0.5);
     B.hen(K, -8.1, -5.5, 2.4);
     B.hen(K, 8.6, 6.4, 0.7, 1, 0x5a3a26);
@@ -191,6 +207,8 @@
     junk.slippers(K, -2.6, -4.35, 0.4, 0x2a4f8a);
     junk.slippers(K, 2.1, 4.1, 2.5, 0xb8402c);
     junk.slippers(K, -6.2, 4.25, 1.2, 0x2e2e30);
+    junk.slippers(K, 3.55, 5.75, 0.7, 0x3c3f46);
+    junk.slippers(K, ...on(0.95, 0.78), 1.9, 0x4a3b30);
     junk.water(K, 2.55, 4.25);
     junk.water(K, -2.1, -4.45);
     junk.water(K, 7.7, -4.3, true);

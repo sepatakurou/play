@@ -34,9 +34,9 @@
       Sound.wild.gain.value = 0;
       feel.set = 1;
     }
-    // ストリート：客席はない。居合わせた数人が、サーブの前もしゃべっている
+    // ストリート：客席はない。プレー中は、虫や鳥など、まわりの音だけ（声は点が決まったときだけ。sound/output.js の FEW）
     const S = Sound.street;
-    Sound.yard?.gain.setTargetAtTime(S ? (wait ? 0.13 : 0.1) * (H ? 0.7 : 1) : 0, t, 0.5);
+    Sound.yard?.gain.setTargetAtTime(S ? 0.1 * (H ? 0.7 : 1) : 0, t, 0.5);
     Sound.calm.gain.setTargetAtTime(S ? 0 : a, t, H && !R ? 0.25 : 0.5);
     Sound.wild.gain.setTargetAtTime(S ? 0 : b, t, R ? 0.7 : 1.1);
   };
