@@ -203,7 +203,8 @@
     // 見る所：打つ人の胸のあたり。球が高いあいだは上も入れ、打ったら球を追う
     const up = clamp((b.y - 2.5) * 0.3, 0, lerp(0.35, 0.75, v)),
       gone = n ? 0 : 0.42,
-      lean = n ? 0.22 : gone;
+      // サーブでは、投げた球が画面の横から切れないように、縦長の画面ほど球のほうへ寄せる
+      lean = n ? (kind === 'serve' ? lerp(0.22, 0.27, v) : 0.22) : gone;
     L.set(P.x + 1.5, by(S.look) + up, P.z - Math.sin(ang) * 0.5);
     L.x = lerp(L.x, b.x, gone * 0.6);
     L.y = lerp(L.y, Math.max(1, b.y), gone);
