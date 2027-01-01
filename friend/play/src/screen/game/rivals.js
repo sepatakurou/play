@@ -1,4 +1,4 @@
-// 大会の相手：クラブか国のユニフォームと、注目の選手の見た目。強さは match/clubs.js。代表戦では、自分の3人もえらんだ国のユニフォームを着る
+// 相手の見た目：ミニゲーム「連続レシーブ」では、出てくる選手（match/mini-rush.js の cast）の顔。大会では、クラブか国のユニフォームと、注目の選手の見た目。強さは match/clubs.js。代表戦では、自分の3人もえらんだ国のユニフォームを着る
 (() => {
   'use strict';
   const T3 = self.THREE;
@@ -34,6 +34,7 @@
     [0, 0xc9e23c, 0xf07a1a].find(v => [a, b].every(o => far(v || Game.REF, o.base) >= NEAR));
 
   let worn = '', // いま相手が着ているもの
+    who = '', // いま相手に出ている注目の選手
     home = null; // 代表戦で自分の3人が着ているもの
   // C = いまの大会の試合（screen/cup.js の Play.C）。null なら、いつもの相手にもどす
   function foes(C) {
@@ -49,17 +50,21 @@
       gap = o && far(o.base, mine.base),
       kit = o && gap < NEAR && gap < far(WHITE, mine.base) ? away(o) : o,
       // 自分のチームに同じ選手がいるときは、見た目だけ、ほかの人にする
-      stars = C ? starsOf(C.foe).filter(v => [0, 1, 2].every(i => Wear.man(i).id !== v.man.id)) : [],
-      key = C ? [C.foe.id, kit.id, ...stars.map(v => v.at)].join() : '';
+      stars = C
+        ? starsOf(C.foe).filter(v => [0, 1, 2].every(i => Wear.man(i).id !== v.man.id))
+        : Game.m.cast || [],
+      face = stars.map(v => v.at + v.man.id).join(),
+      key = C ? [C.foe.id, kit.id].join() : '';
     if (C) enter(Game.m, C.foe, C.level);
+    if (face !== who) {
+      who = face;
+      men.slice(3).forEach((f, i) => f.become(stars.find(v => v.at === i)?.man.look));
+    }
     if (key === worn) return;
     worn = key;
     Game.refShirt(C ? judge(mine, kit) : 0);
     const im = kit && Wear.paint(self.Human.KITS[0], kit);
-    men.slice(3).forEach((f, i) => {
-      f.become(stars.find(v => v.at === i)?.man.look);
-      kit ? f.paint(im, css(kit.num)) : f.paint();
-    });
+    men.slice(3).forEach(f => (kit ? f.paint(im, css(kit.num)) : f.paint()));
   }
 
   Object.assign(Game, { foes });
