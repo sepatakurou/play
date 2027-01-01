@@ -317,6 +317,11 @@
   font-size: 15px;
   line-height: 1.55;
 }
+/* 日本語は1行におさめる */
+:lang(ja) #cheer li {
+  font-size: 13.5px;
+  line-height: 26px;
+}
 #cheer li::before {
   counter-increment: n;
   content: counter(n);
