@@ -1031,6 +1031,22 @@ body:not(.slide) #help .kb {
     font-size: 62px;
   }
 }
+/* タブレットの縦：板がせまいので、着せ替えの札は3列にして、名前が隣と重ならないように */
+@media (orientation: portrait) and (min-width: 701px) and (max-width: 940px) {
+  #wear,
+  #wear:is([data-slot="uni"], [data-slot="man"]) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #slot button {
+    padding-inline: 2px;
+    font-size: 12.5px;
+    letter-spacing: -0.04em;
+  }
+  #drills b:lang(ja) {
+    font-size: 13.5px;
+    letter-spacing: -0.04em;
+  }
+}
 /* 低いPCの画面 */
 @media (max-height: 760px) and (min-width: 701px) and (min-height: 501px) {
   #menu .in {

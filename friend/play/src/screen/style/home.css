@@ -526,7 +526,7 @@ body.menu #bar button {
   #menu.front #demo {
     position: absolute;
     left: 9px;
-    top: 42px;
+    top: 35px;
     z-index: 1;
     padding: 0 6px 1px;
     font-size: 10.5px;
@@ -809,10 +809,51 @@ body.menu #bar button {
     min-height: 60px;
   }
 }
+/* ブラウザの帯で低くなったスマホの横：ホームのボタンが、いちばん下まで切れずに入る */
+@media (orientation: landscape) and (max-height: 345px) {
+  #menu[data-mode="title"] .in {
+    padding-block: 7px 8px;
+    gap: 7px;
+  }
+  #menu[data-mode="title"] .langs {
+    height: 38px;
+  }
+  #menu[data-mode="title"] .langs button {
+    min-height: 32px;
+  }
+  #menu.front[data-mode="title"] #day {
+    min-height: 40px;
+  }
+  #menu[data-mode="title"] .act {
+    gap: 9px 8px;
+  }
+  #menu.front[data-mode="title"] #go {
+    min-height: 54px;
+    font-size: 26px;
+  }
+  #menu[data-mode="title"] #mini {
+    min-height: 42px;
+  }
+  #menu[data-mode="title"] .sub {
+    min-height: 50px;
+    padding-block: 4px 5px;
+  }
+  #menu[data-mode="title"] .sub svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* ミニゲームの札も低くして、「もどる」まで見えるように */
+  #games button {
+    min-height: 72px;
+  }
+}
 /* 小さいスマホの横：言語とコインを1行に入れる */
 @media (orientation: landscape) and (max-width: 740px) {
   #place button {
     font-size: 12.5px;
+  }
+  #menu[data-mode="title"] .sub:lang(ja) {
+    font-size: min(13px, 2.05vw);
   }
   .front .langs::before {
     display: none;

@@ -22,7 +22,7 @@
         for (const T of this.team) {
           const row = [...T].sort((a, b) => a.goal.z - b.goal.z);
           row.forEach((p, i) => {
-            const g = V(p.side * REST.x[i === 1 ? 0 : 1], 0, (i - 1) * REST.gap);
+            const g = V(p.side * REST.x[i === 1 ? 0 : 1], 0, (i - (row.length - 1) / 2) * REST.gap);
             this.go(p, g, clamp(hlen(sub(g, p.p)) / REST.walk, ...REST.pace));
           });
         }

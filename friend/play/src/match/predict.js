@@ -185,7 +185,7 @@
 
       // サーブがアタッカーに来たら、基本は頭で受ける
       headFirst(p) {
-        return p.job === 'A' && this.touch.n === 0 && this.lastHit === 'serve';
+        return p.job === 'A' && this.size > 2 && this.touch.n === 0 && this.lastHit === 'serve';
       }
 
       // トスまでの横の距離で、助走と跳ぶ勢いが決まる

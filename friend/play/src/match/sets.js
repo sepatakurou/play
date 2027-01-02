@@ -102,13 +102,13 @@
               : e.kind === 'attack'
                 ? 'spike'
                 : '',
-        i: m.all.indexOf(e.p),
+        i: m.six.indexOf(e.p),
         type: e.type,
         quick: e.quick,
       };
       if (L.last.k === 'spike') L.fast[s] = Math.max(L.fast[s], e.speed);
     } else if (e.t === 'block') {
-      L.last = { s: e.side > 0 ? 1 : 0, k: 'block', i: m.all.indexOf(e.p) };
+      L.last = { s: e.side > 0 ? 1 : 0, k: 'block', i: m.six.indexOf(e.p) };
       if (e.side < 0) Play.daily.count('touch');
     } else if (e.t === 'point') {
       const lost = m.touch.side !== e.w && m.touch.n > 1 /* 相手が拾ったあとに乱れた */,

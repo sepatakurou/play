@@ -31,10 +31,9 @@
     yay: [-4, 0.1],
     huh: [-9, 0.1],
     claps: [-7, 0.1],
-    tap: [-9, 0.1],
   };
-  // ストリートでは、大ぜいの歓声や拍手を、数人のものに替える
-  const FEW = { cheer: 'yay', aah: 'huh', ooh: 'huh', clap: 'claps', beat: 'tap' };
+  // ストリートでは、大ぜいの歓声や拍手を、数人のものに替える。プレー中のどよめき（ooh）と手拍子（beat）は鳴らさず、声は点が決まったときだけ
+  const FEW = { cheer: 'yay', aah: 'huh', clap: 'claps', ooh: null, beat: null };
   // ボタンの音（dB）。試合の音とは別の道で鳴らすので、一時停止で試合の音を消しているときも聞こえる
   const UI = { ui_tick: -18, ui_go: -17, ui_back: -18, ui_lock: -16, ui_coin: -18 };
   let ui;
@@ -44,7 +43,7 @@
   let seats;
   Sound.calm = undefined;
   Sound.wild = undefined;
-  Sound.yard = undefined; // ストリートの、近くの数人の声と、まわりの音
+  Sound.yard = undefined; // ストリートの、まわりの音（虫・小鳥・風・遠くのバイク）。人の声は入っていない
   let clips = {};
   let ear = { x: -10, y: 3.7, z: 0, rx: 0, rz: 1 };
   let busy = 0;
@@ -125,7 +124,8 @@
 
   // k：音の種類、v：強さ 0..1、p：鳴る場所、o：{rate, wait}
   Sound.play = (k, v = 1, p, o = {}) => {
-    if (Sound.street) k = FEW[k] || k;
+    if (Sound.street && k in FEW) k = FEW[k];
+    if (!k) return;
     if (Sound.log) Sound.log.push([k, +v.toFixed(2)]);
     if (
       !Sound.on ||
@@ -198,7 +198,7 @@
     g.connect(ui);
     n.start(Sound.now());
   };
-  // 会場：ストリート（true）では、響きを消し、足音を砂のうく地面の音に、客席を数人の声に、審判の笛をなしにする
+  // 会場：ストリート（true）では、響きを消し、足音を砂のうく地面の音に、点のときの歓声を数人の声に、審判の笛をなしにする
   Sound.setting = street => {
     Sound.street = !!street;
     if (echo) echo.gain.setTargetAtTime(street ? 0.12 : 1, Sound.now(), 0.1);
