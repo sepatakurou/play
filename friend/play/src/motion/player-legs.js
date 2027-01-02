@@ -2,11 +2,11 @@
 (() => {
   'use strict';
   const { addMethods, Player } = Takraw;
-  const { DT, ANK, THIGH, SHIN, HIPW } = Takraw; // core/constants.js
+  const { HZ, DT, ANK, THIGH, SHIN, HIPW } = Takraw; // core/constants.js
   const { V, add, sub, mul, dot, cross, len, hlen, norm, mix, perp, UP, dirOf, rightOf } = Takraw; // core/math.js
   const { clamp, lerp, smooth, wrap, herm, spin, inWay } = Takraw; // core/math.js
   const { CROUCH, SIT } = Takraw; // motion/form-ready.js
-  const { cyc, dutyOf, dg, LEG, easeTo } = Takraw; // motion/gait.js
+  const { cyc, dutyOf, dg, LEG, DRAG, easeTo } = Takraw; // motion/gait.js
   const { APR } = Takraw; // match/settings.js
 
   addMethods(
@@ -449,6 +449,13 @@
               F.pos = add(h, dir, L1);
               F.pos.y = Math.max(ANK, F.pos.y);
               if (hlen(sub(F.pos, g)) > 0.06 || F.pos.y > ANK + 0.015) F.s = Math.min(F.s, 0.96);
+            }
+            // 置く場所が急に変わっても、足を床に引きずらない。速く運ぶあいだは少し上げて、そこへ着いてから下ろす
+            if (!(AP && F.tg)) {
+              const go = hlen(sub(F.pos, F.prev)) * HZ;
+              F.cl = (F.cl || 0) + (clamp((go - DRAG.from) * DRAG.up, 0, DRAG.most) - (F.cl || 0)) * 45 * DT;
+              F.pos.y = Math.max(F.pos.y, ANK + F.cl);
+              if (F.cl > 0.012 && hlen(sub(F.pos, g)) > 0.03) F.s = Math.min(F.s, 0.97);
             }
             const pit =
                 -clamp(sp / 5, 0.25, 1) *

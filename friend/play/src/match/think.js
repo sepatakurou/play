@@ -124,7 +124,7 @@
         }
 
         // L = 自分へ上げて続けて触る
-        if (!N.auto && this.arm && T.n < 2) N.self = this.arm.key === 'L';
+        if (!N.auto && this.arm && T.n < 2) N.self = this.size < 2 || this.arm.key === 'L';
 
         // 振り始めるまでは、矢印でねらいを変えられる
         if (p.act) {

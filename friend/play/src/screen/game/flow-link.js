@@ -29,6 +29,7 @@
           JSON.stringify({
             level: st.level,
             len: flow.len,
+            size: Play.size,
             venue: Game.venue,
             walk: st.walk,
             music: !Sound.noMusic,
@@ -147,6 +148,7 @@
   {
     const o = store.get();
     if ([0, 1, 2].includes(o.len) && !takrawLocked('len', o.len)) flow.len = o.len;
+    if ([1, 2].includes(o.size) && !TakrawDemo) Play.size = o.size;
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flow.pause();

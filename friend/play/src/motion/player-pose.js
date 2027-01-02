@@ -12,6 +12,11 @@
   const { palm, THROW, THS } = Takraw; // motion/form-throw.js
   const { RAD } = Takraw; // match/settings.js
 
+  // 首（ラジアン）：look = 見ようとして回す範囲、most = 体に残されてねじれる限界、back = ここより先は真うしろ、pull = 限界で体に引かれる速さ（毎秒）
+  const NECK = { look: 1.15, most: 1.3, back: 2.3, pull: 20 };
+  // 技の切りかわり：jolt = これより大きくずれたら（m）、settle = この秒数でなじませる
+  const EASE = { jolt: 0.012, settle: 0.22 };
+
   addMethods(
     Player,
     class {
@@ -29,7 +34,10 @@
           ze = Z ? smooth(Z.c) : 0,
           zk = n =>
             Z.r === null ? THS[n].map((v, i) => lerp(v, THROW[n][0][1][i], ze)) : keyAt(THROW[n], Z.r),
-          zD = Z ? zw * (Z.r === null ? ze : keyAt(THROW.D, Z.r + 0.05)[0]) : 0;
+          // しゃがむ深さ。自分で投げて打つ人（2対2・1対1）は、ひざを軽く曲げるだけ
+          zD = Z
+            ? zw * (Z.r === null ? ze : keyAt(THROW.D, Z.r + 0.05)[0]) * (this.m.srv === this ? 0.3 : 1)
+            : 0;
         if (air) {
           const t = (k - A.kj) * DT;
           this.pelY = A.y0 + A.vy * t - (G * t * t) / 2;
@@ -243,14 +251,23 @@
         let che = add(pel, bn > 0 ? norm(add(up, B.u, bn)) : low, 0.27),
           nec = add(che, up, 0.235);
 
-        // 投げる人は、投げ上げるまでサーバーを見る
-        const wl = Z && !(Z.r > -0.15 && Z.r !== null) && this.m.srv ? this.m.srv.heaP : this.look,
+        // 投げる人は、投げ上げるまでサーバーを見る（自分で投げて打つ人は、ネットの向こうを見る）
+        const wl =
+            Z && !(Z.r > -0.15 && Z.r !== null) && this.m.srv
+              ? this.m.srv === this
+                ? V(this.side * -3, 1.4, 0)
+                : this.m.srv.heaP
+              : this.look,
           lk = norm(sub(wl, add(nec, UP, 0.13))),
           tilt =
             A && A.G
               ? clamp(Math.acos(clamp(B.u.y, -1, 1)) - 0.35, 0, 0.5)
               : clamp(Math.abs(wrap(this.th)) * 1.3, 0, 1) * (rd ? smooth((k - A.kj) / 36) : 1),
-          dy = clamp(wrap(yawOf(lk) - yawOf(cf)), -1.15, 1.15),
+          cy = yawOf(cf),
+          dy0 = wrap(yawOf(lk) - cy);
+        // 球が真うしろのあいだは、いま向いている側から見つづける（左右へ首を振りなおさない）
+        if (Math.abs(dy0) < NECK.back || !this.hs) this.hs = dy0 < 0 ? -1 : 1;
+        const dy = Math.abs(dy0) < NECK.back ? clamp(dy0, -NECK.look, NECK.look) : this.hs * NECK.look,
           pit = clamp(Math.asin(clamp(lk.y, -1, 1)), -0.85, 0.62);
         const tuck =
           A && A.kind === 'back' && air
@@ -264,12 +281,36 @@
             : norm(add(mul(dirOf(yawOf(cf) + dy), Math.cos(pit)), UP, Math.sin(pit)));
         const pr = A && A.G && (A.G.trail || A.G.pr) ? smooth((0.36 - up.y) / 0.34) : 0;
         if (pr > 0) hf = norm(mix(hf, norm(add(mul(cf, 0.6), up, 0.8)), pr));
+        // 体が速く回っても、首は限界より先へねじれない。体に引かれて、前を通って向きなおる
+        if (this.hf && tilt <= 0.5 && tuck <= 0.3 && !(pr > 0)) {
+          const q = wrap(yawOf(this.hf) - cy),
+            side = Math.abs(q) > NECK.back ? this.ho || this.hs : Math.sign(q),
+            over = Math.abs(q) > NECK.most ? wrap(side * NECK.most - q) : 0;
+          if (over) this.hf = spin(this.hf, UP, -Math.sign(over) * Math.min(Math.abs(over), NECK.pull * DT));
+          this.ho = Math.sign(wrap(yawOf(this.hf) - cy)) || 1;
+        }
         this.hf = this.hf ? norm(mix(this.hf, hf, 12 * DT)) : hf;
         hf = this.hf;
         let hu0 = norm(add(mix(norm(add(mul(UP, 0.7), up, 0.3)), up, tilt), cf, 0.55 * tuck));
         if (pr > 0) hu0 = norm(mix(hu0, norm(add(mul(up, 0.8), cf, -0.6)), pr));
         const hu = perp(hu0, hf);
         let hea = add(add(nec, norm(add(up, hu0)), 0.135), hf, 0.03);
+
+        // 技が切りかわる所で上体の形がずれていたら、そのずれを少しずつなくす（1歩で飛ばさない）
+        {
+          const X = [che, nec, hea];
+          if (this.top0 && this.topA !== A) {
+            const d = X.map((v, i) => sub(add(pel, this.top0[i]), v));
+            if (len(d[2]) > EASE.jolt) this.jolt = { d, t: 0 };
+          }
+          if (this.jolt) {
+            const w = 1 - smooth((this.jolt.t += DT) / EASE.settle);
+            if (w <= 0) this.jolt = null;
+            else [che, nec, hea] = X.map((v, i) => add(v, this.jolt.d[i], w));
+          }
+          this.topA = A;
+          this.top0 = [che, nec, hea].map(v => sub(v, pel));
+        }
 
         // 頭をボールへ持っていく（背骨全体を少しずつ曲げる）
         if (A && A.type === 'head' && k >= A.kw) {

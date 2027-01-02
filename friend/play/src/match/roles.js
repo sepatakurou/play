@@ -67,6 +67,7 @@
             .sort((a, b) => Math.hypot(a.p.x - L.x, a.p.z - L.z) - Math.hypot(b.p.x - L.x, b.p.z - L.z))[0];
           this.next = { p, c: null, side: s, t0: this.k };
         } else this.next = { p: best.p, c: best.c, side: s, t0: this.k };
+        this.share(s, this.next.p);
         const N = this.next,
           L0 = this.lvl(s);
         N.auto = !(this.human && s === 0);
@@ -82,6 +83,7 @@
           (T.n === 0
             ? this.rnd() < 0.06 && Math.abs(N.c.rootC.x) < 5.2
             : T.n === 1 && this.rnd() < 0.088 && Math.abs(N.c.rootC.x) < 3.3);
+        if (this.size === 1) N.self = T.n < 2;
         N.spk = N.c && SPK[N.c.type] ? N.c.type : null;
         N.style = this.rnd();
         N.vary = this.rnd();
@@ -177,6 +179,7 @@
           on =
             sit ||
             (p.job === 'A' &&
+              this.size > 2 &&
               (p.side > 0 ? 1 : 0) !== this.server &&
               !this.feed &&
               !(this.bench && p.side > 0) &&
@@ -349,7 +352,7 @@
         this.home(1 - s, true);
         const pre = this.blk;
         this.blk = null;
-        if ((T.n === 1 || T.n === 2) && !(this.bench && !s)) {
+        if ((T.n === 1 || T.n === 2) && this.size > 1 && !(this.bench && !s)) {
           const d = 1 - s,
             z = this.land.z,
             f = this.blocker(d, T.n, T.n === 2 && pre && pre.p.side === -sd ? pre.p : null);

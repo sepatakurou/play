@@ -244,6 +244,7 @@
   function pick() {
     for (const [id, v] of [
       ['#lv', Play.hook.level()],
+      ['#kind', 3 - Play.size],
       ['#ln', flow.len],
       ['#place', Play.hook.venue()],
       ['#mv', Play.hook.walk()],
@@ -374,6 +375,19 @@
       Play.hook.keep();
     }
   });
+  // レグ・ダブルス・シングルス。体験版では予告だけ（screen/tease.js）
+  if (!TakrawDemo) {
+    $('#kind')
+      .querySelectorAll('em')
+      .forEach(e => e.remove());
+    $('#kind').addEventListener('click', e => {
+      const i = [...$('#kind .seg').children].indexOf(e.target.closest('button'));
+      if (i < 0) return;
+      Play.size = 3 - i;
+      pick();
+      Play.hook.keep();
+    });
+  }
   $('#place').addEventListener('click', e => {
     const i = [...$('#place .seg').children].indexOf(e.target);
     if (takrawLocked('venue', i)) Play.tease('venue' + i);

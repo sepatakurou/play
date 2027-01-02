@@ -58,7 +58,7 @@
     if (C) enter(Game.m, C.foe, C.level);
     if (face !== who) {
       who = face;
-      Game.m.team[1].forEach((p, i) => men[3 + i].become(stars.find(v => v.job === p.job)?.man.look));
+      Game.m.six.slice(3).forEach((p, i) => men[3 + i].become(stars.find(v => v.job === p.job)?.man.look));
     }
     if (key === worn) return;
     worn = key;

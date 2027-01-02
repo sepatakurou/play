@@ -432,6 +432,7 @@
         F.s = F.s0 = s0;
         F.from = { ...F.pos };
         F.g = null;
+        F.cl = 0;
         F.hold = false;
       }
 

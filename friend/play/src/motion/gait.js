@@ -34,5 +34,8 @@
     return Math.sign(e) * (a <= z ? a : z + (L - z) * (1 - Math.exp((z - a) / (L - z))));
   };
 
-  Object.assign(Takraw, { cyc, dutyOf, dg, LEG, easeTo });
+  // 床すれすれで足を速く運ぶとき：from（m/秒）より速いと、up の割合で上げる。most = 上げる高さの上限（m）
+  const DRAG = { from: 1.4, up: 0.016, most: 0.085 };
+
+  Object.assign(Takraw, { cyc, dutyOf, dg, LEG, DRAG, easeTo });
 })();

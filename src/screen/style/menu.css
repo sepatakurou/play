@@ -477,9 +477,6 @@ body.menu #bar {
   outline: 3.5px solid var(--gold);
   outline-offset: -3.5px;
 }
-#wear .away:not([aria-pressed="true"]) {
-  opacity: 0.6;
-}
 #menu #slot button {
   white-space: nowrap;
 }

@@ -120,11 +120,14 @@
       by = ([p, q]) => lerp(p, q, v),
       back = Math.min(...m.team[0].map(p => p.p.x));
     pan += (z - pan) * (1 - Math.exp(-dt * 5));
-    deep += (clamp(-4.1 - back, 0, 1.4) - deep) * (1 - Math.exp(-dt * 2.2));
-    A.set(by(BASE.x) - deep * 0.7 * (1 - v), by(BASE.y), pan * lerp(0.9, 1.5, v));
+    // 2対2と1対1では、サーブの人がエンドラインのうしろに立つので、もっと下がる
+    const few = m.size < 3,
+      w = few ? 1 : 1 - v;
+    deep += (clamp(-4.1 - back, 0, few ? 3.6 : 1.4) - deep) * (1 - Math.exp(-dt * 2.2));
+    A.set(by(BASE.x) - deep * 0.7 * w, by(BASE.y), pan * lerp(0.9, 1.5, v));
     B.set(
       0.7,
-      by(BASE.look) - deep * 0.25 * (1 - v) + Math.max(0, b.y - 2.6) * lerp(0.22, 0.16, v),
+      by(BASE.look) - deep * 0.25 * w + Math.max(0, b.y - 2.6) * lerp(0.22, 0.16, v),
       pan * lerp(0.35, 1.1, v)
     );
     return v > 0
@@ -267,7 +270,7 @@
       a = face.a + face.s * (m.t - AFTER.from) * AFTER.turn,
       d = by(AFTER.far);
     // しゃがんだら下へ、とんだら上へ、頭の高さを追う
-    const head = Game.bufs[m.all.indexOf(face.p)][IDX.hea + 1],
+    const head = Game.bufs[m.six.indexOf(face.p)][IDX.hea + 1],
       y = clamp((head - AFTER.head) * 0.72, -0.56, 0.28);
     if (face.y === undefined) face.y = y;
     face.y += (y - face.y) * (1 - Math.exp(-dt * 9));

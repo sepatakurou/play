@@ -32,7 +32,8 @@
     const l = Game.m.touch?.last;
     return l && l.side === (Game.m.won ? 1 : -1)
       ? l
-      : Game.m.all.find(p => p.side === (Game.m.won ? 1 : -1) && p.act) || Game.m.all[Game.m.won ? 4 : 1];
+      : Game.m.all.find(p => p.side === (Game.m.won ? 1 : -1) && p.act) ||
+          Game.m.man(Game.m.won, Game.m.won ? 'A' : 'T');
   };
 
   // 選手と着せ替えの画面で、板にかくれていない所（板は、横長の画面では左、縦長の画面では下にある）
@@ -103,7 +104,8 @@
         y = 3.7 + (far - 1) * 2.4;
       // だれかが深く下がったら、足もとが切れないように、いっしょに下がる
       const back = Math.min(...Game.m.team[0].map(p => p.p.x));
-      deep += (Math.max(0, Math.min(1.4, -4.1 - back)) - deep) * (1 - Math.exp(-dt * 2.2));
+      deep +=
+        (Math.max(0, Math.min(Game.m.size < 3 ? 3.6 : 1.4, -4.1 - back)) - deep) * (1 - Math.exp(-dt * 2.2));
       A.set(x + (NEAR.x - x - deep * 0.75) * w, y + (NEAR.y - y) * w, z * (0.55 + 0.35 * w));
       B.set(0.7, 1.12 - (0.27 + deep * 0.3) * w + Math.max(0, b.y - 2.6) * (0.1 + 0.12 * w), z * 0.3);
     }
@@ -139,9 +141,12 @@
       wd = (R || Game.W > 700) && Game.W > H;
     if (M || U) {
       const a = still.matches ? 0.5 : Game.clock * (M ? 0.05 : 0.09) + 0.5,
-        c = U ? -2.6 : 0;
-      A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, Math.sin(a) * (M ? 5.7 : 4.4));
-      B.set(c, M ? 1.25 : 1.05, 0);
+        T = U && Game.m.size < 3 ? Game.m.team[0] : null, // 2対2と1対1では、輪にならないので、その人たちのいる所
+        mid = k => T.reduce((n, p) => n + p.p[k], 0) / T.length,
+        c = T ? mid('x') : U ? -2.6 : 0,
+        cz = T ? mid('z') : 0;
+      A.set(c + Math.cos(a) * (M ? 9.4 : 4.6), M ? 2.3 : 1.7, cz + Math.sin(a) * (M ? 5.7 : 4.4));
+      B.set(c, M ? 1.25 : 1.05, cz);
       cam.fov = (M ? 40 : 34) * Math.max(1, Math.min(1.5, 1.05 / (Game.W / H)));
     }
     // ホーム：3人を正面から。すこしだけ左右にゆれる。横長の画面では、ホームはボタンが右、ほかの画面は板が左なので、そのぶん寄せる
