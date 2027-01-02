@@ -1,0 +1,45 @@
+/* 文字のファイル。tools/fonts.py が書き出す（手で直さない） */
+@font-face {
+  font-family: "Kanit";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../../app/fonts/kanit-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Kanit";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../../app/fonts/kanit-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Kanit";
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+  src: url("../../../app/fonts/kanit-800i.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Dela Gothic One";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../../app/fonts/dela.woff2") format("woff2");
+}
+@font-face {
+  font-family: "M PLUS 1";
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../../app/fonts/mplus-few.woff2") format("woff2");
+  unicode-range: U+20-7e,U+b7,U+d7,U+2013,U+2019,U+201c-201d,U+2026,U+2212,U+2248,U+65e5,U+672c,U+8a9e;
+}
+@font-face {
+  font-family: "M PLUS 1";
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../../app/fonts/mplus-ja.woff2") format("woff2");
+  unicode-range: U+3000-301f,U+3030-3035,U+303b-303d,U+3041-3094,U+3099-309a,U+309d-309e,U+30a1-30fd,U+4e00,U+4e07,U+4e0a-4e0b,U+4e16,U+4e2d,U+4e38,U+4e71,U+4e86,U+4eba,U+4eca,U+4ee3,U+4ee5,U+4ef2,U+4f11,U+4f1a,U+4f4d-4f4e,U+4f53,U+4f55,U+4f5c,U+4f7f,U+4fdd,U+4fe1,U+500b,U+500d,U+5012,U+5019,U+505c,U+5074,U+5099,U+50cf,U+512a,U+5148-5149,U+5165,U+5171,U+5185-5186,U+518d,U+51fa,U+5206-5207,U+521d,U+5225,U+5236,U+524d,U+529b,U+529f-52a0,U+52b1,U+52d5,U+52dd,U+52e2,U+5316,U+534a,U+5370,U+53cb,U+53d6-53d7,U+53f3,U+5408-5409,U+540c-540d,U+5411,U+542b,U+5473,U+54c1,U+56de,U+56f3,U+56fd,U+5730,U+578b,U+57fa,U+5834,U+5883,U+58c1,U+5909,U+5915-5916,U+591a,U+591c,U+5927,U+5931,U+5965,U+59cb,U+5b57-5b58,U+5b66,U+5b85,U+5b88-5b89,U+5b9a,U+5bfa,U+5bfe,U+5c11,U+5c4b,U+5c71,U+5de6,U+5de8,U+5dee,U+5e30,U+5e45,U+5e83,U+5ea6,U+5f0f,U+5f15,U+5f37,U+5f53,U+5f85,U+5f8c,U+5f97,U+5fc5,U+5fdc,U+606f,U+6210,U+6226,U+6240,U+624b,U+6253,U+6255,U+6280,U+6295,U+629c,U+629e,U+62bc,U+62fe,U+6301,U+6307,U+632f,U+63a5,U+63cf,U+63f4,U+64cd,U+652f,U+653b,U+6557,U+6559,U+6570,U+6587,U+65b0,U+65b9,U+65e9,U+6613,U+661f,U+6642,U+66f8,U+66ff-6700,U+6709,U+672a-672b,U+6765,U+679c,U+67c4,U+697d,U+6a2a,U+6b21,U+6b62-6b63,U+6b73,U+6b8b,U+6bce,U+6c17,U+6c7a,U+6cb3,U+6cd5,U+6ce8,U+6d41,U+6d88,U+6df1,U+6e2c,U+6e80,U+6e96,U+6fc0,U+6fc3,U+708e,U+70b9,U+7247-7248,U+7269,U+7403,U+74b0,U+751f,U+7528,U+7537,U+753b,U+754c,U+756a,U+767a-767b,U+767d,U+76ee,U+76f4,U+76f8,U+771f,U+7740,U+77ac,U+77e2,U+77ed,U+78ba,U+793a,U+793c,U+7965,U+79d2,U+79fb,U+7a0b,U+7a74,U+7a7a,U+7acb,U+7aef,U+7b2c,U+7b49,U+7b97,U+7bc0,U+7d42,U+7d50,U+7d75,U+7d99-7d9a,U+7dcf,U+7df4,U+7e54,U+7f6e,U+7fd2,U+805e,U+80b2,U+80cc,U+80fd,U+811a,U+81ea,U+8272,U+82b1,U+82e6,U+843d,U+884c,U+8868,U+88cf,U+88dc,U+898b,U+89e6,U+8a00,U+8a08,U+8a18,U+8a2d,U+8a66,U+8aad,U+8ca0,U+8cbc,U+8cde,U+8cea,U+8d64,U+8d70,U+8db3,U+8de1,U+8def,U+8df3,U+8e74,U+8eab,U+8ecc,U+8efd,U+8f9b,U+8fbc,U+8fd1,U+8fd4,U+8feb,U+8ffd,U+9001,U+9014,U+901a,U+901f,U+9023,U+9032,U+904a,U+904e,U+9054,U+9060,U+9078,U+90e8,U+91d1,U+9332,U+9577,U+9580,U+958b,U+9593,U+9699,U+969b,U+96c6,U+96e2-96e3,U+9752,U+9762,U+97d3,U+97f3,U+9802,U+9806,U+982d,U+984c-984d,U+98db,U+9928,U+99c5,U+9a13,U+9ad8,U+9ec4,U+ff01,U+ff08-ff09,U+ff0f,U+ff1a,U+ff1f;
+}

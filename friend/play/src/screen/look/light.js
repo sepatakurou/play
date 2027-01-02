@@ -24,7 +24,7 @@
     s[k] = s[k].replace(a, b);
   };
 
-  // くぼみの影（human-data.js に焼き込んだ値）
+  // くぼみの影（data/body/shape.js に焼き込んだ値）
   const AO = (s, tint) => {
     put(s, 'vertexShader', '#include <common>', '#include <common>\nattribute float ao; varying float vAo;');
     put(s, 'vertexShader', '#include <begin_vertex>', '#include <begin_vertex>\nvAo = ao;');

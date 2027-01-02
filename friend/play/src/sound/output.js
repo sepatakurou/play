@@ -45,6 +45,7 @@
   Sound.wild = undefined;
   Sound.yard = undefined; // ストリートの、まわりの音（虫・小鳥・風・遠くのバイク）。人の声は入っていない
   let clips = {};
+  const got = new Set(); // ほどき始めた客席の声（data/crowd-data.js など）
   let ear = { x: -10, y: 3.7, z: 0, rx: 0, rz: 1 };
   let busy = 0;
   let lastV = {};
@@ -53,10 +54,18 @@
     b.copyToChannel(d, 0);
     return b;
   };
+  // k の音。作るのは、始まったあとのタイトル画面で少しずつ（screen/game/boot.js）なので、できた分をここで鳴らせる形にする
+  const clip = k => {
+    const c = (clips[k] ||= []);
+    for (const d of (bank[k] || []).slice(c.length)) c.push(toBuf(Sound.ac, d));
+    return c;
+  };
 
   // ac：音の出口。ふつうは AudioContext、点検では OfflineAudioContext
   Sound.open = (ac, lite) => {
-    prepare();
+    if (ac.startRendering) prepare(); // 点検では、全部そろえてから
+    clips = {};
+    got.clear();
     Sound.ac = ac;
     Sound.lite = lite;
     Sound.now = () => ac.currentTime;
@@ -96,17 +105,27 @@
     room.connect((echo = g(1, out)));
     Sound.setting(Sound.street);
     seats = g(1, out);
-    for (const k in bank) clips[k] = bank[k].map(d => (d.getChannelData ? d : toBuf(ac, d)));
+    return Sound.crowd();
+  };
+
+  // 客席の声など、ファイルから読む音（data/crowd-data.js・street-data.js）。遅れて届くので、届くたびに足す
+  Sound.crowd = () => {
+    const ac = Sound.ac;
+    if (!ac) return Promise.resolve();
     return Promise.all(
       Object.entries(self.TakrawCrowd || {}).map(async ([k, c]) => {
+        if (got.has(k)) return;
+        got.add(k);
         const s = atob(c.d),
           u = new Uint8Array(s.length);
         for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i);
-        clips[k] = [await ac.decodeAudioData(u.buffer)];
+        const L = (clips[k] = [await ac.decodeAudioData(u.buffer)]);
         if (c.b) {
           const q = ac.createBufferSource(),
-            v = g(0, seats);
-          q.buffer = clips[k][0];
+            v = ac.createGain();
+          v.gain.value = 0;
+          v.connect(seats);
+          q.buffer = L[0];
           q.loop = true;
           q.loopStart = c.a;
           q.loopEnd = c.b;
@@ -130,7 +149,7 @@
     if (
       !Sound.on ||
       !Sound.ac ||
-      !clips[k]?.length ||
+      !clip(k).length ||
       (busy > 28 && !Sound.test) ||
       v <= 0.01 ||
       (Sound.ac.state !== 'running' && !Sound.test)
@@ -189,7 +208,7 @@
     if (t - tapped < 60) return;
     tapped = t;
     if (Sound.log) Sound.log.push([k, 1]);
-    if (!Sound.on || !ac || !clips[k]?.length || (ac.state !== 'running' && !soon && !Sound.test)) return;
+    if (!Sound.on || !ac || !clip(k).length || (ac.state !== 'running' && !soon && !Sound.test)) return;
     const n = ac.createBufferSource(),
       g = ac.createGain();
     n.buffer = clips[k][0];

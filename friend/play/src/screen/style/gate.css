@@ -2,6 +2,10 @@
 #gate {
   display: none;
 }
+/* 日本語でないとき、訳すまで隠す（src/lang/first.js） */
+html.wait body > * {
+  display: none !important;
+}
 body.gate #gate {
   position: fixed;
   inset: 0;
