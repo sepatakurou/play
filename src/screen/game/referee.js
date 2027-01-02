@@ -137,7 +137,8 @@
   life.look = { p: { heaP: ball } };
   life.g = { name: 'stand', t: 0, dur: 1e9, w: 1, in: 0.3 };
 
-  let was = '',
+  let worn = false, // 服を着たか（始まってすぐは、まだ）
+    was = '',
     wait = 0,
     skip = 0,
     late = 0;
@@ -199,7 +200,12 @@
   function referee(dt) {
     const M = Game.m,
       see =
-        !Game.reel && Game.at !== 'locker' && Game.at !== 'street' && !Game.away && Game.m.mini !== 'ground';
+        worn &&
+        !Game.reel &&
+        Game.at !== 'locker' &&
+        Game.at !== 'street' &&
+        !Game.away &&
+        Game.m.mini !== 'ground';
     // カメラと見る所のあいだに入ったら、じゃまなので消す
     const a = cam.position,
       l = Game.cLook,
@@ -248,8 +254,10 @@
   }
 
   // v = 上着の色。大会で、チームと色が近いとき（screen/game/rivals.js）
-  const refShirt = v =>
+  const refShirt = v => {
+    worn = true;
     f.paint(Wear.paint(self.Human.KITS[0], v ? { ...SHIRT, id: 'referee-' + v, base: v } : SHIRT));
+  };
   // 撮影などで、審判がいないほうがいいとき true
   Game.away = false;
   // 小窓（直前の一打）には、打った人だけを写す

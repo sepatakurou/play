@@ -109,6 +109,10 @@
   const cam = new T3.PerspectiveCamera(38, 1, 0.1, 80);
   const pcam = new T3.PerspectiveCamera(30, 1, 0.05, 80);
 
+  // 絵の具（シェーダー）の用意を、ほかのファイルを読んでいるあいだに頼んでおく。最初の1コマで1つずつ待たなくてすむ。
+  // PC は映り込みなどで別の種類を使うので、しない
+  if (LITE) gl.compile(scene, cam);
+
   Object.assign(Game, {
     KIT,
     netG,

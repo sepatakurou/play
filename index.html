@@ -21,7 +21,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="src/edition.js?v=39"></script>
 <script src="src/count.js?v=39"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kanit:ital,wght@0,500;0,700;1,800&family=M+PLUS+1:wght@500;700;800&display=swap">
+<script src="src/lang/first.js?v=39"></script>
+<link rel="preload" href="app/fonts/kanit-800i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/fonts/mplus-few.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/screen/style/fonts.css?v=39">
 <link rel="stylesheet" href="src/screen/style/play.css?v=39">
 <link rel="stylesheet" href="src/screen/style/ball.css?v=39">
 <link rel="stylesheet" href="src/screen/style/menu.css?v=39">
@@ -243,6 +246,7 @@
 <script src="src/lang/en.js?v=39"></script>
 <script src="src/lang/th.js?v=39"></script>
 <script src="src/lang/lang.js?v=39"></script>
+<script>document.documentElement.classList.remove('wait'); // lang.js が届かなくても、真っ白のままにしない</script>
 <script>
 // 始められないときの案内。古いブラウザでも動くよう、昔からの書き方だけを使う
 function cannotStart(t) {
@@ -265,7 +269,7 @@ addEventListener('error', function (e) {
 <script>
 // 読み込みの進みぐあい：届いたファイルの大きさを足す。大きなファイルの途中は、それまでの速さから見つもる
 (function () {
-  var ALL = 2.75e6, // 全部のファイルを足した大きさ（圧縮したもの。だいたいでよい）
+  var ALL = 1.9e6, // 始まるまでに読むファイルを全部足した大きさ（圧縮したもの。だいたいでよい）
     bar = document.querySelector('#load b'),
     seen = 0,
     id = setInterval(function () {
@@ -285,7 +289,8 @@ addEventListener('error', function (e) {
     }, 200);
 })();
 </script>
-<script src="lib/three.min.js?v=39"></script>
+<!-- lib/ と data/ には ?v= を付けない（中身がめったに変わらないので、版を上げても読み直さなくてすむ。中身の書き方を変えるときは、ファイルの名前を変える） -->
+<script src="lib/three.min.js"></script>
 
 <!-- 計算：動き・能力・キャラ・試合の進行（画面なしでも動く。tests/game.js はここだけを読む） -->
 <script src="src/core/base.js?v=39"></script>
@@ -356,12 +361,9 @@ addEventListener('error', function (e) {
 <script src="src/match/cup.js?v=39"></script>
 <!-- 計算ここまで -->
 
-<!-- 音 -->
-<script src="data/crowd-data.js?v=39"></script>
-<!-- ストリートの音（150KB）。体験版ではストリートを選べないので読まない -->
-<script>
-if (!TakrawDemo) document.write('<script src="data/street-data.js?v=39"><\/script>');
-</script>
+<!-- 音。type="late" は、始められるようになってから読む（screen/game/boot.js）。data-full は、体験版では読まない（ストリートを選べないので） -->
+<script type="late" src="data/crowd-data.js"></script>
+<script type="late" src="data/street-data.js" data-full></script>
 <script src="src/sound/synth.js?v=39"></script>
 <script src="src/sound/output.js?v=39"></script>
 <script src="src/sound/crowd.js?v=39"></script>
@@ -403,9 +405,10 @@ if (!TakrawDemo) document.write('<script src="data/street-data.js?v=39"><\/scrip
 <script src="src/screen/body/mood-pick.js?v=39"></script>
 <script src="src/screen/body/life.js?v=39"></script>
 <script src="src/screen/body/soft.js?v=39"></script>
-<script src="data/human-data.js?v=39"></script>
+<script src="data/body/shape.js"></script>
 <script src="src/screen/body/bones.js?v=39"></script>
 <script src="src/screen/body/rig.js?v=39"></script>
+<script src="src/screen/body/unpack.js?v=39"></script>
 <script src="src/screen/body/model.js?v=39"></script>
 <script src="src/screen/body/face.js?v=39"></script>
 <script src="src/screen/body/heads.js?v=39"></script>

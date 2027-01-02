@@ -164,7 +164,7 @@ vec3 clothD = vec3( 0. ); { vec3 cn = normalize( objectNormal ); float le = step
       const j = k % 6,
         own = CAST[j],
         G = own.buzz
-          ? head({ ...own, hair: j, mix: [0, 1, 2, 3, 4, 5].map(n => +(n === j)) })
+          ? (HEADS['own' + j] ||= head({ ...own, hair: j, mix: [0, 1, 2, 3, 4, 5].map(n => +(n === j)) }))
           : {
               skin: skinGeo(j, undefined, undefined, own.wrap),
               hair: hairGeo(j),

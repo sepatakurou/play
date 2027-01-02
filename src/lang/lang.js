@@ -9,28 +9,6 @@
     // タイトル画面のロゴの2行。読み込みの途中から出しておく
     LOGO = { ja: ['せぱ', 'たくろう'], th: ['เซปัก', 'ตะกร้อ'], en: ['Sepak', 'Takraw'] },
     L = { now: 'ja', miss: {}, dict: DICT, change: null };
-  function ok(l) {
-    return l === 'ja' || l === 'th' || l === 'en';
-  }
-  // 最初の言葉：アドレスの ?lang=th → 前に選んだもの → 端末の言葉（日本語・タイ語以外は英語）
-  function first() {
-    var q = /[?&]lang=(ja|th|en)\b/.exec(location.search),
-      i,
-      a,
-      s;
-    if (q) return q[1];
-    try {
-      s = localStorage.getItem(KEY);
-    } catch (e) {}
-    if (ok(s)) return s;
-    a =
-      navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'ja'];
-    for (i = 0; i < a.length; i++) {
-      s = String(a[i]).slice(0, 2).toLowerCase();
-      if (ok(s)) return s;
-    }
-    return 'en';
-  }
   self.T = function (k) {
     var a = arguments,
       v = k;
@@ -75,6 +53,7 @@
   function apply() {
     var i;
     html.lang = L.now;
+    html.classList.remove('wait'); // ここまで隠しておいた画面を出す（src/lang/first.js）
     document.title = T('せぱたくろう') + (TakrawDemo ? ' ' + T('体験版') : '');
     for (i = 0; i < texts.length; i++)
       texts[i][0].nodeValue = texts[i][2] ? L.soft(T(texts[i][1])) : T(texts[i][1]);
@@ -94,7 +73,7 @@
     for (i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-l') === L.now);
   }
   L.set = function (l) {
-    if (!ok(l) || l === L.now) return;
+    if (!/^(ja|th|en)$/.test(l) || l === L.now) return;
     L.now = l;
     try {
       localStorage.setItem(KEY, l);
@@ -113,10 +92,15 @@
     apply();
     if (L.change) L.change();
   };
-  L.now = first();
+  L.now = takrawFirst(); // src/lang/first.js
   collect(document.body);
   apply();
   self.TakrawLang = L;
+  // 会場の看板や背番号は絵の中に字を書くので、会場を作る前に読んでおく（あとから届いても、看板は書き直さない）
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('800 9px "M PLUS 1"', 'A');
+    document.fonts.load('italic 800 9px Kanit', 'A');
+  }
   document.addEventListener('click', function (e) {
     var l = e.target.getAttribute && e.target.getAttribute('data-l');
     if (l) {

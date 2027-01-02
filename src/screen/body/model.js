@@ -8,12 +8,7 @@
   const { V, clamp, smooth, BONES } = Human; // screen/body/bones.js
 
   const D = self.HumanData;
-  const raw = Uint8Array.from(atob(D.bin), c => c.charCodeAt(0)).buffer;
-  const TY = { '<i2': Int16Array, '<u2': Uint16Array, i1: Int8Array, u1: Uint8Array };
-  const arr = n => {
-    const [o, l, t] = D.meta[n];
-    return new TY[t](raw, o, l);
-  };
+  const { arr } = Human; // screen/body/unpack.js
   const posOf = n => {
     const a = arr(n),
       f = new Float32Array(a.length);
@@ -21,7 +16,7 @@
     return f;
   };
   const wait = [];
-  const img = src => {
+  const img = name => {
     const i = new Image();
     wait.push(
       new Promise((ok, no) => {
@@ -29,18 +24,42 @@
         i.onerror = () => no(new Error('絵が読めない'));
       })
     );
-    i.src = src;
+    i.src = `${D.at}${name}.webp`;
     return i;
   };
-  const tex = (src, srgb) => {
-    const t = new T3.Texture(img(src));
+  // 3D に貼る絵。Chrome（Android）では、ほどくのを別の所でやってもらう（ふつうに貼ると、最初の1コマで待つ）。ほかのブラウザは、上下の返しなどの扱いがちがうので、ふつうに貼る
+  const BIT = /Chrome\//.test(navigator.userAgent) && self.createImageBitmap;
+  const tex = (name, srgb) => {
+    const t = new T3.Texture();
     if (srgb) t.colorSpace = T3.SRGBColorSpace;
     t.anisotropy = 8;
-    wait.at(-1).then(() => (t.needsUpdate = true));
+    const plain = () => {
+      t.image = img(name);
+      return wait.pop().then(() => (t.needsUpdate = true));
+    };
+    wait.push(
+      BIT
+        ? fetch(`${D.at}${name}.webp`)
+            .then(r => (r.ok ? r.blob() : Promise.reject(new Error('絵が読めない'))))
+            .then(b =>
+              createImageBitmap(b, {
+                imageOrientation: 'flipY',
+                premultiplyAlpha: 'none',
+                colorSpaceConversion: 'none',
+              })
+            )
+            .then(i => {
+              t.image = i;
+              t.flipY = false;
+              t.needsUpdate = true;
+            })
+            .catch(plain)
+        : plain()
+    );
     return t;
   };
-  const TX = { skin: tex(D.tex.skin, true), hair: tex(D.tex.hair, true), norm: tex(D.tex.norm, false) };
-  const KITS = [img(D.tex.kit0), img(D.tex.kit1)];
+  const TX = { skin: tex('skin', true), hair: tex('hair', true), norm: tex('norm', false) };
+  const KITS = [img('kit0'), img('kit1')];
   const attr = (n, k, norm) => new T3.BufferAttribute(arr(n), k, norm);
   const shared = n => ({
     uv: attr(n + '.uv', 2, true),

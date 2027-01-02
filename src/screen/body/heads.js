@@ -14,6 +14,45 @@
   const FP = [0, 1, 2, 3, 4, 5].map(k => posOf(`face${k}.p`));
   const HEADS = {};
 
+  // k の髪の1点ごとに、もとの顔のいちばん近い点（の番号×3）。高さの順に並べて、近い高さから外へ探すので速い。答えは髪ごとに同じなので覚えておく
+  const NEAR = [];
+  function nearest(k, hp) {
+    if (NEAR[k]) return NEAR[k];
+    const F = FP[k],
+      n = F.length / 3,
+      by = Uint16Array.from({ length: n }, (_, i) => i).sort((i, j) => F[i * 3 + 1] - F[j * 3 + 1]),
+      Y = Float32Array.from(by, i => F[i * 3 + 1]),
+      out = new Uint16Array(hp.length / 3);
+    for (let i = 0; i < hp.length; i += 3) {
+      const x = hp[i],
+        y = hp[i + 1],
+        z = hp[i + 2];
+      let lo = 0,
+        hi = n;
+      while (lo < hi) {
+        const c = (lo + hi) >> 1;
+        if (Y[c] < y) lo = c + 1;
+        else hi = c;
+      }
+      let best = 1e9,
+        at = 0,
+        up = lo,
+        dn = lo - 1;
+      const look = c => {
+        const j = by[c] * 3,
+          e = (F[j] - x) ** 2 + (F[j + 1] - y) ** 2 + (F[j + 2] - z) ** 2;
+        if (e < best || (e === best && j < at)) {
+          best = e;
+          at = j;
+        }
+      };
+      while (up < n && (Y[up] - y) ** 2 <= best) look(up++);
+      while (dn >= 0 && (Y[dn] - y) ** 2 <= best) look(dn--);
+      out[i / 3] = at;
+    }
+    return (NEAR[k] = out);
+  }
+
   function head(o) {
     const k = o.hair,
       a = new Float32Array(FP[0].length),
@@ -34,19 +73,10 @@
       b[i] = Math.max(-127, Math.min(127, Math.round(v)));
     }
     const hp = posOf(`hair${k}.p`),
-      F = FP[k];
-    for (let i = 0; i < hp.length; i += 3) {
-      let best = 1e9,
-        at = 0;
-      for (let j = 0; j < F.length; j += 3) {
-        const e = (F[j] - hp[i]) ** 2 + (F[j + 1] - hp[i + 1]) ** 2 + (F[j + 2] - hp[i + 2]) ** 2;
-        if (e < best) {
-          best = e;
-          at = j;
-        }
-      }
-      for (let j = 0; j < 3; j++) hp[i + j] += a[at + j] - F[at + j];
-    }
+      F = FP[k],
+      N = nearest(k, hp);
+    for (let i = 0; i < hp.length; i += 3)
+      for (let j = 0; j < 3; j++) hp[i + j] += a[N[i / 3] + j] - F[N[i / 3] + j];
 
     // 坊主：眉とまつげはそのまま、髪を頭のすぐ上まで寝かせる
     const hn = arr(`hair${k}.n`).slice();
@@ -60,7 +90,10 @@
         const q = [0, 0, 0],
           m = [0, 0, 0];
         for (let j = 0, v = 0; j < a.length; j += 3, v += 4) {
-          const d = (a[j] - hp[i]) ** 2 + (a[j + 1] - hp[i + 1]) ** 2 + (a[j + 2] - hp[i + 2]) ** 2;
+          // 高さだけで遠いと分かるものは、先に外す（ほとんどがこれ）
+          const e = a[j + 1] - hp[i + 1];
+          if (e * e > 0.0025) continue;
+          const d = (a[j] - hp[i]) ** 2 + e * e + (a[j + 2] - hp[i + 2]) ** 2;
           if (d > 0.0025) continue;
           const w = 1 / (d + 2e-5) ** 3;
           W += w;
