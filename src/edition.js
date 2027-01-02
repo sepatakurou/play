@@ -41,19 +41,30 @@ function takrawKey(name) {
   return 'takraw-' + (TakrawDemo ? 'demo-' : '') + name;
 }
 
-// 公開ページが全部入りだったときから遊んでいる人：体験版をはじめて開くときに、それまでの記録を写す
+// 公開ページが全部入りだったときから遊んでいる人：体験版をはじめて開くときに、それまでの記録を写す。コインは写さない（友達用のページの 5 万コインが、体験版に入らないように）
+// 体験版のコインは、だれでも 0 から。公開の前からたまっていた分も、この端末で一度だけ 0 に戻す（印は takraw-demo-zero）
 if (TakrawDemo)
   try {
     (function () {
       var names = ['wear', 'set', 'ctl', 'seen', 'know', 'day', 'mini'],
+        wear = takrawKey('wear'),
+        mark = takrawKey('zero'),
         old = [],
+        first = true,
         i,
         v;
       for (i = 0; i < names.length; i++) {
-        if (localStorage.getItem(takrawKey(names[i])) !== null) return;
+        if (localStorage.getItem(takrawKey(names[i])) !== null) first = false;
         v = localStorage.getItem('takraw-' + names[i]);
         if (v !== null) old.push([names[i], v]);
       }
-      for (i = 0; i < old.length; i++) localStorage.setItem(takrawKey(old[i][0]), old[i][1]);
+      if (!first && localStorage.getItem(mark) !== null) return;
+      if (first) for (i = 0; i < old.length; i++) localStorage.setItem(takrawKey(old[i][0]), old[i][1]);
+      v = JSON.parse(localStorage.getItem(wear));
+      if (v && v.c) {
+        v.c = 0;
+        localStorage.setItem(wear, JSON.stringify(v));
+      }
+      localStorage.setItem(mark, '1');
     })();
   } catch (e) {}

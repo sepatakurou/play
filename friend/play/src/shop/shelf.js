@@ -25,18 +25,12 @@
           ? T('あと{0}コイン', o.price - W.coins)
           : T('{0}コインでもらう', o.price);
   };
-  const SPOT = ['サーバー', 'トサー', 'アタッカー'];
-  // 棚に並べる物。いま使える物が前、体験版ではまだ使えない物がその後ろ。選手は、そのポジションの選手だけ。もう持っているほかの選手はさらに後ろに並べ、今までどおり、どのポジションでも使える
-  const JOB = 'STA';
+  // 棚に並べる物。いま使える物が前、体験版ではまだ使えない物がその後ろ。選手は、そのポジションの選手だけ
   const stock = () => {
-    const l = W.LIST[Play.slot].filter(o => !o.cup); // 大会だけのユニフォーム（shop/uniforms-cup.js）は出さない
-    const mine = o => Play.slot !== 'man' || !o.job || o.job === JOB[W.pos];
-    const sale = o => mine(o) && (W.owns(o) || W.sells(o));
-    return [
-      ...l.filter(sale),
-      ...l.filter(o => mine(o) && !sale(o)),
-      ...l.filter(o => !mine(o) && W.owns(o)),
-    ];
+    // 大会だけのユニフォーム（shop/uniforms-cup.js）は出さない
+    const l = W.LIST[Play.slot].filter(o => !o.cup && (Play.slot !== 'man' || W.fits(o, W.pos)));
+    const sale = o => W.owns(o) || W.sells(o);
+    return [...l.filter(sale), ...l.filter(o => !sale(o))];
   };
   const ABLE = ['アタック', 'サーブ', 'レシーブ', 'スピード', 'ブロック'];
 
@@ -76,7 +70,6 @@
         ...stock().map(o => {
           const b = document.createElement('button');
           b.dataset.id = o.id;
-          if (man && o.job && o.job !== JOB[W.pos]) b.className = 'away';
           b.append(W.thumb(Play.slot, o));
           b.insertAdjacentHTML('beforeend', `<b>${T(o.name)}</b><span></span>`);
           return b;
@@ -90,9 +83,7 @@
       b.lastChild.innerHTML = own
         ? W.worn(Play.slot) === o.id
           ? T('使用中')
-          : man && o.price && W.where(o.id) >= 0
-            ? T(SPOT[W.where(o.id)])
-            : T('入手ずみ')
+          : T('入手ずみ')
         : W.sells(o)
           ? coin(o.price)
           : T('もうすぐ');

@@ -20,6 +20,11 @@
   const LIST = { man: MEN, uni: UNI, trail: TRAIL };
   const at = (slot, id) => LIST[slot].find(o => o.id === id) || LIST[slot][0];
   const B0 = MEN[0].id;
+  // 体験版では予告だけの物。前から持っている人も、体験版では使えない（持ち物の記録は消さないので、全部入りでは使える）
+  const shut = o => TakrawDemo && !!o.soon;
+  // 選手は、自分のポジションでだけ使える。いつもの選手（job なし）は、どこでも
+  const JOB = 'STA';
+  const fits = (o, i) => !o.job || o.job === JOB[i];
 
   // team = ポジションごとの選手 [サーバー, トサー, アタッカー]、pos = いま選んでいるポジション
   let D = { c: 0, own: [], uni: UNI[0].id, trail: TRAIL[0].id, team: [B0, B0, B0] };
@@ -44,28 +49,25 @@
     };
     D.uni = ok('uni', D.uni);
     D.trail = ok('trail', D.trail);
-    D.team = [0, 1, 2].map(i => ok('man', D.team[i])).map((id, i, l) => (l.indexOf(id) < i ? B0 : id));
+    D.team = [0, 1, 2].map(i => {
+      const id = ok('man', D.team[i]);
+      return fits(at('man', id), i) ? id : B0;
+    });
   };
   const using = slot => (slot === 'man' ? D.team[pos] : D[slot]);
 
-  // ほかのポジションにいる選手を選んだら、入れかわる
   const use = (slot, id) => {
-    if (slot !== 'man') {
-      D[slot] = id;
-      return;
-    }
-    const j = id === B0 ? -1 : D.team.indexOf(id);
-    if (j >= 0) D.team[j] = D.team[pos];
-    D.team[pos] = id;
+    if (slot !== 'man') D[slot] = id;
+    else if (fits(at('man', id), pos)) D.team[pos] = id;
   };
   const save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(D));
     } catch (x) {}
   };
-  const owns = o => !o.price || D.own.includes(o.id);
-  // いまコインでもらえるか（体験版では、soon の物はもらえない。もう持っている人は、そのまま使える）。cup は大会だけのもの
-  const sells = o => !owns(o) && !o.cup && !(TakrawDemo && o.soon);
+  const owns = o => !o.price || (D.own.includes(o.id) && !shut(o));
+  // いまコインでもらえるか（体験版では、soon の物はもらえない）。cup は大会だけのもの
+  const sells = o => !owns(o) && !o.cup && !shut(o);
   load();
   const api = {
     PAY,
@@ -92,8 +94,7 @@
       delete seen.man;
     },
 
-    // その選手がいるポジション（いなければ -1）
-    where: id => D.team.indexOf(id),
+    fits,
     man: i => at('man', i === pos && seen.man ? seen.man : D.team[i]),
     // 試合の計算にわたす能力
     power: i => self.Takraw.abilityOf(at('man', D.team[i])),
